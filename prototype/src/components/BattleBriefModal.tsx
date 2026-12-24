@@ -54,7 +54,7 @@ export const BattleBriefModal: React.FC<BattleBriefModalProps> = ({
       <div className="modal-box" style={{ maxWidth: 820 }}>
         <div
           className="art-banner"
-          style={{ backgroundImage: 'url("/art/asura_hangar.jpg")', padding: '12px 14px', marginBottom: 12 }}
+          style={{ backgroundImage: 'linear-gradient(90deg, rgba(8,12,18,0.9), rgba(8,12,18,0.38)), url("/art/battlefront_mars.png")', padding: '12px 14px', marginBottom: 12 }}
         >
           <div className="art-banner-content" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>

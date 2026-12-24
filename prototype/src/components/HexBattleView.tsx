@@ -404,7 +404,7 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
             overflow: 'hidden',
             backgroundImage:
               tState.env === 'mars'
-                ? 'linear-gradient(180deg, rgba(16,10,8,0.26), rgba(16,10,8,0.44)), url("/art/mars_battle_terrain.jpg")'
+                ? 'linear-gradient(180deg, rgba(16,10,8,0.3), rgba(16,10,8,0.52)), url("/art/battlefront_mars.png")'
                 : 'linear-gradient(180deg, rgba(10,12,18,0.58), rgba(10,12,18,0.78)), url("/art/mars_surface_map.jpg")',
             backgroundSize: 'cover',
             backgroundPosition: 'center',

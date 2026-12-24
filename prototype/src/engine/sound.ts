@@ -3,6 +3,7 @@
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
   private enabled = true;
   private ambientEnabled = false;
   private ambientNodes: { osc: OscillatorNode; gain: GainNode } | null = null;
@@ -21,12 +22,28 @@ class SoundEngine {
     return this.ctx;
   }
 
+  private output(ctx: AudioContext): GainNode {
+    if (!this.masterGain) {
+      this.masterGain = ctx.createGain();
+      this.masterGain.gain.value = 0.82;
+      this.masterGain.connect(ctx.destination);
+    }
+    return this.masterGain;
+  }
+
   public isEnabled(): boolean {
     return this.enabled;
   }
 
   public isAmbientEnabled(): boolean {
     return this.ambientEnabled;
+  }
+
+  public setMasterVolume(value: number) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const next = Math.max(0, Math.min(1, value));
+    this.output(ctx).gain.setTargetAtTime(next, ctx.currentTime, 0.025);
   }
 
   public setEnabled(val: boolean) {
@@ -57,7 +74,7 @@ class SoundEngine {
     gain.gain.value = 0.032;
     osc.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.output(ctx));
     osc.start();
     this.ambientNodes = { osc, gain };
     this.ambientEnabled = true;
@@ -99,9 +116,124 @@ class SoundEngine {
     gain.gain.setValueAtTime(0.06, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.output(ctx));
     osc.start(now);
     osc.stop(now + 0.055);
+  }
+
+  // Short UI confirmation with a warmer second harmonic.
+  public playConfirm() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [440, 660].forEach((freq, index) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = now + index * 0.065;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.055, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+      osc.connect(gain);
+      gain.connect(this.output(ctx));
+      osc.start(start);
+      osc.stop(start + 0.17);
+    });
+  }
+
+  // Low, dry rejection cue for unavailable actions.
+  public playDenied() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(190, now);
+    osc.frequency.exponentialRampToValueAtTime(92, now + 0.18);
+    gain.gain.setValueAtTime(0.07, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.connect(gain);
+    gain.connect(this.output(ctx));
+    osc.start(now);
+    osc.stop(now + 0.21);
+  }
+
+  // Metallic scanning shimmer used for salvage and loot collection.
+  public playSalvage() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [520, 780, 1040].forEach((freq, index) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = now + index * 0.055;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.035, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+      osc.connect(gain);
+      gain.connect(this.output(ctx));
+      osc.start(start);
+      osc.stop(start + 0.3);
+    });
+  }
+
+  // Pressurized repair cycle with a small mechanical release.
+  public playRepair() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(120, now);
+    osc.frequency.exponentialRampToValueAtTime(360, now + 0.32);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.095, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+    osc.connect(gain);
+    gain.connect(this.output(ctx));
+    osc.start(now);
+    osc.stop(now + 0.41);
+    this.playEquip();
+  }
+
+  // Flag capture cue that combines a low command pulse with a bright resolve.
+  public playCapture() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const bass = ctx.createOscillator();
+    const bassGain = ctx.createGain();
+    bass.type = 'sawtooth';
+    bass.frequency.setValueAtTime(110, now);
+    bass.frequency.exponentialRampToValueAtTime(55, now + 0.34);
+    bassGain.gain.setValueAtTime(0.13, now);
+    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    bass.connect(bassGain);
+    bassGain.connect(this.output(ctx));
+    bass.start(now);
+    bass.stop(now + 0.4);
+    this.playConfirm();
+  }
+
+  public playMenuOpen() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(260, now);
+    osc.frequency.exponentialRampToValueAtTime(520, now + 0.12);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.08, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(gain);
+    gain.connect(this.output(ctx));
+    osc.start(now);
+    osc.stop(now + 0.19);
   }
 
   // Heavy hydraulic lock & steel clank when equipping mecha parts
@@ -122,7 +254,7 @@ class SoundEngine {
     nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
     noise.connect(filter);
     filter.connect(nGain);
-    nGain.connect(ctx.destination);
+    nGain.connect(this.output(ctx));
     noise.start(now);
 
     // Metallic clank
@@ -134,7 +266,7 @@ class SoundEngine {
     gain.gain.setValueAtTime(0.18, now + 0.06);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.output(ctx));
     osc.start(now + 0.06);
     osc.stop(now + 0.22);
   }
@@ -152,7 +284,7 @@ class SoundEngine {
     gain.gain.setValueAtTime(0.07, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.output(ctx));
     osc.start(now);
     osc.stop(now + 0.23);
   }
@@ -174,7 +306,7 @@ class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
     noise.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.output(ctx));
     noise.start(now);
   }
 
@@ -192,7 +324,7 @@ class SoundEngine {
     gain.gain.setValueAtTime(0.24, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.output(ctx));
     osc.start(now);
     osc.stop(now + 0.26);
 
@@ -207,7 +339,7 @@ class SoundEngine {
     nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
     noise.connect(filter);
     filter.connect(nGain);
-    nGain.connect(ctx.destination);
+    nGain.connect(this.output(ctx));
     noise.start(now);
   }
 
@@ -229,7 +361,7 @@ class SoundEngine {
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
       noise.connect(filter);
       filter.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.output(ctx));
       noise.start(t);
     }
   }
@@ -249,7 +381,7 @@ class SoundEngine {
     gain.gain.setValueAtTime(0.32, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.output(ctx));
     osc.start(now);
     osc.stop(now + 0.31);
 
@@ -262,7 +394,7 @@ class SoundEngine {
     rGain.gain.setValueAtTime(0.11, now);
     rGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
     ring.connect(rGain);
-    rGain.connect(ctx.destination);
+    rGain.connect(this.output(ctx));
     ring.start(now);
     ring.stop(now + 0.19);
   }
@@ -280,7 +412,7 @@ class SoundEngine {
     gain.gain.setValueAtTime(0.16, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.output(ctx));
     osc.start(now);
     osc.stop(now + 0.41);
   }
@@ -301,7 +433,7 @@ class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
     noise.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.output(ctx));
     noise.start(now);
   }
 
@@ -324,7 +456,7 @@ class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
     osc1.connect(gain);
     osc2.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.output(ctx));
     osc1.start(now);
     osc2.start(now);
     osc1.stop(now + 0.53);
@@ -345,7 +477,7 @@ class SoundEngine {
       gain.gain.setValueAtTime(0.14, now + i * 0.09);
       gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.38);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.output(ctx));
       osc.start(now + i * 0.09);
       osc.stop(now + i * 0.09 + 0.4);
     });
@@ -363,7 +495,7 @@ class SoundEngine {
       gain.gain.setValueAtTime(0.08, now + offset);
       gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.1);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.output(ctx));
       osc.start(now + offset);
       osc.stop(now + offset + 0.11);
     });
@@ -371,3 +503,4 @@ class SoundEngine {
 }
 
 export const sound = new SoundEngine();
+

@@ -8,9 +8,9 @@ import {
   Handshake,
   Hexagon,
   Map,
+  Music2,
   Radio,
   Save,
-  ShieldAlert,
   Sparkles,
   Users,
   Volume2,
@@ -80,6 +80,7 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [sfxOn, setSfxOn] = useState(true);
   const [ambOn, setAmbOn] = useState(false);
+  const [masterVolume, setMasterVolume] = useState(0.82);
   const [uiScale, setUiScale] = useState<number>(() => loadUiScale());
   const [guideMode, setGuideMode] = useState<'tutorial' | 'advisor' | null>(null);
   const [recentCapturedNodeId, setRecentCapturedNodeId] = useState<string | null>(null);
@@ -89,6 +90,10 @@ export default function App() {
   useEffect(() => {
     applyUiScale(uiScale);
   }, [uiScale]);
+
+  useEffect(() => {
+    sound.setMasterVolume(sfxOn ? masterVolume : 0);
+  }, [masterVolume, sfxOn]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -199,6 +204,7 @@ export default function App() {
         onFinish={(result: BattleResult) => {
           setInManualBattle(false);
           if (result.capturedNodeId) {
+            sound.playCapture();
             setSelectedNodeId(result.capturedNodeId);
             setRecentCapturedNodeId(result.capturedNodeId);
             setTimeout(() => setRecentCapturedNodeId(null), 5500);
@@ -214,14 +220,14 @@ export default function App() {
   }
 
   const openFocus = (key: FocusWindowKey) => {
-    sound.playClick();
+    sound.playMenuOpen();
     setActiveFocus((prev) => (prev === key ? null : key));
   };
 
   const handleMoveFleet = (nodeId: string) => {
     const movement = canMoveFleet(state, fleet.id, nodeId);
     if (!movement.ok) {
-      sound.playAlert();
+      sound.playDenied();
       showToast(`⚠️ ${movement.message ?? '无法移动舰队。'}`);
       return;
     }
@@ -244,11 +250,13 @@ export default function App() {
 
   const handleAttackNode = (node: StarNode) => {
     if (node.ownerId === 'player' || state.factions.find((f) => f.id === node.ownerId)?.isAllied) {
+      sound.playDenied();
       showToast('该据点属于友方，无需发起强攻。');
       return;
     }
     const origin = state.nodes.find((n) => n.id === fleet.nodeId);
     if (!origin || (origin.id !== node.id && !origin.neighbors.includes(node.id))) {
+      sound.playDenied();
       showToast('目标不在相邻航道上，请沿橙色航道逐步推进。');
       return;
     }
@@ -283,6 +291,7 @@ export default function App() {
     }
 
     sound.playEquip();
+    sound.playSalvage();
     const targetFleetId = fleet.id;
     setState((s) => {
       const next = structuredClone(s);
@@ -394,6 +403,7 @@ export default function App() {
     if (result.victory) sound.playVictory();
     else sound.playAlert();
     if (result.capturedNodeId) {
+      sound.playCapture();
       setSelectedNodeId(result.capturedNodeId);
       setRecentCapturedNodeId(result.capturedNodeId);
       setTimeout(() => setRecentCapturedNodeId(null), 5500);
@@ -524,10 +534,22 @@ export default function App() {
             disabled={!sfxOn}
             className={ambOn ? 'cyan' : ''}
             onClick={() => setAmbOn(sound.toggleAmbient())}
-            title="战舰舰桥反应炉环境音"
+            title="舰桥环境音乐与反应炉低鸣"
           >
-            <ShieldAlert size={15} />
+            <Music2 size={15} />
           </button>
+          <label className="volume-control" title="调整音效与环境音音量">
+            <Volume2 size={14} />
+            <input
+              aria-label="音量"
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={masterVolume}
+              onChange={(event) => setMasterVolume(Number(event.target.value))}
+            />
+          </label>
         </div>
       </div>
 
@@ -579,7 +601,7 @@ export default function App() {
           onRaidConvoy={handleRaidConvoy}
           onEscortConvoy={handleEscortConvoy}
           onDepositCargo={() => {
-            sound.playEquip();
+            sound.playSalvage();
             const targetFleetId = fleet.id;
             setState((s) => {
               const next = structuredClone(s);
@@ -924,7 +946,7 @@ export default function App() {
                     showToast(message);
                   }}
                   onRepairAll={() => {
-                    sound.playEquip();
+                    sound.playRepair();
                     setState((s) => {
                       const next = structuredClone(s);
                       let totalCost = 0;
@@ -1000,7 +1022,7 @@ export default function App() {
                     showToast(`已保存自定义量产模板【${name}】！`);
                   }}
                   onRepairPart={(partUid) => {
-                    sound.playEquip();
+                    sound.playRepair();
                     setState((s) => {
                       const next = structuredClone(s);
                       const p = next.inventoryParts.find((x) => x.uid === partUid);
