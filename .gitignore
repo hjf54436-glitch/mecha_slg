@@ -1,0 +1,5 @@
+prototype/node_modules/
+prototype/dist/
+*.log
+.DS_Store
+Thumbs.db

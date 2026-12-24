@@ -1,0 +1,141 @@
+import { StarNode } from '../types';
+
+export interface Point2D {
+  x: number;
+  y: number;
+}
+
+export interface ProvinceShape {
+  nodeId: string;
+  polygon: Point2D[];
+  pointsStr: string;
+  innerPointsStr: string;
+  labelPos: Point2D;
+}
+
+// Clip a convex polygon against half-plane: (p - mid) · normal <= 0
+function clipPolygonHalfPlane(poly: Point2D[], mid: Point2D, normal: Point2D): Point2D[] {
+  if (poly.length === 0) return [];
+  const out: Point2D[] = [];
+  const dot = (p: Point2D) => (p.x - mid.x) * normal.x + (p.y - mid.y) * normal.y;
+
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % poly.length];
+    const da = dot(a);
+    const db = dot(b);
+    const aIn = da <= 0;
+    const bIn = db <= 0;
+
+    if (aIn && bIn) {
+      out.push(b);
+    } else if (aIn && !bIn) {
+      const t = da / (da - db);
+      out.push({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
+    } else if (!aIn && bIn) {
+      const t = da / (da - db);
+      out.push({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
+      out.push(b);
+    }
+  }
+  return out;
+}
+
+function polygonCentroid(poly: Point2D[]): Point2D {
+  if (poly.length === 0) return { x: 0, y: 0 };
+  let x = 0;
+  let y = 0;
+  for (const p of poly) {
+    x += p.x;
+    y += p.y;
+  }
+  return { x: x / poly.length, y: y / poly.length };
+}
+
+function insetPolygon(poly: Point2D[], amount: number): Point2D[] {
+  const c = polygonCentroid(poly);
+  return poly.map((p) => {
+    const dx = p.x - c.x;
+    const dy = p.y - c.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const factor = Math.max(0.75, (len - amount) / len);
+    return { x: c.x + dx * factor, y: c.y + dy * factor };
+  });
+}
+
+function toPointsStr(poly: Point2D[]): string {
+  return poly.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+}
+
+// Exact Martian Planetary Horizon Limb (1024 x 576 16:9 matching mars_surface_map.jpg!)
+const MARS_CONTINENT_BOUNDARY: Point2D[] = [
+  { x: 0, y: 0 },
+  { x: 560, y: 0 },
+  { x: 612, y: 55 },
+  { x: 656, y: 120 },
+  { x: 688, y: 195 },
+  { x: 708, y: 275 },
+  { x: 713, y: 355 },
+  { x: 700, y: 435 },
+  { x: 672, y: 505 },
+  { x: 624, y: 576 },
+  { x: 0, y: 576 },
+];
+
+// Near-Mars Orbital & Asteroid Space Sectors hugging right outside Mars' glowing atmosphere!
+const SPACE_SECTOR_BOUNDARY: Point2D[] = [
+  { x: 584, y: 8 },
+  { x: 1016, y: 8 },
+  { x: 1016, y: 568 },
+  { x: 646, y: 568 },
+  { x: 696, y: 498 },
+  { x: 726, y: 422 },
+  { x: 736, y: 345 },
+  { x: 730, y: 262 },
+  { x: 708, y: 180 },
+  { x: 670, y: 104 },
+  { x: 624, y: 44 },
+];
+
+function buildVoronoiGroup(nodes: StarNode[], boundary: Point2D[]): ProvinceShape[] {
+  return nodes.map((site) => {
+    let poly = [...boundary];
+    for (const other of nodes) {
+      if (other.id === site.id) continue;
+      const mid = { x: (site.x + other.x) / 2, y: (site.y + other.y) / 2 };
+      // Normal pointing FROM site TOWARD other (so points closer to site satisfy dot <= 0)
+      const normal = { x: other.x - site.x, y: other.y - site.y };
+      poly = clipPolygonHalfPlane(poly, mid, normal);
+    }
+    const inner = insetPolygon(poly, 3.5);
+    const centroid = polygonCentroid(poly);
+    // Blend site & centroid slightly so icons sit solidly inside the visual province
+    const labelPos = {
+      x: site.x * 0.72 + centroid.x * 0.28,
+      y: site.y * 0.72 + centroid.y * 0.28,
+    };
+    return {
+      nodeId: site.id,
+      polygon: poly,
+      pointsStr: toPointsStr(poly),
+      innerPointsStr: toPointsStr(inner),
+      labelPos,
+    };
+  });
+}
+
+export function buildAllProvinceShapes(nodes: StarNode[]): Record<string, ProvinceShape> {
+  const marsNodes = nodes.filter((n) => n.env === 'mars');
+  const spaceNodes = nodes.filter((n) => n.env !== 'mars');
+
+  const shapes = [
+    ...buildVoronoiGroup(marsNodes, MARS_CONTINENT_BOUNDARY),
+    ...buildVoronoiGroup(spaceNodes, SPACE_SECTOR_BOUNDARY),
+  ];
+
+  const map: Record<string, ProvinceShape> = {};
+  for (const s of shapes) {
+    map[s.nodeId] = s;
+  }
+  return map;
+}
