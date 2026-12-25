@@ -207,6 +207,8 @@ export const StartSelectView: React.FC<StartSelectViewProps> = ({
                 </pattern>
               </defs>
               <rect width="1024" height="576" fill="#101827" />
+              <image href="/art/mars_campaign_map_detailed.png" x="0" y="0" width="1024" height="576" preserveAspectRatio="xMidYMid slice" opacity="0.76" />
+              <rect width="1024" height="576" fill="rgba(6,10,18,0.18)" />
               <rect width="1024" height="576" fill="url(#startMapGrid)" />
               <path d="M 0 0 H 600 V 576 H 0 Z" fill="rgba(245,158,11,0.05)" />
               <path d="M 600 0 H 1024 V 576 H 650 C 724 470 742 356 716 252 C 690 150 640 72 600 0 Z" fill="rgba(30,41,80,0.46)" stroke="rgba(56,189,248,0.25)" strokeWidth="2" />

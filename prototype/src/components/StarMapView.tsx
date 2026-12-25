@@ -329,8 +329,10 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
           </linearGradient>
         </defs>
 
-        {/* Flat campaign map base. Provinces are the primary geography now, with roads, rivers and terrain bands layered underneath. */}
+        {/* Detailed top-down campaign plate. Provinces and strategic overlays sit on top of real terrain landmarks. */}
         <rect x="0" y="0" width="1024" height="576" fill="url(#mapBase)" />
+        <image href="/art/mars_campaign_map_detailed.png" x="0" y="0" width="1024" height="576" preserveAspectRatio="xMidYMid slice" opacity="0.82" />
+        <rect x="0" y="0" width="1024" height="576" fill="rgba(6,10,18,0.18)" />
         <rect x="0" y="0" width="1024" height="576" fill="url(#mapGrid)" />
         <path d="M 18 112 C 150 76 220 132 330 104 S 500 94 590 145 S 720 180 830 110" fill="none" stroke="#38bdf8" strokeOpacity="0.24" strokeWidth="2.5" />
         <path d="M 30 410 C 170 380 240 420 330 392 S 520 370 620 420 S 820 452 1005 394" fill="none" stroke="#f59e0b" strokeOpacity="0.2" strokeWidth="2" />
