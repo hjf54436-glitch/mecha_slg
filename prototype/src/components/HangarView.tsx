@@ -3,7 +3,7 @@ import { ARMORS, CHIPS, FRAMES, getFrame, THRUSTERS, WEAPONS } from '../data/par
 import { calcMechEffectivePower, calcMechStats } from '../engine/mechCalc';
 import { sound } from '../engine/sound';
 import { GameState, MechLoadout } from '../types';
-import { MechaPaperDoll } from './MechaVisuals';
+import { RealisticMechaPreview } from './MechaVisuals';
 
 interface HangarViewProps {
   state: GameState;
@@ -322,7 +322,7 @@ export const HangarView: React.FC<HangarViewProps> = ({
         {/* Paper Doll + Clean KPI Stat Matrix */}
         <div className="hangar-preview-row">
           <div className="card" style={{ padding: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <MechaPaperDoll loadout={draft} size={200} overclocked={draft.frameId === 'frm_asura'} />
+            <RealisticMechaPreview loadout={draft} size={330} overclocked={draft.frameId === 'frm_asura'} />
           </div>
 
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>

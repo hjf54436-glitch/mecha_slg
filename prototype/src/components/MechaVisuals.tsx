@@ -1,5 +1,6 @@
-﻿import React from 'react';
+import React from 'react';
 import { MechLoadout } from '../types';
+import { getArmor, getFrame, getThruster, getWeapon } from '../data/parts';
 
 interface MechaPaperDollProps {
   loadout: MechLoadout;
@@ -17,6 +18,57 @@ const ARMOR_PALETTE: Record<string, { primary: string; secondary: string; trim: 
   arm_relic_nla: { primary: '#e2e8f0', secondary: '#94a3b8', trim: '#f59e0b', eye: '#ef4444' },
 };
 
+
+const REALISTIC_FRAME_ASSETS: Record<string, string> = {
+  frm_asura: '/art/mecha_shura_realistic.png',
+  frm_bael: '/art/mecha_shura_realistic.png',
+  frm_worker: '/art/mecha_worker_realistic.png',
+  frm_spider: '/art/mecha_spider_realistic.png',
+  frm_hound: '/art/mecha_hound_realistic.png',
+  frm_ironclad: '/art/mecha_hound_realistic.png',
+};
+
+const REALISTIC_ARMOR_FILTER: Record<string, string> = {
+  arm_scrap: 'saturate(.72) sepia(.2)',
+  arm_light_comp: 'saturate(.9) hue-rotate(12deg)',
+  arm_std_nla: 'saturate(1.1) contrast(1.06)',
+  arm_desert_hvy: 'saturate(1.25) sepia(.42) hue-rotate(-12deg)',
+  arm_stealth: 'saturate(.5) brightness(.72) hue-rotate(28deg)',
+  arm_fortress: 'saturate(.85) contrast(1.18) hue-rotate(-14deg)',
+  arm_relic_nla: 'saturate(1.35) contrast(1.12) hue-rotate(8deg)',
+};
+
+interface RealisticMechaPreviewProps {
+  loadout: MechLoadout;
+  size?: number;
+  overclocked?: boolean;
+}
+
+export const RealisticMechaPreview: React.FC<RealisticMechaPreviewProps> = ({ loadout, size = 320, overclocked = false }) => {
+  const frame = getFrame(loadout.frameId);
+  const armor = getArmor(loadout.armorId);
+  const thruster = getThruster(loadout.thrusterId);
+  const main = getWeapon(loadout.mainWeaponId);
+  const shoulder = getWeapon(loadout.shoulderWeaponId);
+  const asset = REALISTIC_FRAME_ASSETS[loadout.frameId] ?? REALISTIC_FRAME_ASSETS.frm_worker;
+  const filter = REALISTIC_ARMOR_FILTER[loadout.armorId] ?? REALISTIC_ARMOR_FILTER.arm_std_nla;
+
+  return (
+    <div className={`real-mecha-preview ${overclocked ? 'is-overclocked' : ''}`} style={{ width: size, minHeight: size }}>
+      <div className="real-mecha-preview__hud">
+        <span>FRAME // {frame.name}</span>
+        <span style={{ color: overclocked ? '#f87171' : '#38bdf8' }}>{overclocked ? 'OVERDRIVE' : 'ONLINE'}</span>
+      </div>
+      <img className="real-mecha-preview__image" src={asset} alt={`${frame.name}高细节机体`} style={{ filter: `${filter} drop-shadow(0 12px 18px rgba(0,0,0,.72))` }} />
+      <div className="real-mecha-preview__mount mount-main"><span>主武装</span><strong>{main.name}</strong></div>
+      <div className="real-mecha-preview__mount mount-shoulder"><span>肩挂</span><strong>{shoulder.name}</strong></div>
+      <div className="real-mecha-preview__mount mount-thruster"><span>推进系统</span><strong>{thruster.name}</strong></div>
+      <div className="real-mecha-preview__mount mount-armor"><span>装甲</span><strong>{armor.name}</strong></div>
+      <div className="real-mecha-preview__reactor" />
+      <div className="real-mecha-preview__footer">动态挂载层 · {loadout.chipIds.length} 芯片 · 输出校准完成</div>
+    </div>
+  );
+};
 export const MechaPaperDoll: React.FC<MechaPaperDollProps> = ({
   loadout,
   size = 220,
@@ -330,3 +382,4 @@ export const TacticalUnitSprite: React.FC<TacticalSpriteProps> = ({
     </g>
   );
 };
+
