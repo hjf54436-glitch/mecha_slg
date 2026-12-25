@@ -111,31 +111,31 @@ export const INITIAL_FACTIONS: Faction[] = [
 ];
 
 export const INITIAL_NODES: StarNode[] = [
-  { id: 'N01', name: '铁锈废矿 7 号井', env: 'mars', x: 105, y: 190, ownerId: 'player', neighbors: ['N02', 'N03'], commerceLv: 1, miningLv: 2, industryLv: 1, morale: 85, tariffRate: 0, facility: '古董挖掘井 Lv1', garrisonPower: 900, nodeKind: 'outpost' },
-  { id: 'N02', name: '赤砂中转站', env: 'mars', x: 255, y: 185, ownerId: 'redsand', neighbors: ['N01', 'N04', 'N05', 'N16'], commerceLv: 2, miningLv: 2, industryLv: 1, morale: 68, tariffRate: 15, facility: '废铁拆解厂', garrisonPower: 1280, nodeKind: 'city' },
-  { id: 'N03', name: '灰烬地下城', env: 'mars', x: 235, y: 350, ownerId: 'ash', neighbors: ['N01', 'N05', 'N06', 'N17'], commerceLv: 1, miningLv: 3, industryLv: 2, morale: 90, tariffRate: 0, facility: '地下炼钢炉', garrisonPower: 1650, nodeKind: 'city' },
-  { id: 'N04', name: '赫利俄斯 3 号矿区', env: 'mars', x: 395, y: 112, ownerId: 'helios', neighbors: ['N02', 'N07', 'N08', 'N16'], commerceLv: 2, miningLv: 4, industryLv: 2, morale: 62, tariffRate: 15, facility: '大型露天矿脉', garrisonPower: 2150, nodeKind: 'resource' },
-  { id: 'N05', name: '克律塞殖民都市', env: 'mars', x: 438, y: 325, ownerId: 'helios', neighbors: ['N02', 'N03', 'N07', 'N09', 'N16', 'N17', 'N18'], commerceLv: 4, miningLv: 1, industryLv: 3, morale: 74, tariffRate: 15, facility: '金融交易所', garrisonPower: 2400, nodeKind: 'city' },
-  { id: 'N06', name: '南极冰盖遗迹', env: 'mars', x: 160, y: 505, ownerId: 'neutral', neighbors: ['N03', 'N17'], commerceLv: 1, miningLv: 2, industryLv: 1, morale: 50, tariffRate: 0, facility: '古代自律守卫', garrisonPower: 2600, nodeKind: 'ruins', neutralUnit: { name: '自律守卫群', power: 2600, badge: '古代' } },
-  { id: 'N07', name: '轨道电梯基座·塔尔西斯', env: 'mars', x: 610, y: 275, ownerId: 'directorate', neighbors: ['N04', 'N05', 'N10', 'N19'], commerceLv: 3, miningLv: 1, industryLv: 3, morale: 75, tariffRate: 15, facility: '地表升空要塞', garrisonPower: 2950, nodeKind: 'fortress' },
-  { id: 'N08', name: '红岩军事哨所', env: 'mars', x: 560, y: 120, ownerId: 'redsand', neighbors: ['N04', 'N09', 'N20'], commerceLv: 1, miningLv: 2, industryLv: 2, morale: 65, tariffRate: 15, facility: '地下义体诊所', garrisonPower: 1500, nodeKind: 'fortress' },
-  { id: 'N09', name: '西风走私发射场', env: 'mars', x: 525, y: 472, ownerId: 'libra', neighbors: ['N05', 'N08', 'N11', 'N18', 'N19', 'N21'], commerceLv: 3, miningLv: 1, industryLv: 2, morale: 80, tariffRate: 15, facility: '走私升空港', garrisonPower: 2200, nodeKind: 'outpost' },
-  { id: 'N10', name: '阿瑞斯轨道卫戍站', env: 'orbit', x: 758, y: 170, ownerId: 'directorate', neighbors: ['N07', 'N12', 'N13', 'N19', 'N20'], commerceLv: 3, miningLv: 1, industryLv: 4, morale: 82, tariffRate: 15, facility: '大型军用船坞', garrisonPower: 3800, nodeKind: 'fortress' },
-  { id: 'N11', name: '自由港“岁星号”', env: 'asteroid', x: 778, y: 392, ownerId: 'libra', neighbors: ['N09', 'N12', 'N14', 'N21', 'N23'], commerceLv: 4, miningLv: 2, industryLv: 3, morale: 86, tariffRate: 0, facility: '黑市零件行', garrisonPower: 2800, nodeKind: 'city' },
-  { id: 'N12', name: '拉格朗日货运枢纽', env: 'orbit', x: 878, y: 258, ownerId: 'helios', neighbors: ['N10', 'N11', 'N15', 'N22', 'N24'], commerceLv: 5, miningLv: 1, industryLv: 2, morale: 78, tariffRate: 15, facility: '星际关税港', garrisonPower: 2700, nodeKind: 'city' },
-  { id: 'N13', name: '碎石海盗巢穴', env: 'asteroid', x: 862, y: 82, ownerId: 'neutral', neighbors: ['N10', 'N14', 'N20', 'N24'], commerceLv: 1, miningLv: 3, industryLv: 1, morale: 45, tariffRate: 0, facility: '流寇残骸库', garrisonPower: 1750, nodeKind: 'ruins', neutralUnit: { name: '碎石掠夺者', power: 1750, badge: '海盗' } },
-  { id: 'N14', name: '幽灵船坟场', env: 'asteroid', x: 922, y: 486, ownerId: 'neutral', neighbors: ['N11', 'N13', 'N15', 'N23', 'N25'], commerceLv: 1, miningLv: 3, industryLv: 1, morale: 40, tariffRate: 0, facility: '灾厄古战场', garrisonPower: 3100, nodeKind: 'ruins', neutralUnit: { name: '幽灵舰队残党', power: 3100, badge: '亡魂' } },
-  { id: 'N15', name: '地球外环跳板港', env: 'orbit', x: 960, y: 335, ownerId: 'directorate', neighbors: ['N12', 'N14', 'N25'], commerceLv: 4, miningLv: 1, industryLv: 4, morale: 84, tariffRate: 15, facility: '太阳系主航道门户', garrisonPower: 4600, nodeKind: 'fortress' },
-  { id: 'N16', name: '赤岩关', env: 'mars', x: 340, y: 215, ownerId: 'neutral', neighbors: ['N02', 'N04', 'N05', 'N17'], commerceLv: 0, miningLv: 1, industryLv: 1, morale: 55, tariffRate: 0, facility: '峡谷关隘', garrisonPower: 1150, nodeKind: 'outpost', neutralUnit: { name: '赤岩守备队', power: 1150, badge: '关隘' } },
-  { id: 'N17', name: '幽谷采掘站', env: 'mars', x: 332, y: 430, ownerId: 'neutral', neighbors: ['N03', 'N05', 'N06', 'N16', 'N18'], commerceLv: 0, miningLv: 3, industryLv: 1, morale: 48, tariffRate: 0, facility: '深层矿脉', garrisonPower: 900, nodeKind: 'resource', neutralUnit: { name: '矿区保安机', power: 900, badge: '矿脉' } },
-  { id: 'N18', name: '失落穹顶遗迹', env: 'mars', x: 430, y: 520, ownerId: 'neutral', neighbors: ['N05', 'N09', 'N17'], commerceLv: 1, miningLv: 2, industryLv: 1, morale: 35, tariffRate: 0, facility: '旧时代穹顶城', garrisonPower: 1450, nodeKind: 'ruins', neutralUnit: { name: '穹顶清扫者', power: 1450, badge: '遗迹' } },
+  { id: 'N01', name: '赤脊平原前哨', env: 'mars', x: 105, y: 190, ownerId: 'player', neighbors: ['N02', 'N03'], commerceLv: 1, miningLv: 2, industryLv: 1, morale: 85, tariffRate: 0, facility: '古董挖掘井 Lv1', garrisonPower: 900, nodeKind: 'outpost' },
+  { id: 'N02', name: '赤脊关市', env: 'mars', x: 255, y: 185, ownerId: 'redsand', neighbors: ['N01', 'N04', 'N05', 'N16'], commerceLv: 2, miningLv: 2, industryLv: 1, morale: 68, tariffRate: 15, facility: '废铁拆解厂', garrisonPower: 1280, nodeKind: 'city' },
+  { id: 'N03', name: '灰谷地下城', env: 'mars', x: 235, y: 350, ownerId: 'ash', neighbors: ['N01', 'N05', 'N06', 'N17'], commerceLv: 1, miningLv: 3, industryLv: 2, morale: 90, tariffRate: 0, facility: '地下炼钢炉', garrisonPower: 1650, nodeKind: 'city' },
+  { id: 'N04', name: '赫利俄斯北矿原', env: 'mars', x: 395, y: 112, ownerId: 'helios', neighbors: ['N02', 'N07', 'N08', 'N16'], commerceLv: 2, miningLv: 4, industryLv: 2, morale: 62, tariffRate: 15, facility: '大型露天矿脉', garrisonPower: 2150, nodeKind: 'resource' },
+  { id: 'N05', name: '曙光盆地城', env: 'mars', x: 438, y: 325, ownerId: 'helios', neighbors: ['N02', 'N03', 'N07', 'N09', 'N16', 'N17', 'N18'], commerceLv: 4, miningLv: 1, industryLv: 3, morale: 74, tariffRate: 15, facility: '金融交易所', garrisonPower: 2400, nodeKind: 'city' },
+  { id: 'N06', name: '南极冰缘遗址', env: 'mars', x: 160, y: 505, ownerId: 'neutral', neighbors: ['N03', 'N17'], commerceLv: 1, miningLv: 2, industryLv: 1, morale: 50, tariffRate: 0, facility: '古代自律守卫', garrisonPower: 2600, nodeKind: 'ruins', neutralUnit: { name: '自律守卫群', power: 2600, badge: '古代' } },
+  { id: 'N07', name: '塔尔西斯升空关', env: 'mars', x: 610, y: 275, ownerId: 'directorate', neighbors: ['N04', 'N05', 'N10', 'N19'], commerceLv: 3, miningLv: 1, industryLv: 3, morale: 75, tariffRate: 15, facility: '地表升空要塞', garrisonPower: 2950, nodeKind: 'fortress' },
+  { id: 'N08', name: '红岩守备城', env: 'mars', x: 560, y: 120, ownerId: 'redsand', neighbors: ['N04', 'N09', 'N20'], commerceLv: 1, miningLv: 2, industryLv: 2, morale: 65, tariffRate: 15, facility: '地下义体诊所', garrisonPower: 1500, nodeKind: 'fortress' },
+  { id: 'N09', name: '西风谷地港', env: 'mars', x: 525, y: 472, ownerId: 'libra', neighbors: ['N05', 'N08', 'N11', 'N18', 'N19', 'N21'], commerceLv: 3, miningLv: 1, industryLv: 2, morale: 80, tariffRate: 15, facility: '走私升空港', garrisonPower: 2200, nodeKind: 'outpost' },
+  { id: 'N10', name: '阿瑞斯高原堡', env: 'mars', x: 758, y: 170, ownerId: 'directorate', neighbors: ['N07', 'N12', 'N13', 'N19', 'N20'], commerceLv: 3, miningLv: 1, industryLv: 4, morale: 82, tariffRate: 15, facility: '大型军用船坞', garrisonPower: 3800, nodeKind: 'fortress' },
+  { id: 'N11', name: '岩环自由城', env: 'mars', x: 778, y: 392, ownerId: 'libra', neighbors: ['N09', 'N12', 'N14', 'N21', 'N23'], commerceLv: 4, miningLv: 2, industryLv: 3, morale: 86, tariffRate: 0, facility: '黑市零件行', garrisonPower: 2800, nodeKind: 'city' },
+  { id: 'N12', name: '拉格朗日东原关', env: 'mars', x: 878, y: 258, ownerId: 'helios', neighbors: ['N10', 'N11', 'N15', 'N22', 'N24'], commerceLv: 5, miningLv: 1, industryLv: 2, morale: 78, tariffRate: 15, facility: '星际关税港', garrisonPower: 2700, nodeKind: 'city' },
+  { id: 'N13', name: '碎石荒原巢', env: 'mars', x: 862, y: 82, ownerId: 'neutral', neighbors: ['N10', 'N14', 'N20', 'N24'], commerceLv: 1, miningLv: 3, industryLv: 1, morale: 45, tariffRate: 0, facility: '流寇残骸库', garrisonPower: 1750, nodeKind: 'ruins', neutralUnit: { name: '碎石掠夺者', power: 1750, badge: '海盗' } },
+  { id: 'N14', name: '幽谷沉船场', env: 'mars', x: 922, y: 486, ownerId: 'neutral', neighbors: ['N11', 'N13', 'N15', 'N23', 'N25'], commerceLv: 1, miningLv: 3, industryLv: 1, morale: 40, tariffRate: 0, facility: '灾厄古战场', garrisonPower: 3100, nodeKind: 'ruins', neutralUnit: { name: '幽灵舰队残党', power: 3100, badge: '亡魂' } },
+  { id: 'N15', name: '外环东门关', env: 'mars', x: 960, y: 335, ownerId: 'directorate', neighbors: ['N12', 'N14', 'N25'], commerceLv: 4, miningLv: 1, industryLv: 4, morale: 84, tariffRate: 15, facility: '太阳系主航道门户', garrisonPower: 4600, nodeKind: 'fortress' },
+  { id: 'N16', name: '赤岩峡口', env: 'mars', x: 340, y: 215, ownerId: 'neutral', neighbors: ['N02', 'N04', 'N05', 'N17'], commerceLv: 0, miningLv: 1, industryLv: 1, morale: 55, tariffRate: 0, facility: '峡谷关隘', garrisonPower: 1150, nodeKind: 'outpost', neutralUnit: { name: '赤岩守备队', power: 1150, badge: '关隘' } },
+  { id: 'N17', name: '幽谷深矿', env: 'mars', x: 332, y: 430, ownerId: 'neutral', neighbors: ['N03', 'N05', 'N06', 'N16', 'N18'], commerceLv: 0, miningLv: 3, industryLv: 1, morale: 48, tariffRate: 0, facility: '深层矿脉', garrisonPower: 900, nodeKind: 'resource', neutralUnit: { name: '矿区保安机', power: 900, badge: '矿脉' } },
+  { id: 'N18', name: '穹顶残城', env: 'mars', x: 430, y: 520, ownerId: 'neutral', neighbors: ['N05', 'N09', 'N17'], commerceLv: 1, miningLv: 2, industryLv: 1, morale: 35, tariffRate: 0, facility: '旧时代穹顶城', garrisonPower: 1450, nodeKind: 'ruins', neutralUnit: { name: '穹顶清扫者', power: 1450, badge: '遗迹' } },
   { id: 'N19', name: '曙光前哨', env: 'mars', x: 704, y: 350, ownerId: 'neutral', neighbors: ['N07', 'N09', 'N10', 'N21', 'N22'], commerceLv: 1, miningLv: 1, industryLv: 1, morale: 60, tariffRate: 0, facility: '前线补给站', garrisonPower: 1000, nodeKind: 'outpost', neutralUnit: { name: '流动佣兵队', power: 1000, badge: '中立' } },
-  { id: 'N20', name: '静默监听站', env: 'orbit', x: 704, y: 78, ownerId: 'neutral', neighbors: ['N08', 'N10', 'N13'], commerceLv: 1, miningLv: 0, industryLv: 1, morale: 52, tariffRate: 0, facility: '轨道监听阵列', garrisonPower: 1250, nodeKind: 'outpost', neutralUnit: { name: '静默无人机群', power: 1250, badge: '无人机' } },
-  { id: 'N21', name: '黑潮补给点', env: 'asteroid', x: 690, y: 470, ownerId: 'neutral', neighbors: ['N09', 'N11', 'N19', 'N23'], commerceLv: 1, miningLv: 2, industryLv: 1, morale: 45, tariffRate: 0, facility: '黑潮燃料仓', garrisonPower: 800, nodeKind: 'resource', neutralUnit: { name: '燃料掠夺者', power: 800, badge: '补给' } },
-  { id: 'N22', name: '白昼城', env: 'orbit', x: 820, y: 310, ownerId: 'neutral', neighbors: ['N12', 'N19', 'N23', 'N24'], commerceLv: 3, miningLv: 1, industryLv: 2, morale: 70, tariffRate: 0, facility: '自由城自治议会', garrisonPower: 2100, nodeKind: 'city', neutralUnit: { name: '白昼城警备军', power: 2100, badge: '城防' } },
-  { id: 'N23', name: '轨道坞口', env: 'asteroid', x: 820, y: 490, ownerId: 'neutral', neighbors: ['N11', 'N21', 'N22', 'N25'], commerceLv: 1, miningLv: 2, industryLv: 2, morale: 50, tariffRate: 0, facility: '走私船坞', garrisonPower: 1350, nodeKind: 'outpost', neutralUnit: { name: '坞口护卫队', power: 1350, badge: '船坞' } },
-  { id: 'N24', name: '远日遗迹', env: 'asteroid', x: 930, y: 175, ownerId: 'neutral', neighbors: ['N12', 'N13', 'N22', 'N25'], commerceLv: 1, miningLv: 2, industryLv: 1, morale: 38, tariffRate: 0, facility: '远日古代信标', garrisonPower: 1850, nodeKind: 'ruins', neutralUnit: { name: '信标守望者', power: 1850, badge: '遗迹' } },
-  { id: 'N25', name: '边缘哨卡', env: 'orbit', x: 985, y: 420, ownerId: 'neutral', neighbors: ['N14', 'N15', 'N23', 'N24'], commerceLv: 1, miningLv: 1, industryLv: 2, morale: 58, tariffRate: 0, facility: '外环边检站', garrisonPower: 1600, nodeKind: 'fortress', neutralUnit: { name: '外环警备队', power: 1600, badge: '边防' } },
+  { id: 'N20', name: '静默高地站', env: 'mars', x: 704, y: 78, ownerId: 'neutral', neighbors: ['N08', 'N10', 'N13'], commerceLv: 1, miningLv: 0, industryLv: 1, morale: 52, tariffRate: 0, facility: '轨道监听阵列', garrisonPower: 1250, nodeKind: 'outpost', neutralUnit: { name: '静默无人机群', power: 1250, badge: '无人机' } },
+  { id: 'N21', name: '黑潮盐原站', env: 'mars', x: 690, y: 470, ownerId: 'neutral', neighbors: ['N09', 'N11', 'N19', 'N23'], commerceLv: 1, miningLv: 2, industryLv: 1, morale: 45, tariffRate: 0, facility: '黑潮燃料仓', garrisonPower: 800, nodeKind: 'resource', neutralUnit: { name: '燃料掠夺者', power: 800, badge: '补给' } },
+  { id: 'N22', name: '白昼盆地城', env: 'mars', x: 820, y: 310, ownerId: 'neutral', neighbors: ['N12', 'N19', 'N23', 'N24'], commerceLv: 3, miningLv: 1, industryLv: 2, morale: 70, tariffRate: 0, facility: '自由城自治议会', garrisonPower: 2100, nodeKind: 'city', neutralUnit: { name: '白昼盆地城警备军', power: 2100, badge: '城防' } },
+  { id: 'N23', name: '地表坞口', env: 'mars', x: 820, y: 490, ownerId: 'neutral', neighbors: ['N11', 'N21', 'N22', 'N25'], commerceLv: 1, miningLv: 2, industryLv: 2, morale: 50, tariffRate: 0, facility: '走私船坞', garrisonPower: 1350, nodeKind: 'outpost', neutralUnit: { name: '坞口护卫队', power: 1350, badge: '船坞' } },
+  { id: 'N24', name: '远日荒台遗址', env: 'mars', x: 930, y: 175, ownerId: 'neutral', neighbors: ['N12', 'N13', 'N22', 'N25'], commerceLv: 1, miningLv: 2, industryLv: 1, morale: 38, tariffRate: 0, facility: '远日古代信标', garrisonPower: 1850, nodeKind: 'ruins', neutralUnit: { name: '信标守望者', power: 1850, badge: '遗迹' } },
+  { id: 'N25', name: '边缘地垒', env: 'mars', x: 985, y: 420, ownerId: 'neutral', neighbors: ['N14', 'N15', 'N23', 'N24'], commerceLv: 1, miningLv: 1, industryLv: 2, morale: 58, tariffRate: 0, facility: '外环边检站', garrisonPower: 1600, nodeKind: 'fortress', neutralUnit: { name: '外环警备队', power: 1600, badge: '边防' } },
 ];
 
 export const INITIAL_PILOTS: Pilot[] = [
@@ -473,7 +473,7 @@ export const INITIAL_CONTRACTS: MercContract[] = [
     id: 'ctr_1',
     employerId: 'helios',
     title: '清剿赤砂团公路袭扰',
-    desc: '赫利俄斯财团出资雇佣你攻下赤砂中转站，打通矿区通道。',
+    desc: '赫利俄斯财团出资雇佣你攻下赤脊关市，打通矿区通道。',
     targetNodeId: 'N02',
     targetFactionId: 'redsand',
     rewardCredits: 22000,
@@ -521,7 +521,7 @@ export const STORY_EVENTS: Record<string, GameEvent> = {
   evt_black_market: {
     id: 'evt_black_market',
     title: '【黑市密报】走私废船盲拍',
-    body: '自由港“岁星号”截获了一艘来自黑潮古战场的无人漂流船，天秤联合会邀请有门路的社团出价盲拍船舱里的密封军火箱。',
+    body: '岩环自由城截获了一艘来自黑潮古战场的无人漂流船，天秤联合会邀请有门路的社团出价盲拍船舱里的密封军火箱。',
     options: [
       {
         label: '豪掷 12,000 信用点买下密封货柜',
@@ -676,7 +676,7 @@ export function createInitialGameState(): GameState {
     convoys: structuredClone(INITIAL_CONVOYS),
     contracts: structuredClone(INITIAL_CONTRACTS),
     logs: [
-      'P.C.214 3月上旬：黑铁佣兵社接管铁锈废矿 7 号井，沉睡的古董骨架【修罗】已重启！',
+      'P.C.214 3月上旬：黑铁佣兵社接管赤脊平原前哨，沉睡的古董骨架【修罗】已重启！',
       '提示：点击相邻星图节点可出兵攻占、抢占野生资源点，或点击航道商队进行劫掠/护航。',
     ],
     activeEvent: null,
@@ -686,3 +686,4 @@ export function createInitialGameState(): GameState {
     lastBattleResult: null,
   };
 }
+

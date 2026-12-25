@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { buildAllProvinceShapes } from '../engine/provinceMap';
 import { hasAnySave, loadFromSlot } from '../engine/saveSystem';
 import { generateSpawnCandidates, SpawnCandidate } from '../engine/spawnGenerator';
@@ -207,7 +207,7 @@ export const StartSelectView: React.FC<StartSelectViewProps> = ({
                 </pattern>
               </defs>
               <rect width="1024" height="576" fill="#101827" />
-              <image href="/art/mars_campaign_map_detailed.png" x="0" y="0" width="1024" height="576" preserveAspectRatio="xMidYMid slice" opacity="0.76" />
+              <image href="/art/mars_campaign_map_macro.png" x="0" y="0" width="1024" height="576" preserveAspectRatio="xMidYMid slice" opacity="0.76" />
               <rect width="1024" height="576" fill="rgba(6,10,18,0.18)" />
               <rect width="1024" height="576" fill="url(#startMapGrid)" />
               <path d="M 0 0 H 600 V 576 H 0 Z" fill="rgba(245,158,11,0.05)" />
@@ -248,7 +248,7 @@ export const StartSelectView: React.FC<StartSelectViewProps> = ({
                 南极冰盖 · SOUTH POLAR CAP
               </text>
               <text x="725" y="32" fill="rgba(125,211,252,0.55)" fontSize="11" fontWeight="700" letterSpacing="1.8" style={{ pointerEvents: 'none' }}>
-                近火轨道 · ORBITAL SPACE
+                北部火山脊 · VOLCANIC RIDGE
               </text>
               {selected.previewNodes.map((node) =>
                 node.neighbors
@@ -379,3 +379,4 @@ export const StartSelectView: React.FC<StartSelectViewProps> = ({
     </div>
   );
 };
+

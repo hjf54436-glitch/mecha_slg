@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { buildAllProvinceShapes } from '../engine/provinceMap';
 import { sound } from '../engine/sound';
 import { Convoy, GameState, StarNode, WildPoi } from '../types';
@@ -331,7 +331,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
 
         {/* Detailed top-down campaign plate. Provinces and strategic overlays sit on top of real terrain landmarks. */}
         <rect x="0" y="0" width="1024" height="576" fill="url(#mapBase)" />
-        <image href="/art/mars_campaign_map_detailed.png" x="0" y="0" width="1024" height="576" preserveAspectRatio="xMidYMid slice" opacity="0.82" />
+        <image href="/art/mars_campaign_map_macro.png" x="0" y="0" width="1024" height="576" preserveAspectRatio="xMidYMid slice" opacity="0.82" />
         <rect x="0" y="0" width="1024" height="576" fill="rgba(6,10,18,0.18)" />
         <rect x="0" y="0" width="1024" height="576" fill="url(#mapGrid)" />
         <path d="M 18 112 C 150 76 220 132 330 104 S 500 94 590 145 S 720 180 830 110" fill="none" stroke="#38bdf8" strokeOpacity="0.24" strokeWidth="2.5" />
@@ -341,9 +341,9 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
         <path d="M 598 0 H 1024 V 576 H 650 C 724 470 742 356 716 252 C 690 150 640 72 598 0 Z" fill="rgba(30,41,80,0.42)" stroke="#38bdf8" strokeOpacity="0.3" strokeWidth="2" />
 
         <text x="44" y="38" fill="#f59e0b" fontSize="13" fontWeight="800" letterSpacing="2">火星地表战区 · SURFACE CAMPAIGN</text>
-        <text x="662" y="38" fill="#7dd3fc" fontSize="13" fontWeight="800" letterSpacing="2">近火轨道 · ORBITAL FRONT</text>
+        <text x="662" y="38" fill="#7dd3fc" fontSize="13" fontWeight="800" letterSpacing="2">北部火山脊 · VOLCANIC RIDGE</text>
         <text x="74" y="548" fill="rgba(251,191,36,0.58)" fontSize="11" fontWeight="700" letterSpacing="1.4">南极冰盖荒原 / POLAR WASTELAND</text>
-        <text x="716" y="548" fill="rgba(216,180,254,0.58)" fontSize="11" fontWeight="700" letterSpacing="1.4">碎石带航道 / ASTEROID CORRIDOR</text>
+        <text x="716" y="548" fill="rgba(216,180,254,0.58)" fontSize="11" fontWeight="700" letterSpacing="1.4">东部盐原 / EASTERN SALT BASIN</text>
 
         {/* Seamless Interlocking Martian Provinces & Orbital Sectors (Three Kingdoms / Nobunaga Style!) */}
         {state.nodes.map((node) => {
@@ -749,3 +749,4 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
     </div>
   );
 };
+

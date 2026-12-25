@@ -63,6 +63,30 @@ function insetPolygon(poly: Point2D[], amount: number): Point2D[] {
   });
 }
 
+function stableHash(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/** Breaks the mathematical Voronoi straight lines into believable land parcels. */
+function organicizePolygon(poly: Point2D[], nodeId: string): Point2D[] {
+  if (poly.length < 3) return poly;
+  const c = polygonCentroid(poly);
+  const seed = stableHash(nodeId);
+  return poly.map((p, index) => {
+    const wave = Math.sin((seed % 17) * 0.7 + index * 2.17) * 0.07;
+    const scale = 0.94 + ((seed >>> ((index % 4) * 8)) & 0xff) / 255 * 0.14 + wave;
+    return {
+      x: c.x + (p.x - c.x) * scale,
+      y: c.y + (p.y - c.y) * (scale + Math.sin(index + seed) * 0.035),
+    };
+  });
+}
+
 function toPointsStr(poly: Point2D[]): string {
   return poly.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 }
@@ -107,6 +131,7 @@ function buildVoronoiGroup(nodes: StarNode[], boundary: Point2D[]): ProvinceShap
       const normal = { x: other.x - site.x, y: other.y - site.y };
       poly = clipPolygonHalfPlane(poly, mid, normal);
     }
+    poly = organicizePolygon(poly, site.id);
     const inner = insetPolygon(poly, 3.5);
     const centroid = polygonCentroid(poly);
     // Blend site & centroid slightly so icons sit solidly inside the visual province
