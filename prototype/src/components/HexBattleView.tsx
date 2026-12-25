@@ -16,7 +16,7 @@ import {
 } from '../engine/hexBattle';
 import { sound } from '../engine/sound';
 import { AimMode, BattleContext, BattleResult, Fleet, MechUnit, Pilot } from '../types';
-import { TacticalUnitSprite } from './MechaVisuals';
+import { MechaPaperDoll, TacticalUnitSprite } from './MechaVisuals';
 
 interface HexBattleViewProps {
   ctx: BattleContext;
@@ -43,6 +43,14 @@ interface ShotFx {
   color: string;
   width: number;
   blastColor: string;
+}
+
+interface CinematicFx {
+  attackerUid: string;
+  targetUid: string;
+  weaponName: string;
+  damage: number;
+  hit: boolean;
 }
 
 const HEX_R = 34;
@@ -80,6 +88,7 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
   const [shaking, setShaking] = useState(false);
   const [showLogPanel, setShowLogPanel] = useState(true);
   const [mapZoom, setMapZoom] = useState(1);
+  const [cinematic, setCinematic] = useState<CinematicFx | null>(null);
 
   const pushFloat = (x: number, y: number, text: string, color: string) => {
     const id = Date.now() + Math.random();
@@ -189,6 +198,15 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
         const afterTarget = nextState.units.find((u) => u.uid === unitHere.uid);
         const dmg = beforeHp - (afterTarget?.hp ?? 0);
         const nlaLost = beforeNla - (afterTarget?.nla ?? 0);
+
+        setCinematic({
+          attackerUid: selectedUnit.uid,
+          targetUid: unitHere.uid,
+          weaponName: selectedWeapon.name,
+          damage: dmg,
+          hit: dmg > 0,
+        });
+        window.setTimeout(() => setCinematic(null), 1150);
 
         const tracerColor =
           selectedWeapon.damageType === 'beam'
@@ -347,6 +365,12 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
     );
   };
 
+  const cinematicAttacker = cinematic ? tState.units.find((u) => u.uid === cinematic.attackerUid) : null;
+  const cinematicTarget = cinematic ? tState.units.find((u) => u.uid === cinematic.targetUid) : null;
+  const fallbackLoadout = allMechs[0]?.loadout;
+  const attackerLoadout = allMechs.find((m) => m.id === cinematicAttacker?.sourceId)?.loadout ?? fallbackLoadout;
+  const targetLoadout = allMechs.find((m) => m.id === cinematicTarget?.sourceId)?.loadout ?? allMechs[1]?.loadout ?? fallbackLoadout;
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100dvh', background: '#090b10', overflow: 'hidden' }}>
       {/* Top tactical header */}
@@ -392,6 +416,40 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
           )}
         </div>
       </div>
+
+      {cinematic && cinematicAttacker && cinematicTarget && attackerLoadout && targetLoadout && (
+        <div
+          className="battle-cinematic"
+          role="status"
+          aria-live="polite"
+          onClick={() => setCinematic(null)}
+        >
+          <div className="battle-cinematic__scanlines" />
+          <div className="battle-cinematic__frame" onClick={(e) => e.stopPropagation()}>
+            <div className="battle-cinematic__eyebrow">TACTICAL LINK // 武装演出</div>
+            <div className="battle-cinematic__title">{cinematic.weaponName}</div>
+            <div className="battle-cinematic__arena">
+              <div className="battle-cinematic__unit battle-cinematic__unit--attacker">
+                <MechaPaperDoll loadout={attackerLoadout} size={210} overclocked={cinematicAttacker.overclocked} />
+                <strong>{cinematicAttacker.name}</strong>
+                <span className="tag ok">攻击方 · {cinematicAttacker.side === 'player' ? '黑铁社' : '敌军'}</span>
+              </div>
+              <div className="battle-cinematic__impact">
+                <div className={`battle-cinematic__slash ${cinematic.hit ? 'is-hit' : 'is-miss'}`}>{cinematic.hit ? '⚡' : '×'}</div>
+                <div className="battle-cinematic__damage">{cinematic.hit ? `-${cinematic.damage} HP` : 'MISS'}</div>
+                <div className="battle-cinematic__line" />
+                <button className="primary" onClick={() => setCinematic(null)}>跳过演出</button>
+              </div>
+              <div className="battle-cinematic__unit battle-cinematic__unit--target">
+                <MechaPaperDoll loadout={targetLoadout} size={210} />
+                <strong>{cinematicTarget.name}</strong>
+                <span className="tag warn">受击方 · {cinematicTarget.side === 'player' ? '黑铁社' : '敌军'}</span>
+              </div>
+            </div>
+            <div className="battle-cinematic__hint">点击空白处或“跳过演出”立即返回战棋视图</div>
+          </div>
+        </div>
+      )}
 
       {/* Main battlefield + side panel */}
       <div className="split-layout">

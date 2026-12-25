@@ -238,6 +238,14 @@ export interface StarNode {
   turretUpgrades?: number; // max 3 turret reinforcements
   exploredThisTurn?: boolean;
   recruitedThisTurn?: boolean;
+  /** 三国志式地图层级，用来区分城市、关隘、遗迹与可争夺的小据点。 */
+  nodeKind?: 'city' | 'fortress' | 'ruins' | 'outpost' | 'resource';
+  /** 无主据点驻扎的中立部队，击败后即可夺取节点。 */
+  neutralUnit?: {
+    name: string;
+    power: number;
+    badge: string;
+  };
 }
 
 export type WildPoiType = 'salvage' | 'vein' | 'vault' | 'drop' | 'wreckage';

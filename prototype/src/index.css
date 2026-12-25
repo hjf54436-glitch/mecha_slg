@@ -1112,3 +1112,125 @@ select, input {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Super-robot battle cut-in. The result is already resolved in the tactical state,
+   so the presentation can be skipped at any point without affecting the rules. */
+.battle-cinematic {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, rgba(30, 41, 59, 0.88), rgba(2, 6, 23, 0.97) 72%);
+  animation: cinematicFadeIn 180ms ease-out both;
+}
+
+.battle-cinematic__scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.24;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 5px);
+  mix-blend-mode: screen;
+}
+
+.battle-cinematic__frame {
+  position: relative;
+  width: min(1060px, 94vw);
+  padding: 22px 24px 16px;
+  border: 1px solid rgba(125, 211, 252, 0.55);
+  background: linear-gradient(135deg, rgba(8, 15, 28, 0.94), rgba(30, 14, 8, 0.94));
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.16), 0 30px 90px rgba(0,0,0,0.75), inset 0 0 48px rgba(14,165,233,0.08);
+  clip-path: polygon(0 18px, 18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px));
+}
+
+.battle-cinematic__eyebrow {
+  color: #7dd3fc;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  font-weight: 800;
+}
+
+.battle-cinematic__title {
+  margin-top: 4px;
+  color: #fef3c7;
+  font-size: clamp(22px, 3vw, 38px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 18px rgba(245,158,11,0.36);
+}
+
+.battle-cinematic__arena {
+  display: grid;
+  grid-template-columns: 1fr 220px 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 330px;
+}
+
+.battle-cinematic__unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #f8fafc;
+  text-align: center;
+}
+
+.battle-cinematic__unit--attacker {
+  animation: cinematicAttacker 680ms cubic-bezier(.18,.78,.26,1) both;
+}
+
+.battle-cinematic__unit--target {
+  animation: cinematicTarget 680ms cubic-bezier(.18,.78,.26,1) both;
+}
+
+.battle-cinematic__impact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.battle-cinematic__slash {
+  font-size: 78px;
+  line-height: 0.9;
+  font-weight: 900;
+  animation: cinematicSlash 520ms ease-out both;
+}
+
+.battle-cinematic__slash.is-hit { color: #fde047; text-shadow: 0 0 24px #f97316; }
+.battle-cinematic__slash.is-miss { color: #94a3b8; text-shadow: 0 0 20px #64748b; }
+
+.battle-cinematic__damage {
+  color: #fff7ed;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.battle-cinematic__line {
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #f59e0b, transparent);
+}
+
+.battle-cinematic__hint {
+  color: #94a3b8;
+  font-size: 12px;
+  text-align: center;
+}
+
+@keyframes cinematicFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cinematicAttacker { from { transform: translateX(-70px) scale(.8); opacity: .25; } to { transform: translateX(0) scale(1); opacity: 1; } }
+@keyframes cinematicTarget { from { transform: translateX(70px) scale(.8); opacity: .25; } to { transform: translateX(0) scale(1); opacity: 1; } }
+@keyframes cinematicSlash { 0% { transform: scale(.2) rotate(-28deg); opacity: 0; } 50% { transform: scale(1.18) rotate(0deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+
+@media (max-width: 760px) {
+  .battle-cinematic__frame { padding: 14px 10px; }
+  .battle-cinematic__arena { grid-template-columns: 1fr; gap: 2px; min-height: 0; }
+  .battle-cinematic__unit svg { width: 132px; height: 132px; }
+  .battle-cinematic__impact { order: 2; }
+  .battle-cinematic__unit--target { order: 3; }
+  .battle-cinematic__slash { font-size: 44px; }
+}

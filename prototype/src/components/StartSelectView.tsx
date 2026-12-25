@@ -4,6 +4,7 @@ import { hasAnySave, loadFromSlot } from '../engine/saveSystem';
 import { generateSpawnCandidates, SpawnCandidate } from '../engine/spawnGenerator';
 import { sound } from '../engine/sound';
 import { GameState } from '../types';
+import { NodeModelGlyph } from './NodeModelGlyph';
 
 interface StartSelectViewProps {
   uiScale: number;
@@ -200,15 +201,17 @@ export const StartSelectView: React.FC<StartSelectViewProps> = ({
             }}
           >
             <svg viewBox="0 0 1024 576" style={{ width: '100%', height: '100%', userSelect: 'none' }}>
-              <image
-                href="/art/mars_surface_map.jpg"
-                x="0"
-                y="0"
-                width="1024"
-                height="576"
-                preserveAspectRatio="none"
-                opacity="0.94"
-              />
+              <defs>
+                <pattern id="startMapGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+                  <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(125,211,252,0.08)" strokeWidth="0.8" />
+                </pattern>
+              </defs>
+              <rect width="1024" height="576" fill="#101827" />
+              <rect width="1024" height="576" fill="url(#startMapGrid)" />
+              <path d="M 0 0 H 600 V 576 H 0 Z" fill="rgba(245,158,11,0.05)" />
+              <path d="M 600 0 H 1024 V 576 H 650 C 724 470 742 356 716 252 C 690 150 640 72 600 0 Z" fill="rgba(30,41,80,0.46)" stroke="rgba(56,189,248,0.25)" strokeWidth="2" />
+              <text x="40" y="40" fill="#f59e0b" fontSize="13" fontWeight="800" letterSpacing="2">火星地表战区</text>
+              <text x="680" y="40" fill="#7dd3fc" fontSize="13" fontWeight="800" letterSpacing="2">近火轨道航区</text>
 
               {/* Painted Martian Provinces & Space Sectors on Start Screen */}
               {selected.previewNodes.map((node) => {
@@ -295,11 +298,11 @@ export const StartSelectView: React.FC<StartSelectViewProps> = ({
                         strokeWidth={isSelected ? 3 : 2}
                       />
                     )}
-                    <circle
-                      r={isCandidate ? 12 : 7}
-                      fill={isSelected ? '#f59e0b' : isCandidate ? '#0284c7' : '#1e293b'}
-                      stroke={isCandidate ? '#fff' : '#64748b'}
-                      strokeWidth="1.5"
+                    <NodeModelGlyph
+                      kind={node.nodeKind ?? (node.commerceLv >= 4 ? 'city' : 'outpost')}
+                      color={isSelected ? '#f59e0b' : isCandidate ? '#38bdf8' : '#64748b'}
+                      selected={isSelected}
+                      scale={isCandidate ? 0.42 : 0.28}
                     />
                     {isCandidate && (
                       <text y="5" textAnchor="middle" fill="#fff" fontSize="14" fontWeight="800">

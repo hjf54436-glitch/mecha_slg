@@ -3,6 +3,7 @@ import { buildAllProvinceShapes } from '../engine/provinceMap';
 import { sound } from '../engine/sound';
 import { Convoy, GameState, StarNode, WildPoi } from '../types';
 import { getNodeDefenseEP, getPlayerFleetEP, getPlayerMonthlyEconomy, getPlayerTotalEP } from '../engine/strategicEngine';
+import { NodeModelGlyph } from './NodeModelGlyph';
 
 export const ENV_LABEL = { mars: '火星地表', orbit: '轨道真空', asteroid: '小行星带' };
 export const POI_ICON: Record<WildPoi['type'], string> = {
@@ -65,6 +66,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
   const currentNode = state.nodes.find((n) => n.id === fleet.nodeId)!;
   const selectedNode = state.nodes.find((n) => n.id === selectedNodeId) ?? currentNode;
   const owner = state.factions.find((f) => f.id === selectedNode.ownerId);
+  const selectedNodeKind = selectedNode.nodeKind ?? (selectedNode.commerceLv >= 4 ? 'city' : 'outpost');
 
   const isAdjacentOrHere =
     selectedNode.id === fleet.nodeId || currentNode.neighbors.includes(selectedNode.id);
@@ -278,6 +280,27 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
         )}
       </div>
 
+      <div
+        className="map-legend"
+        style={{
+          position: 'absolute',
+          right: 14,
+          top: 14,
+          zIndex: 18,
+          display: 'flex',
+          gap: 6,
+          flexWrap: 'wrap',
+          justifyContent: 'flex-end',
+          maxWidth: 'min(520px, 46vw)',
+        }}
+      >
+        <span className="tag" style={{ borderColor: '#f59e0b', color: '#fbbf24' }}>⬡ 城市</span>
+        <span className="tag" style={{ borderColor: '#ef4444', color: '#fca5a5' }}>♜ 要塞</span>
+        <span className="tag" style={{ borderColor: '#a78bfa', color: '#c4b5fd' }}>⌁ 遗迹</span>
+        <span className="tag" style={{ borderColor: '#fb923c', color: '#fdba74' }}>⚔ 中立守备</span>
+        <span className="tag" style={{ borderColor: '#38bdf8', color: '#7dd3fc' }}>● 可争夺小据点 {state.nodes.filter((n) => n.ownerId === 'neutral').length}</span>
+      </div>
+
       {/* Full-Bleed Zoomable Martian Topographical Satellite Map SVG */}
       <svg
         viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
@@ -292,44 +315,33 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
         onPointerLeave={handlePointerUp}
       >
         <defs>
-          <pattern id="marsLatLon" width="85" height="70" patternUnits="userSpaceOnUse">
-            <path d="M 85 0 L 0 0 0 70" fill="none" stroke="rgba(251,146,60,0.09)" strokeWidth="0.7" />
+          <pattern id="mapGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(125,211,252,0.08)" strokeWidth="0.8" />
+            <circle cx="2" cy="2" r="1.2" fill="rgba(125,211,252,0.16)" />
           </pattern>
-          <radialGradient id="vignetteShade" cx="45%" cy="50%" r="65%">
-            <stop offset="65%" stopColor="rgba(8,10,16,0.05)" />
-            <stop offset="100%" stopColor="rgba(6,8,14,0.62)" />
-          </radialGradient>
+          <pattern id="terrainHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
+            <path d="M 0 0 L 0 12" stroke="rgba(245,158,11,0.12)" strokeWidth="1" />
+          </pattern>
+          <linearGradient id="mapBase" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#172234" />
+            <stop offset="0.52" stopColor="#101827" />
+            <stop offset="1" stopColor="#090f1b" />
+          </linearGradient>
         </defs>
 
-        {/* Exact 1:1 16:9 Satellite Mars Topographical Terrain (zooms & pans locked to provinces!) */}
-        <image
-          href="/art/mars_surface_map.jpg"
-          x="0"
-          y="0"
-          width="1024"
-          height="576"
-          preserveAspectRatio="none"
-          opacity="0.96"
-        />
-        <rect x="0" y="0" width="1024" height="576" fill="url(#marsLatLon)" />
-        <rect x="0" y="0" width="1024" height="576" fill="url(#vignetteShade)" />
+        {/* Flat campaign map base. Provinces are the primary geography now, with roads, rivers and terrain bands layered underneath. */}
+        <rect x="0" y="0" width="1024" height="576" fill="url(#mapBase)" />
+        <rect x="0" y="0" width="1024" height="576" fill="url(#mapGrid)" />
+        <path d="M 18 112 C 150 76 220 132 330 104 S 500 94 590 145 S 720 180 830 110" fill="none" stroke="#38bdf8" strokeOpacity="0.24" strokeWidth="2.5" />
+        <path d="M 30 410 C 170 380 240 420 330 392 S 520 370 620 420 S 820 452 1005 394" fill="none" stroke="#f59e0b" strokeOpacity="0.2" strokeWidth="2" />
+        <path d="M 90 520 C 220 470 320 485 445 450 S 660 420 920 500" fill="none" stroke="#fbbf24" strokeOpacity="0.14" strokeWidth="18" />
+        <path d="M 0 0 H 590 V 576 H 0 Z" fill="url(#terrainHatch)" opacity="0.55" />
+        <path d="M 598 0 H 1024 V 576 H 650 C 724 470 742 356 716 252 C 690 150 640 72 598 0 Z" fill="rgba(30,41,80,0.42)" stroke="#38bdf8" strokeOpacity="0.3" strokeWidth="2" />
 
-        {/* Accurate Martian Geographic Landmark Labels */}
-        <text x="190" y="310" fill="rgba(254,215,170,0.48)" fontSize="11" fontWeight="700" letterSpacing="1.8" style={{ pointerEvents: 'none' }}>
-          VALLES MARINERIS · 水手大峡谷
-        </text>
-        <text x="355" y="255" fill="rgba(254,215,170,0.42)" fontSize="11" fontWeight="700" letterSpacing="1.5" style={{ pointerEvents: 'none' }}>
-          CHRYSE · 克律塞盆地
-        </text>
-        <text x="58" y="560" fill="rgba(186,230,253,0.62)" fontSize="11" fontWeight="700" letterSpacing="1.5" style={{ pointerEvents: 'none' }}>
-          SOUTH POLAR CAP · 南极冰盖
-        </text>
-        <text x="725" y="32" fill="rgba(125,211,252,0.55)" fontSize="11" fontWeight="700" letterSpacing="1.8" style={{ pointerEvents: 'none' }}>
-          MARS ORBITAL SPACE · 近火轨道
-        </text>
-        <text x="742" y="560" fill="rgba(216,180,254,0.55)" fontSize="11" fontWeight="700" letterSpacing="1.8" style={{ pointerEvents: 'none' }}>
-          ASTEROID BELT · 小行星碎石带
-        </text>
+        <text x="44" y="38" fill="#f59e0b" fontSize="13" fontWeight="800" letterSpacing="2">火星地表战区 · SURFACE CAMPAIGN</text>
+        <text x="662" y="38" fill="#7dd3fc" fontSize="13" fontWeight="800" letterSpacing="2">近火轨道 · ORBITAL FRONT</text>
+        <text x="74" y="548" fill="rgba(251,191,36,0.58)" fontSize="11" fontWeight="700" letterSpacing="1.4">南极冰盖荒原 / POLAR WASTELAND</text>
+        <text x="716" y="548" fill="rgba(216,180,254,0.58)" fontSize="11" fontWeight="700" letterSpacing="1.4">碎石带航道 / ASTEROID CORRIDOR</text>
 
         {/* Seamless Interlocking Martian Provinces & Orbital Sectors (Three Kingdoms / Nobunaga Style!) */}
         {state.nodes.map((node) => {
@@ -455,7 +467,8 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
           const poi = state.wildPois.find((p) => p.nodeId === node.id);
           const convoy = state.convoys.find((c) => c.route[c.routeIndex] === node.id);
           const displayPower = node.ownerId === 'player' ? getNodeDefenseEP(state, node) : node.garrisonPower;
-          const isMajorCity = node.commerceLv >= 4;
+          const nodeKind = node.nodeKind ?? (node.commerceLv >= 4 ? 'city' : 'outpost');
+          const isMajorCity = nodeKind === 'city';
 
           return (
             <g
@@ -485,23 +498,15 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
                 </>
               )}
 
-              {/* Armored Citadel / Stronghold Emblem (instead of plain circle) */}
-              {isMajorCity ? (
-                <polygon
-                  points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8"
-                  fill="#0b101a"
-                  stroke={isSelected ? '#fff' : color}
-                  strokeWidth={hasActiveFleet ? 3.2 : 2.4}
-                />
-              ) : (
-                <polygon
-                  points="0,-12 12,0 0,12 -12,0"
-                  fill="#0b101a"
-                  stroke={isSelected ? '#fff' : color}
-                  strokeWidth={hasActiveFleet ? 3 : 2.2}
-                />
+              <NodeModelGlyph kind={nodeKind} color={color} selected={isSelected} scale={isMajorCity ? 0.9 : 0.74} />
+
+              {node.neutralUnit && node.ownerId === 'neutral' && (
+                <g transform="translate(22, -22)">
+                  <circle r="12" fill="#111827" stroke="#f97316" strokeWidth="1.7" />
+                  <text y="4" textAnchor="middle" fontSize="11">⚔</text>
+                  <text x="16" y="4" fill="#fdba74" fontSize="9" fontWeight="800">{node.neutralUnit.badge}</text>
+                </g>
               )}
-              <circle r={isMajorCity ? 6 : 4.5} fill={color} />
 
               {/* Compact Citadel Nameplate Banner */}
               <g transform="translate(0, 24)">
@@ -526,7 +531,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
                   {node.name}
                 </text>
                 <text y="16" textAnchor="middle" fill={color} fontSize="10.5" fontWeight="700">
-                  {fac ? fac.shortName : '无主'} · {displayPower}
+                  {fac ? fac.shortName : node.neutralUnit ? `中立·${node.neutralUnit.badge}` : '无主'} · {displayPower}
                   {node.ownerId === 'player' && garrisonCount > 0 ? ` · 🛡️${garrisonCount}` : ''}
                 </text>
               </g>
@@ -636,11 +641,16 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
           </div>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <strong style={{ fontSize: 'var(--fs-md)', color: '#fff' }}>{selectedNode.name}</strong>
-          <span className="tag" style={{ color: owner?.color ?? '#94a3b8' }}>
-            {owner ? owner.shortName : '无主'}
-          </span>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 8 }}>
+          <svg width="72" height="58" viewBox="-42 -34 84 68" aria-label={`${selectedNode.name}模型`}>
+            <NodeModelGlyph kind={selectedNodeKind} color={owner?.color ?? '#f97316'} selected scale={0.78} />
+          </svg>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <strong style={{ fontSize: 'var(--fs-md)', color: '#fff', display: 'block' }}>{selectedNode.name}</strong>
+            <span className="tag" style={{ color: owner?.color ?? '#94a3b8' }}>
+              {owner ? owner.shortName : selectedNode.neutralUnit ? `中立·${selectedNode.neutralUnit.badge}` : '无主'}
+            </span>
+          </div>
         </div>
 
         <div className="kpi-grid" style={{ marginBottom: 10 }}>
