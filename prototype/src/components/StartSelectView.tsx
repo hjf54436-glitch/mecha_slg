@@ -14,7 +14,7 @@ interface StartSelectViewProps {
   onOpenLoadModal: () => void;
 }
 
-const ENV_LABEL = { mars: '火星地表', orbit: '近火轨道', asteroid: '小行星带' };
+const ENV_LABEL = { mars: '火星地表', orbit: '高地战区', asteroid: '荒原战区' };
 
 export const StartSelectView: React.FC<StartSelectViewProps> = ({
   uiScale,
@@ -210,12 +210,12 @@ export const StartSelectView: React.FC<StartSelectViewProps> = ({
               <image href="/art/mars_campaign_map_macro.png" x="0" y="0" width="1024" height="576" preserveAspectRatio="xMidYMid slice" opacity="0.76" />
               <rect width="1024" height="576" fill="rgba(6,10,18,0.18)" />
               <rect width="1024" height="576" fill="url(#startMapGrid)" />
-              <path d="M 0 0 H 600 V 576 H 0 Z" fill="rgba(245,158,11,0.05)" />
-              <path d="M 600 0 H 1024 V 576 H 650 C 724 470 742 356 716 252 C 690 150 640 72 600 0 Z" fill="rgba(30,41,80,0.46)" stroke="rgba(56,189,248,0.25)" strokeWidth="2" />
+              <path d="M 0 0 H 1024 V 576 H 0 Z" fill="rgba(245,158,11,0.05)" />
+              <rect x="18" y="18" width="988" height="540" rx="18" fill="none" stroke="rgba(245,158,11,0.22)" strokeWidth="2" />
               <text x="40" y="40" fill="#f59e0b" fontSize="13" fontWeight="800" letterSpacing="2">火星地表战区</text>
-              <text x="680" y="40" fill="#7dd3fc" fontSize="13" fontWeight="800" letterSpacing="2">近火轨道航区</text>
+              <text x="680" y="40" fill="#7dd3fc" fontSize="13" fontWeight="800" letterSpacing="2">北部火山脊</text>
 
-              {/* Painted Martian Provinces & Space Sectors on Start Screen */}
+              {/* Painted ground provinces on the start screen */}
               {selected.previewNodes.map((node) => {
                 const shape = provinceShapes[node.id];
                 if (!shape) return null;

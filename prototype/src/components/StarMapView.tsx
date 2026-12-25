@@ -5,7 +5,7 @@ import { Convoy, GameState, StarNode, WildPoi } from '../types';
 import { getNodeDefenseEP, getPlayerFleetEP, getPlayerMonthlyEconomy, getPlayerTotalEP } from '../engine/strategicEngine';
 import { NodeModelGlyph } from './NodeModelGlyph';
 
-export const ENV_LABEL = { mars: '火星地表', orbit: '轨道真空', asteroid: '小行星带' };
+export const ENV_LABEL = { mars: '火星地表', orbit: '高地战区', asteroid: '荒原战区' };
 export const POI_ICON: Record<WildPoi['type'], string> = {
   salvage: '⚙️',
   vein: '💎',
@@ -329,23 +329,20 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
           </linearGradient>
         </defs>
 
-        {/* Detailed top-down campaign plate. Provinces and strategic overlays sit on top of real terrain landmarks. */}
+        {/* One continuous top-down ground theater. Provinces and roads sit on the same terrain plane. */}
         <rect x="0" y="0" width="1024" height="576" fill="url(#mapBase)" />
         <image href="/art/mars_campaign_map_macro.png" x="0" y="0" width="1024" height="576" preserveAspectRatio="xMidYMid slice" opacity="0.82" />
         <rect x="0" y="0" width="1024" height="576" fill="rgba(6,10,18,0.18)" />
         <rect x="0" y="0" width="1024" height="576" fill="url(#mapGrid)" />
-        <path d="M 18 112 C 150 76 220 132 330 104 S 500 94 590 145 S 720 180 830 110" fill="none" stroke="#38bdf8" strokeOpacity="0.24" strokeWidth="2.5" />
-        <path d="M 30 410 C 170 380 240 420 330 392 S 520 370 620 420 S 820 452 1005 394" fill="none" stroke="#f59e0b" strokeOpacity="0.2" strokeWidth="2" />
-        <path d="M 90 520 C 220 470 320 485 445 450 S 660 420 920 500" fill="none" stroke="#fbbf24" strokeOpacity="0.14" strokeWidth="18" />
-        <path d="M 0 0 H 590 V 576 H 0 Z" fill="url(#terrainHatch)" opacity="0.55" />
-        <path d="M 598 0 H 1024 V 576 H 650 C 724 470 742 356 716 252 C 690 150 640 72 598 0 Z" fill="rgba(30,41,80,0.42)" stroke="#38bdf8" strokeOpacity="0.3" strokeWidth="2" />
+        <path d="M 0 0 H 1024 V 576 H 0 Z" fill="url(#terrainHatch)" opacity="0.38" />
+        <rect x="18" y="18" width="988" height="540" rx="18" fill="none" stroke="rgba(245,158,11,0.22)" strokeWidth="2" />
 
         <text x="44" y="38" fill="#f59e0b" fontSize="13" fontWeight="800" letterSpacing="2">火星地表战区 · SURFACE CAMPAIGN</text>
         <text x="662" y="38" fill="#7dd3fc" fontSize="13" fontWeight="800" letterSpacing="2">北部火山脊 · VOLCANIC RIDGE</text>
         <text x="74" y="548" fill="rgba(251,191,36,0.58)" fontSize="11" fontWeight="700" letterSpacing="1.4">南极冰盖荒原 / POLAR WASTELAND</text>
         <text x="716" y="548" fill="rgba(216,180,254,0.58)" fontSize="11" fontWeight="700" letterSpacing="1.4">东部盐原 / EASTERN SALT BASIN</text>
 
-        {/* Seamless Interlocking Martian Provinces & Orbital Sectors (Three Kingdoms / Nobunaga Style!) */}
+        {/* Interlocking ground provinces */}
         {state.nodes.map((node) => {
           const shape = provinceShapes[node.id];
           if (!shape) return null;
@@ -409,29 +406,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
           );
         })}
 
-        {/* Glowing Orbital Elevator Tether (N07 Surface Base 610,275 <-> N10 Ares Orbital Station 758,170) */}
-        <line
-          x1="610"
-          y1="275"
-          x2="758"
-          y2="170"
-          stroke="#38bdf8"
-          strokeWidth="7"
-          opacity="0.26"
-          style={{ pointerEvents: 'none' }}
-        />
-        <line
-          x1="610"
-          y1="275"
-          x2="758"
-          y2="170"
-          stroke="#7dd3fc"
-          strokeWidth="2.2"
-          strokeDasharray="6 3"
-          style={{ pointerEvents: 'none' }}
-        />
-
-        {/* Inter-Province Supply Corridors / March Roads */}
+        {/* Inter-province supply corridors and ground roads */}
         {state.nodes.map((node) =>
           node.neighbors
             .filter((nbId) => nbId > node.id)

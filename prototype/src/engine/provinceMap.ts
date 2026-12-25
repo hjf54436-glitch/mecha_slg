@@ -91,34 +91,18 @@ function toPointsStr(poly: Point2D[]): string {
   return poly.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 }
 
-// Exact Martian Planetary Horizon Limb (1024 x 576 16:9 matching mars_surface_map.jpg!)
-const MARS_CONTINENT_BOUNDARY: Point2D[] = [
-  { x: 0, y: 0 },
-  { x: 560, y: 0 },
-  { x: 612, y: 55 },
-  { x: 656, y: 120 },
-  { x: 688, y: 195 },
-  { x: 708, y: 275 },
-  { x: 713, y: 355 },
-  { x: 700, y: 435 },
-  { x: 672, y: 505 },
-  { x: 624, y: 576 },
-  { x: 0, y: 576 },
-];
-
-// Near-Mars Orbital & Asteroid Space Sectors hugging right outside Mars' glowing atmosphere!
-const SPACE_SECTOR_BOUNDARY: Point2D[] = [
-  { x: 584, y: 8 },
-  { x: 1016, y: 8 },
-  { x: 1016, y: 568 },
-  { x: 646, y: 568 },
-  { x: 696, y: 498 },
-  { x: 726, y: 422 },
-  { x: 736, y: 345 },
-  { x: 730, y: 262 },
-  { x: 708, y: 180 },
-  { x: 670, y: 104 },
-  { x: 624, y: 44 },
+// One continuous ground theater. The old curved planetary limb and orbital
+// sector boundary have been removed so every province is drawn on the same
+// surface plane.
+const GROUND_THEATER_BOUNDARY: Point2D[] = [
+  { x: 12, y: 14 },
+  { x: 1008, y: 14 },
+  { x: 1012, y: 152 },
+  { x: 1006, y: 300 },
+  { x: 1012, y: 562 },
+  { x: 16, y: 562 },
+  { x: 10, y: 408 },
+  { x: 16, y: 224 },
 ];
 
 function buildVoronoiGroup(nodes: StarNode[], boundary: Point2D[]): ProvinceShape[] {
@@ -150,13 +134,7 @@ function buildVoronoiGroup(nodes: StarNode[], boundary: Point2D[]): ProvinceShap
 }
 
 export function buildAllProvinceShapes(nodes: StarNode[]): Record<string, ProvinceShape> {
-  const marsNodes = nodes.filter((n) => n.env === 'mars');
-  const spaceNodes = nodes.filter((n) => n.env !== 'mars');
-
-  const shapes = [
-    ...buildVoronoiGroup(marsNodes, MARS_CONTINENT_BOUNDARY),
-    ...buildVoronoiGroup(spaceNodes, SPACE_SECTOR_BOUNDARY),
-  ];
+  const shapes = buildVoronoiGroup(nodes, GROUND_THEATER_BOUNDARY);
 
   const map: Record<string, ProvinceShape> = {};
   for (const s of shapes) {
