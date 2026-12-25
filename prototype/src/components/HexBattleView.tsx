@@ -16,7 +16,7 @@ import {
 } from '../engine/hexBattle';
 import { sound } from '../engine/sound';
 import { AimMode, BattleContext, BattleResult, Fleet, MechUnit, Pilot } from '../types';
-import { MechaPaperDoll, TacticalUnitSprite } from './MechaVisuals';
+import { TacticalUnitSprite } from './MechaVisuals';
 
 interface HexBattleViewProps {
   ctx: BattleContext;
@@ -430,7 +430,11 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
             <div className="battle-cinematic__title">{cinematic.weaponName}</div>
             <div className="battle-cinematic__arena">
               <div className="battle-cinematic__unit battle-cinematic__unit--attacker">
-                <MechaPaperDoll loadout={attackerLoadout} size={210} overclocked={cinematicAttacker.overclocked} />
+                <img
+                  className="battle-cinematic__real-mecha"
+                  src={cinematicAttacker.side === 'player' ? '/art/mecha_shura_realistic.png' : '/art/mecha_security_realistic.png'}
+                  alt=""
+                />
                 <strong>{cinematicAttacker.name}</strong>
                 <span className="tag ok">攻击方 · {cinematicAttacker.side === 'player' ? '黑铁社' : '敌军'}</span>
               </div>
@@ -441,7 +445,11 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
                 <button className="primary" onClick={() => setCinematic(null)}>跳过演出</button>
               </div>
               <div className="battle-cinematic__unit battle-cinematic__unit--target">
-                <MechaPaperDoll loadout={targetLoadout} size={210} />
+                <img
+                  className="battle-cinematic__real-mecha"
+                  src={cinematicTarget.side === 'player' ? '/art/mecha_shura_realistic.png' : '/art/mecha_security_realistic.png'}
+                  alt=""
+                />
                 <strong>{cinematicTarget.name}</strong>
                 <span className="tag warn">受击方 · {cinematicTarget.side === 'player' ? '黑铁社' : '敌军'}</span>
               </div>

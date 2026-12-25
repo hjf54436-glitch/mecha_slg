@@ -642,8 +642,8 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
         )}
 
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 8 }}>
-          <svg width="72" height="58" viewBox="-42 -34 84 68" aria-label={`${selectedNode.name}模型`}>
-            <NodeModelGlyph kind={selectedNodeKind} color={owner?.color ?? '#f97316'} selected scale={0.78} />
+          <svg width="108" height="76" viewBox="-54 -40 108 80" aria-label={`${selectedNode.name}模型`}>
+            <NodeModelGlyph kind={selectedNodeKind} color={owner?.color ?? '#f97316'} selected scale={1.02} />
           </svg>
           <div style={{ flex: 1, minWidth: 0 }}>
             <strong style={{ fontSize: 'var(--fs-md)', color: '#fff', display: 'block' }}>{selectedNode.name}</strong>

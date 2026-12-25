@@ -1178,6 +1178,22 @@ select, input {
   text-align: center;
 }
 
+.battle-cinematic__real-mecha {
+  width: min(260px, 22vw);
+  height: 250px;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 18px rgba(0,0,0,0.62));
+}
+
+.battle-cinematic__unit--attacker .battle-cinematic__real-mecha {
+  filter: drop-shadow(0 0 18px rgba(245,158,11,0.34)) drop-shadow(0 18px 18px rgba(0,0,0,0.62));
+}
+
+.battle-cinematic__unit--target .battle-cinematic__real-mecha {
+  transform: scaleX(-1);
+  filter: drop-shadow(0 0 18px rgba(239,68,68,0.3)) drop-shadow(0 18px 18px rgba(0,0,0,0.62));
+}
+
 .battle-cinematic__unit--attacker {
   animation: cinematicAttacker 680ms cubic-bezier(.18,.78,.26,1) both;
 }
@@ -1230,6 +1246,7 @@ select, input {
   .battle-cinematic__frame { padding: 14px 10px; }
   .battle-cinematic__arena { grid-template-columns: 1fr; gap: 2px; min-height: 0; }
   .battle-cinematic__unit svg { width: 132px; height: 132px; }
+  .battle-cinematic__real-mecha { width: 180px; height: 160px; }
   .battle-cinematic__impact { order: 2; }
   .battle-cinematic__unit--target { order: 3; }
   .battle-cinematic__slash { font-size: 44px; }
