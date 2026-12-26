@@ -1,4 +1,5 @@
 import { generateRecruitPool, INITIAL_CONTRACTS, INITIAL_CONVOYS, INITIAL_FACTIONS, INITIAL_MECHS, INITIAL_NODES, INITIAL_PILOTS, INITIAL_POIS, INITIAL_TEMPLATES } from '../data/world';
+import { CAMPAIGN_BALANCE } from '../data/campaignBalance';
 import { calcMechStats, rollRandomSalvagePart } from './mechCalc';
 import { EnvironmentType, GameState, MechUnit, SalvagedPart, StarNode } from '../types';
 
@@ -350,8 +351,8 @@ export function createGameStateFromSpawn(candidate: SpawnCandidate): GameState {
     marketAlloyPrice: candidate.env === 'orbit' ? 165 : candidate.env === 'mars' ? 118 : 140,
     marketTrend: candidate.env === 'orbit' ? 'surge' : 'normal',
     policyPoints: 2,
-    operationPoints: 3,
-    operationPointsMax: 3,
+    operationPoints: CAMPAIGN_BALANCE.operationPointsPerXun,
+    operationPointsMax: CAMPAIGN_BALANCE.operationPointsPerXun,
     enactedPolicyIds: [],
     recruitPool: generateRecruitPool(1),
     factions: structuredClone(INITIAL_FACTIONS),

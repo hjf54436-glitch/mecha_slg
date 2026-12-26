@@ -12,6 +12,7 @@ import {
   MarsRegionId,
   SurfaceTerrain,
 } from '../types';
+import { CAMPAIGN_BALANCE } from './campaignBalance';
 
 export interface MarsRegionDef {
   id: MarsRegionId;
@@ -668,8 +669,8 @@ export function createInitialGameState(): GameState {
     marketAlloyPrice: 135,
     marketTrend: 'normal',
     policyPoints: 2,
-    operationPoints: 3,
-    operationPointsMax: 3,
+    operationPoints: CAMPAIGN_BALANCE.operationPointsPerXun,
+    operationPointsMax: CAMPAIGN_BALANCE.operationPointsPerXun,
     enactedPolicyIds: [],
     recruitPool: generateRecruitPool(1),
     factions: structuredClone(INITIAL_FACTIONS),

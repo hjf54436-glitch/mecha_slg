@@ -1,4 +1,5 @@
 import { getFrame } from '../data/parts';
+import { CAMPAIGN_BALANCE } from '../data/campaignBalance';
 import { WILD_TALENT_POOL } from '../data/pilotSkills';
 import { getBuildingDef, getPolicyDef } from '../data/policies';
 import { generateRecruitPool, MARS_REGIONS, STORY_EVENTS } from '../data/world';
@@ -21,7 +22,7 @@ import {
 } from './mechCalc';
 
 const DEV_MULTIPLIER = [0, 1.0, 1.6, 2.4, 3.5, 5.0];
-export const DEFAULT_OPERATION_POINTS = 3;
+export const DEFAULT_OPERATION_POINTS = CAMPAIGN_BALANCE.operationPointsPerXun;
 
 export function formatDate(state: Pick<GameState, 'year' | 'month' | 'xun'>): string {
   const xunLabel = state.xun === 1 ? '上旬' : state.xun === 2 ? '中旬' : '下旬';
@@ -1416,13 +1417,14 @@ export function conscriptAtNode(
   const hasBarracks = (node.buildings ?? []).includes('bld_barracks');
   const halfCost = hasBarracks || hasPolicy(next, 'pol_conscription');
   const repeatPressure = node.conscriptCountThisTurn ?? 0;
-  const repeatMultiplier = 1 + Math.min(0.8, repeatPressure * 0.2);
-  const cost = Math.round((mode === 'pilot' ? 3200 : 2800) * (halfCost ? 0.5 : 1) * repeatMultiplier);
+  const repeatMultiplier = 1 + Math.min(CAMPAIGN_BALANCE.conscription.maxRepeatCostBonus, repeatPressure * CAMPAIGN_BALANCE.conscription.repeatCostStep);
+  const baseCost = mode === 'pilot' ? CAMPAIGN_BALANCE.conscription.pilotCredits : CAMPAIGN_BALANCE.conscription.militiaCredits;
+  const cost = Math.round(baseCost * (halfCost ? 0.5 : 1) * repeatMultiplier);
   if (next.credits < cost) return { next, message: `征兵安家费不足（需 ${cost.toLocaleString()}信用）。` };
   if (node.morale < 25) return { next, message: '据点民心过低（<25），民众拒绝应征！请先安抚民心。' };
 
   next.credits -= cost;
-  node.morale = Math.max(15, node.morale - Math.min(14, 6 + repeatPressure * 2));
+  node.morale = Math.max(15, node.morale - Math.min(14, CAMPAIGN_BALANCE.conscription.baseMoraleLoss + repeatPressure * 2));
   node.conscriptCountThisTurn = repeatPressure + 1;
 
   if (mode === 'militia') {
@@ -1467,13 +1469,13 @@ export function exploreAtNode(state: GameState, nodeId: string): { next: GameSta
   const node = next.nodes.find((n) => n.id === nodeId && n.ownerId === 'player');
   if (!node) return { next, message: '只能在己方据点探索。' };
   const repeatPressure = node.exploreCountThisTurn ?? 0;
-  const exploreCost = Math.round(1500 * (1 + Math.min(1.0, repeatPressure * 0.25)));
+  const exploreCost = Math.round(CAMPAIGN_BALANCE.exploration.baseCredits * (1 + Math.min(CAMPAIGN_BALANCE.exploration.maxRepeatCostBonus, repeatPressure * CAMPAIGN_BALANCE.exploration.repeatCostStep)));
   if (next.credits < exploreCost) return { next, message: `勘探经费不足（需 ${exploreCost.toLocaleString()}信用）。` };
 
   next.credits -= exploreCost;
   node.exploreCountThisTurn = repeatPressure + 1;
   if (repeatPressure > 0) {
-    node.morale = Math.max(15, node.morale - Math.min(8, repeatPressure * 2));
+    node.morale = Math.max(15, node.morale - Math.min(8, repeatPressure * CAMPAIGN_BALANCE.exploration.repeatMoraleLoss));
   }
   const salvageMod = hasPolicy(next, 'pol_salvage_act') ? 1.3 : 1.0;
   const roll = Math.random();

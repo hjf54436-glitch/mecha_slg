@@ -28,6 +28,7 @@ import { StarMapView } from './components/StarMapView';
 import { StartSelectView } from './components/StartSelectView';
 import { CampaignOutcomeModal, TurnBriefModal } from './components/TurnBriefModal';
 import { createInitialGameState } from './data/world';
+import { CAMPAIGN_BALANCE } from './data/campaignBalance';
 import { runAutoResolveBattle } from './engine/autoBattle';
 import { calcMechStats, rollRandomSalvagePart } from './engine/mechCalc';
 import { saveToSlot } from './engine/saveSystem';
@@ -199,6 +200,7 @@ export default function App() {
   const myNodeCount = state.nodes.filter((n) => n.ownerId === 'player').length;
   const playerFleets = state.fleets.filter((f) => f.factionId === 'player');
   const fleet = playerFleets.find((f) => f.id === activeFleetId) ?? playerFleets[0];
+  const economyPreview = getPlayerMonthlyEconomy(state);
 
   // Manual Hex Battle Fullscreen Mode
   if (inManualBattle && state.pendingBattle) {
@@ -676,6 +678,14 @@ export default function App() {
           </button>
         </div>
 
+        <div className="btn-group" style={{ alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <span className="tag" style={{ color: getOperationPoints(state) > 0 ? '#38bdf8' : '#f87171' }}>
+            运营点 {getOperationPoints(state)}/{state.operationPointsMax ?? CAMPAIGN_BALANCE.operationPointsPerXun}
+          </span>
+          <span className="tag" style={{ color: economyPreview.netCredits >= 0 ? '#34d399' : '#f87171' }}>
+            月结预估 {economyPreview.netCredits >= 0 ? '+' : ''}{economyPreview.netCredits.toLocaleString()}
+          </span>
+        </div>
         <button
           className="primary"
           style={{ padding: '10px 22px', fontSize: 'var(--fs-base)', whiteSpace: 'nowrap', flexShrink: 0 }}

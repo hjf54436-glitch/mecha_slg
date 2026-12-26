@@ -11,6 +11,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { getWarshipClass } from '../data/parts';
+import { CAMPAIGN_BALANCE } from '../data/campaignBalance';
 import { BASE_BUILDINGS, POLICIES } from '../data/policies';
 import { MARS_REGIONS } from '../data/world';
 import { sound } from '../engine/sound';
@@ -90,12 +91,12 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
   const hasBarracks = buildings.includes('bld_barracks');
   const conscriptHalf = hasBarracks || hasPolicy(state, 'pol_conscription');
   const conscriptPressure = selectedNode.conscriptCountThisTurn ?? 0;
-  const repeatConscriptMultiplier = 1 + Math.min(0.8, conscriptPressure * 0.2);
-  const pilotConscriptCost = Math.round(3200 * (conscriptHalf ? 0.5 : 1) * repeatConscriptMultiplier);
-  const militiaConscriptCost = Math.round(2800 * (conscriptHalf ? 0.5 : 1) * repeatConscriptMultiplier);
-  const exploreCost = Math.round(1500 * (1 + Math.min(1.0, (selectedNode.exploreCountThisTurn ?? 0) * 0.25)));
+  const repeatConscriptMultiplier = 1 + Math.min(CAMPAIGN_BALANCE.conscription.maxRepeatCostBonus, conscriptPressure * CAMPAIGN_BALANCE.conscription.repeatCostStep);
+  const pilotConscriptCost = Math.round(CAMPAIGN_BALANCE.conscription.pilotCredits * (conscriptHalf ? 0.5 : 1) * repeatConscriptMultiplier);
+  const militiaConscriptCost = Math.round(CAMPAIGN_BALANCE.conscription.militiaCredits * (conscriptHalf ? 0.5 : 1) * repeatConscriptMultiplier);
+  const exploreCost = Math.round(CAMPAIGN_BALANCE.exploration.baseCredits * (1 + Math.min(CAMPAIGN_BALANCE.exploration.maxRepeatCostBonus, (selectedNode.exploreCountThisTurn ?? 0) * CAMPAIGN_BALANCE.exploration.repeatCostStep)));
   const operationPoints = getOperationPoints(state);
-  const operationPointsMax = state.operationPointsMax ?? 3;
+  const operationPointsMax = state.operationPointsMax ?? CAMPAIGN_BALANCE.operationPointsPerXun;
 
   // Total black-market sell bonus from intel stations + mining union policy
   const intelCount = myNodes.reduce((s, n) => s + (n.buildings ?? []).filter((b) => b === 'bld_intel').length, 0);
