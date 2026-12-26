@@ -1113,6 +1113,15 @@ select, input {
   }
 }
 
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
+
 /* Super-robot battle cut-in. The result is already resolved in the tactical state,
    so the presentation can be skipped at any point without affecting the rules. */
 .battle-cinematic {

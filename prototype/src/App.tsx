@@ -85,6 +85,13 @@ export default function App() {
   const [sfxOn, setSfxOn] = useState(true);
   const [ambOn, setAmbOn] = useState(false);
   const [masterVolume, setMasterVolume] = useState(0.82);
+  const [reducedMotion, setReducedMotion] = useState(() => {
+    try {
+      return localStorage.getItem('iron_rust_reduced_motion') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [uiScale, setUiScale] = useState<number>(() => loadUiScale());
   const [guideMode, setGuideMode] = useState<'tutorial' | 'advisor' | null>(null);
   const [recentCapturedNodeId, setRecentCapturedNodeId] = useState<string | null>(null);
@@ -111,6 +118,15 @@ export default function App() {
   useEffect(() => {
     sound.setMasterVolume(sfxOn ? masterVolume : 0);
   }, [masterVolume, sfxOn]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('reduce-motion', reducedMotion);
+    try {
+      localStorage.setItem('iron_rust_reduced_motion', reducedMotion ? '1' : '0');
+    } catch {
+      // Ignore storage restrictions while keeping the live setting active.
+    }
+  }, [reducedMotion]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -547,6 +563,13 @@ export default function App() {
             title="音效开关"
           >
             {sfxOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
+          </button>
+          <button
+            className={reducedMotion ? 'cyan' : ''}
+            onClick={() => setReducedMotion((value) => !value)}
+            title="减少动画和屏幕震动"
+          >
+            {reducedMotion ? '低动效' : '动效'}
           </button>
           <button
             disabled={!sfxOn}
