@@ -248,6 +248,8 @@ export interface StarNode {
   turretUpgrades?: number; // max 3 turret reinforcements
   exploredThisTurn?: boolean;
   recruitedThisTurn?: boolean;
+  conscriptCountThisTurn?: number;
+  exploreCountThisTurn?: number;
   /** 三国志式地图层级，用来区分城市、关隘、遗迹与可争夺的小据点。 */
   nodeKind?: 'city' | 'fortress' | 'ruins' | 'outpost' | 'resource';
   /** 宏观战区归属，用于地图筛选、区域事件和势力 AI。 */

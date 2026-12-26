@@ -1,7 +1,7 @@
 import { getFrame } from '../data/parts';
 import { WILD_TALENT_POOL } from '../data/pilotSkills';
 import { getBuildingDef, getPolicyDef } from '../data/policies';
-import { generateRecruitPool, STORY_EVENTS } from '../data/world';
+import { generateRecruitPool, MARS_REGIONS, STORY_EVENTS } from '../data/world';
 import {
   BattleContext,
   BattleResult,
@@ -46,6 +46,7 @@ export function consumeOperationPoint(state: GameState): boolean {
 
 export function calcNodeMonthlyYield(n: StarNode, state?: Pick<GameState, 'enactedPolicyIds'>) {
   const popMod = 0.4 + (n.morale / 100) * 0.8;
+  const region = n.regionId ? MARS_REGIONS[n.regionId] : undefined;
   const blds = (n.buildings ?? []).map(getBuildingDef).filter((b): b is NonNullable<typeof b> => Boolean(b));
   const bldCredits = blds.reduce((s, b) => s + (b.monthlyCredits ?? 0), 0);
   const bldAlloy = blds.reduce((s, b) => s + (b.monthlyAlloy ?? 0), 0);
@@ -54,8 +55,8 @@ export function calcNodeMonthlyYield(n: StarNode, state?: Pick<GameState, 'enact
   const alloyPolMod = hasPolicy(state, 'pol_mining_union') ? 1.35 : 1.0;
 
   return {
-    credits: Math.round((3000 * DEV_MULTIPLIER[n.commerceLv] * popMod + bldCredits) * creditPolMod),
-    alloy: Math.round((20 * DEV_MULTIPLIER[n.miningLv] * popMod + bldAlloy) * alloyPolMod),
+    credits: Math.round((3000 * DEV_MULTIPLIER[n.commerceLv] * popMod + bldCredits) * creditPolMod * (region?.creditMod ?? 1)),
+    alloy: Math.round((20 * DEV_MULTIPLIER[n.miningLv] * popMod + bldAlloy) * alloyPolMod * (region?.alloyMod ?? 1)),
   };
 }
 
@@ -127,7 +128,8 @@ export function getNodeDefenseEP(state: GameState, node: StarNode): number {
   const bldDefense = (node.buildings ?? [])
     .map(getBuildingDef)
     .reduce((s, b) => s + (b?.defenseBonus ?? 0), 0);
-  return node.garrisonPower + bldDefense + mechEP + (node.ownerId === 'player' ? parkedFleetEP : 0);
+  const region = node.regionId ? MARS_REGIONS[node.regionId] : undefined;
+  return Math.round((node.garrisonPower + bldDefense + mechEP + (node.ownerId === 'player' ? parkedFleetEP : 0)) * (region?.defenseMod ?? 1));
 }
 
 export function getPlayerTotalEP(state: GameState): number {
@@ -600,6 +602,8 @@ export function advanceXun(state: GameState): GameState {
   for (const node of next.nodes) {
     node.exploredThisTurn = false;
     node.recruitedThisTurn = false;
+    node.conscriptCountThisTurn = 0;
+    node.exploreCountThisTurn = 0;
     if (node.ownerId === 'player') {
       if (hasPolicy(next, 'pol_finance_web')) {
         node.morale = Math.min(100, node.morale + 3);
@@ -1332,12 +1336,15 @@ export function conscriptAtNode(
 
   const hasBarracks = (node.buildings ?? []).includes('bld_barracks');
   const halfCost = hasBarracks || hasPolicy(next, 'pol_conscription');
-  const cost = Math.round((mode === 'pilot' ? 3200 : 2800) * (halfCost ? 0.5 : 1));
+  const repeatPressure = node.conscriptCountThisTurn ?? 0;
+  const repeatMultiplier = 1 + Math.min(0.8, repeatPressure * 0.2);
+  const cost = Math.round((mode === 'pilot' ? 3200 : 2800) * (halfCost ? 0.5 : 1) * repeatMultiplier);
   if (next.credits < cost) return { next, message: `征兵安家费不足（需 ${cost.toLocaleString()}信用）。` };
   if (node.morale < 25) return { next, message: '据点民心过低（<25），民众拒绝应征！请先安抚民心。' };
 
   next.credits -= cost;
-  node.morale = Math.max(15, node.morale - 6);
+  node.morale = Math.max(15, node.morale - Math.min(14, 6 + repeatPressure * 2));
+  node.conscriptCountThisTurn = repeatPressure + 1;
 
   if (mode === 'militia') {
     node.garrisonPower += 320;
@@ -1380,9 +1387,15 @@ export function exploreAtNode(state: GameState, nodeId: string): { next: GameSta
   const next = structuredClone(state);
   const node = next.nodes.find((n) => n.id === nodeId && n.ownerId === 'player');
   if (!node) return { next, message: '只能在己方据点探索。' };
-  if (next.credits < 1500) return { next, message: '勘探经费不足（需 1,500信用）。' };
+  const repeatPressure = node.exploreCountThisTurn ?? 0;
+  const exploreCost = Math.round(1500 * (1 + Math.min(1.0, repeatPressure * 0.25)));
+  if (next.credits < exploreCost) return { next, message: `勘探经费不足（需 ${exploreCost.toLocaleString()}信用）。` };
 
-  next.credits -= 1500;
+  next.credits -= exploreCost;
+  node.exploreCountThisTurn = repeatPressure + 1;
+  if (repeatPressure > 0) {
+    node.morale = Math.max(15, node.morale - Math.min(8, repeatPressure * 2));
+  }
   const salvageMod = hasPolicy(next, 'pol_salvage_act') ? 1.3 : 1.0;
   const roll = Math.random();
 

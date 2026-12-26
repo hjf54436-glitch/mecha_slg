@@ -54,6 +54,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [guideOpen, setGuideOpen] = useState(false);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  const [mapLayer, setMapLayer] = useState<'political' | 'region' | 'threat'>('political');
   const provinceShapes = useMemo(() => buildAllProvinceShapes(state.nodes), [state.nodes]);
 
   const dragRef = useRef<{ dragging: boolean; startX: number; startY: number; origX: number; origY: number }>({
@@ -296,6 +297,23 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
           maxWidth: 'min(520px, 46vw)',
         }}
       >
+        {([
+          ['political', '势力'],
+          ['region', '区域'],
+          ['threat', '威胁'],
+        ] as const).map(([layer, label]) => (
+          <button
+            key={layer}
+            className={mapLayer === layer ? 'primary' : ''}
+            style={{ padding: '4px 9px', fontSize: 'var(--fs-xs)' }}
+            onClick={() => {
+              sound.playClick();
+              setMapLayer(layer);
+            }}
+          >
+            {label}
+          </button>
+        ))}
         <span className="tag" style={{ borderColor: '#f59e0b', color: '#fbbf24' }}>⬡ 城市</span>
         <span className="tag" style={{ borderColor: '#ef4444', color: '#fca5a5' }}>♜ 要塞</span>
         <span className="tag" style={{ borderColor: '#a78bfa', color: '#c4b5fd' }}>⌁ 遗迹</span>
@@ -349,7 +367,10 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
           const shape = provinceShapes[node.id];
           if (!shape) return null;
           const fac = state.factions.find((f) => f.id === node.ownerId);
-          const color = fac?.color ?? '#64748b';
+          const region = node.regionId ? MARS_REGIONS[node.regionId] : undefined;
+          const politicalColor = fac?.color ?? '#64748b';
+          const threatColor = node.ownerId === 'player' ? '#34d399' : node.ownerId === 'neutral' ? '#f59e0b' : node.garrisonPower >= 3000 ? '#ef4444' : '#f97316';
+          const color = mapLayer === 'region' ? region?.color ?? politicalColor : mapLayer === 'threat' ? threatColor : politicalColor;
           const isSelected = node.id === selectedNode.id;
           const isHovered = node.id === hoveredNodeId;
           const isReachable =

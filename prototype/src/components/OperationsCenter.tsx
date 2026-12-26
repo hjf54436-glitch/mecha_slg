@@ -89,8 +89,11 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
   const buildDiscount = hasPolicy(state, 'pol_freeport') ? 0.85 : 1.0;
   const hasBarracks = buildings.includes('bld_barracks');
   const conscriptHalf = hasBarracks || hasPolicy(state, 'pol_conscription');
-  const pilotConscriptCost = Math.round(3200 * (conscriptHalf ? 0.5 : 1));
-  const militiaConscriptCost = Math.round(2800 * (conscriptHalf ? 0.5 : 1));
+  const conscriptPressure = selectedNode.conscriptCountThisTurn ?? 0;
+  const repeatConscriptMultiplier = 1 + Math.min(0.8, conscriptPressure * 0.2);
+  const pilotConscriptCost = Math.round(3200 * (conscriptHalf ? 0.5 : 1) * repeatConscriptMultiplier);
+  const militiaConscriptCost = Math.round(2800 * (conscriptHalf ? 0.5 : 1) * repeatConscriptMultiplier);
+  const exploreCost = Math.round(1500 * (1 + Math.min(1.0, (selectedNode.exploreCountThisTurn ?? 0) * 0.25)));
   const operationPoints = getOperationPoints(state);
   const operationPointsMax = state.operationPointsMax ?? 3;
 
@@ -180,6 +183,7 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
               <div className="card accent-left" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
                   <strong style={{ fontSize: 'var(--fs-lg)', color: '#fff' }}>{selectedNode.name}</strong>
+                  {selectedRegion && <span className="muted" style={{ fontSize: 'var(--fs-xs)' }}>{selectedRegion.description}</span>}
                   <div className="btn-group">
                     <span className={`tag ${selectedNode.env}`}>{ENV_LABEL[selectedNode.env]}</span>
                     {selectedRegion && <span className="tag" style={{ color: selectedRegion.color }}>{selectedRegion.name}</span>}
@@ -289,7 +293,7 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
                     <div className="data-row-main">
                       <strong>🧑‍🚀 本地征兵（火星新兵机师）</strong>
                       <span className="data-row-sub">
-                        {pilotConscriptCost.toLocaleString()}信用 · 资源型操作不限次数 · 低薪(320/月)高忠诚 · 民心 -6
+                        {pilotConscriptCost.toLocaleString()}信用 · 连续征兵费用递增 · 低薪(320/月)高忠诚 · 民心压力增加
                       </span>
                     </div>
                     <button
@@ -308,7 +312,7 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
                     <div className="data-row-main">
                       <strong>🪖 操练守备队（强化城防）</strong>
                       <span className="data-row-sub">
-                        {militiaConscriptCost.toLocaleString()}信用 → 基础城防 +320 · 资源型操作不限次数 · 民心 -6
+                        {militiaConscriptCost.toLocaleString()}信用 → 基础城防 +320 · 连续征兵费用递增 · 民心压力增加
                       </span>
                     </div>
                     <button
@@ -328,12 +332,12 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
                     <div className="data-row-main">
                       <strong>🔍 据点探索（寻宝 / 登庸在野王牌）</strong>
                       <span className="data-row-sub">
-                        1,500信用 · 可连续勘探，几率挖出零件、合金、战略点或隐居王牌！
+                        {exploreCost.toLocaleString()}信用 · 可连续勘探，费用和民心压力逐步上升！
                       </span>
                     </div>
                     <button
                       className="success"
-                      disabled={state.credits < 1500}
+                      disabled={state.credits < exploreCost}
                       onClick={() => {
                         sound.playTurnAdvance();
                         onExploreNode(selectedNode.id);

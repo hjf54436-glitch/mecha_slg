@@ -20,17 +20,21 @@ export interface MarsRegionDef {
   terrain: SurfaceTerrain;
   color: string;
   description: string;
+  creditMod: number;
+  alloyMod: number;
+  defenseMod: number;
+  movementCost: number;
 }
 
 export const MARS_REGIONS: Record<MarsRegionId, MarsRegionDef> = {
-  red_ridge: { id: 'red_ridge', name: '赤脊平原', subtitle: 'RED RIDGE', terrain: 'plain', color: '#f59e0b', description: '西部主粮与旧矿区，适合建立第一座前进基地。' },
-  gray_valley: { id: 'gray_valley', name: '灰谷断层', subtitle: 'GRAY VALLEY', terrain: 'canyon', color: '#10b981', description: '地下城与深层矿脉密集，防守容易，扩张缓慢。' },
-  dawn_basin: { id: 'dawn_basin', name: '曙光盆地', subtitle: 'DAWN BASIN', terrain: 'basin', color: '#fde047', description: '火星中部交通和金融核心，控制后能辐射多条补给线。' },
-  north_mining: { id: 'north_mining', name: '北部火山脊', subtitle: 'VOLCANIC RIDGE', terrain: 'volcanic', color: '#ef4444', description: '赫利俄斯的露天矿带，资源高，敌方守备也最强。' },
-  tarsis_gate: { id: 'tarsis_gate', name: '塔尔西斯高地', subtitle: 'TARSIS HIGHLAND', terrain: 'highland', color: '#38bdf8', description: '地表关隘与高原堡垒组成的战略门锁。' },
-  polar_ice: { id: 'polar_ice', name: '南极冰缘', subtitle: 'POLAR ICE', terrain: 'ice', color: '#c4b5fd', description: '冰缘遗迹和极端环境，适合藏匿古代技术。' },
-  west_wind: { id: 'west_wind', name: '西风谷地', subtitle: 'WESTWIND VALLEY', terrain: 'crater', color: '#a855f7', description: '谷地港与盐原燃料站相连，是黑市商队的中转线。' },
-  eastern_salt: { id: 'eastern_salt', name: '东部盐原', subtitle: 'EASTERN SALT BASIN', terrain: 'salt', color: '#fb923c', description: '自由城、沉船场和边境地垒组成的东部争夺区。' },
+  red_ridge: { id: 'red_ridge', name: '赤脊平原', subtitle: 'RED RIDGE', terrain: 'plain', color: '#f59e0b', description: '西部主粮与旧矿区，适合建立第一座前进基地。', creditMod: 1.08, alloyMod: 1.0, defenseMod: 1.0, movementCost: 1 },
+  gray_valley: { id: 'gray_valley', name: '灰谷断层', subtitle: 'GRAY VALLEY', terrain: 'canyon', color: '#10b981', description: '地下城与深层矿脉密集，防守容易，扩张缓慢。', creditMod: 0.92, alloyMod: 1.16, defenseMod: 1.14, movementCost: 1.25 },
+  dawn_basin: { id: 'dawn_basin', name: '曙光盆地', subtitle: 'DAWN BASIN', terrain: 'basin', color: '#fde047', description: '火星中部交通和金融核心，控制后能辐射多条补给线。', creditMod: 1.18, alloyMod: 0.92, defenseMod: 0.98, movementCost: 0.9 },
+  north_mining: { id: 'north_mining', name: '北部火山脊', subtitle: 'VOLCANIC RIDGE', terrain: 'volcanic', color: '#ef4444', description: '赫利俄斯的露天矿带，资源高，敌方守备也最强。', creditMod: 0.96, alloyMod: 1.28, defenseMod: 1.08, movementCost: 1.2 },
+  tarsis_gate: { id: 'tarsis_gate', name: '塔尔西斯高地', subtitle: 'TARSIS HIGHLAND', terrain: 'highland', color: '#38bdf8', description: '地表关隘与高原堡垒组成的战略门锁。', creditMod: 1.0, alloyMod: 1.04, defenseMod: 1.18, movementCost: 1.18 },
+  polar_ice: { id: 'polar_ice', name: '南极冰缘', subtitle: 'POLAR ICE', terrain: 'ice', color: '#c4b5fd', description: '冰缘遗迹和极端环境，适合藏匿古代技术。', creditMod: 0.88, alloyMod: 1.1, defenseMod: 1.05, movementCost: 1.3 },
+  west_wind: { id: 'west_wind', name: '西风谷地', subtitle: 'WESTWIND VALLEY', terrain: 'crater', color: '#a855f7', description: '谷地港与盐原燃料站相连，是黑市商队的中转线。', creditMod: 1.12, alloyMod: 1.02, defenseMod: 0.96, movementCost: 1.05 },
+  eastern_salt: { id: 'eastern_salt', name: '东部盐原', subtitle: 'EASTERN SALT BASIN', terrain: 'salt', color: '#fb923c', description: '自由城、沉船场和边境地垒组成的东部争夺区。', creditMod: 1.04, alloyMod: 1.12, defenseMod: 0.92, movementCost: 1.15 },
 };
 
 export const INITIAL_FACTIONS: Faction[] = [
