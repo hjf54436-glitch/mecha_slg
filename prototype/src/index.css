@@ -1135,6 +1135,23 @@ select, input {
   animation: cinematicFadeIn 180ms ease-out both;
 }
 
+.battle-cinematic--beam .battle-cinematic__line {
+  background: linear-gradient(90deg, transparent, #38bdf8, #e0f2fe, #38bdf8, transparent);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.92);
+}
+
+.battle-cinematic--blunt .battle-cinematic__impact {
+  filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.8));
+}
+
+.battle-cinematic--pierce .battle-cinematic__line {
+  background: linear-gradient(90deg, transparent, #fbbf24, #fff7ed, #fbbf24, transparent);
+}
+
+.battle-cinematic--kinetic .battle-cinematic__line {
+  background: linear-gradient(90deg, transparent, #fb923c, #fef3c7, #fb923c, transparent);
+}
+
 .battle-cinematic__scanlines {
   position: absolute;
   inset: 0;

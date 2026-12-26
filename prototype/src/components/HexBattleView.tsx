@@ -51,6 +51,7 @@ interface CinematicFx {
   weaponName: string;
   damage: number;
   hit: boolean;
+  damageType: 'kinetic' | 'blunt' | 'pierce' | 'beam';
 }
 
 const HEX_R = 34;
@@ -207,6 +208,7 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
             weaponName: selectedWeapon.name,
             damage: dmg,
             hit: dmg > 0,
+            damageType: selectedWeapon.damageType,
           });
           window.setTimeout(() => setCinematic(null), combatSpeed === 2 ? 620 : 1150);
         } else {
@@ -435,7 +437,7 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
 
       {cinematic && cinematicAttacker && cinematicTarget && attackerLoadout && targetLoadout && (
         <div
-          className="battle-cinematic"
+          className={`battle-cinematic battle-cinematic--${cinematic.damageType}`}
           role="status"
           aria-live="polite"
           onClick={() => setCinematic(null)}
