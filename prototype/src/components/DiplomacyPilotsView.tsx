@@ -267,6 +267,8 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
         {aiFactions.map((fac) => {
           const nodes = state.nodes.filter((n) => n.ownerId === fac.id);
           const power = getFactionTotalPower(state, fac.id);
+          const strategyLabel: Record<string, string> = { expand: '扩张前线', mine: '争夺矿脉', raid: '袭扰掠夺', fortify: '巩固防线', trade: '控制贸易' };
+          const strategyTarget = fac.strategyTargetNodeId ? state.nodes.find((n) => n.id === fac.strategyTargetNodeId) : undefined;
           return (
             <div
               key={fac.id}
@@ -306,6 +308,9 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
 
               {!fac.eliminated && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                <span className="tag" style={{ color: fac.color }}>
+                  🎯 {strategyLabel[fac.strategyGoal ?? 'expand']} · {strategyTarget?.name ?? '正在评估战区'}
+                </span>
                   <div className="btn-group">
                     <button onClick={() => onDiplomacyAction(fac.id, 'gift')} title="花费 5,000 信用，关系 +18">
                       赠礼

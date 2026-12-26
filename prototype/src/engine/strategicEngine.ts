@@ -546,6 +546,47 @@ function spawnRandomWildPoi(state: GameState) {
   state.logs.unshift(`📡 侦察播报：【${poi.name}】已出现在星图上（剩余 ${poi.turnsLeft} 旬）！`);
 }
 
+function scoreStrategicTarget(state: GameState, factionId: string, node: StarNode): number {
+  const faction = state.factions.find((f) => f.id === factionId);
+  if (!faction || node.ownerId === factionId) return -Infinity;
+  const borderBonus = node.neighbors.some((id) => state.nodes.find((n) => n.id === id)?.ownerId === factionId) ? 18 : 0;
+  const strategicValue = node.strategicValue ?? 2;
+  const goal = faction.strategyGoal ?? 'expand';
+  if (goal === 'mine') return node.miningLv * 9 + (node.nodeKind === 'resource' ? 16 : 0) + strategicValue * 2 + borderBonus;
+  if (goal === 'trade') return node.commerceLv * 9 + (node.nodeKind === 'city' ? 14 : 0) + strategicValue * 2 + borderBonus;
+  if (goal === 'raid') return (node.ownerId === 'neutral' ? 12 : 22) + node.commerceLv * 3 - node.garrisonPower / 700 + borderBonus;
+  if (goal === 'fortify') return node.garrisonPower + (node.strategicValue ?? 2) * 10 + borderBonus;
+  return strategicValue * 8 + node.commerceLv * 2 + node.miningLv * 2 + borderBonus;
+}
+
+function updateFactionStrategicTargets(state: GameState) {
+  const aiFactions = state.factions.filter((f) => f.id !== 'player' && !f.eliminated);
+  for (const faction of aiFactions) {
+    const candidates = state.nodes.filter((node) => node.ownerId !== faction.id);
+    const target = candidates.sort((a, b) => scoreStrategicTarget(state, faction.id, b) - scoreStrategicTarget(state, faction.id, a))[0];
+    if (!target) continue;
+    faction.strategyTargetNodeId = target.id;
+    faction.strategyUpdatedTurn = state.turn;
+    if (state.turn % 3 === 0) {
+      state.logs.unshift(`🛰️ 战区情报：【${faction.shortName}】的战略目标转向【${target.name}】。`);
+    }
+  }
+}
+
+function chooseAiPoiWinner(state: GameState, poi: WildPoi) {
+  const aiFactions = state.factions.filter((f) => f.id !== 'player' && !f.eliminated);
+  if (aiFactions.length === 0) return undefined;
+  const node = state.nodes.find((n) => n.id === poi.nodeId);
+  if (!node) return aiFactions[Math.floor(Math.random() * aiFactions.length)];
+  return aiFactions
+    .map((faction) => {
+      const goal = faction.strategyGoal ?? 'expand';
+      const goalBonus = goal === 'mine' && poi.type === 'vein' ? 32 : goal === 'trade' && poi.type === 'salvage' ? 24 : goal === 'raid' && poi.guarded ? 18 : 0;
+      return { faction, score: scoreStrategicTarget(state, faction.id, node) + goalBonus + Math.random() * 12 };
+    })
+    .sort((a, b) => b.score - a.score)[0].faction;
+}
+
 export function advanceXun(state: GameState): GameState {
   const next = structuredClone(state);
   const previousCredits = state.credits;
@@ -776,6 +817,7 @@ export function advanceXun(state: GameState): GameState {
   }
 
   // Tick wild POIs + AI grabbing wild POIs
+  updateFactionStrategicTargets(next);
   next.wildPois = next.wildPois
     .map((p) => ({ ...p, turnsLeft: p.turnsLeft - 1 }))
     .filter((p) => p.turnsLeft > 0);
@@ -783,9 +825,8 @@ export function advanceXun(state: GameState): GameState {
   if (next.wildPois.length > 0 && Math.random() < 0.28) {
     const idx = Math.floor(Math.random() * next.wildPois.length);
     const grabbed = next.wildPois[idx];
-    const aiFactions = next.factions.filter((f) => f.id !== 'player' && !f.eliminated);
-    if (aiFactions.length > 0) {
-      const winner = aiFactions[Math.floor(Math.random() * aiFactions.length)];
+    const winner = chooseAiPoiWinner(next, grabbed);
+    if (winner) {
       winner.credits += grabbed.rewardCredits;
       winner.alloy += grabbed.rewardAlloy;
       next.wildPois.splice(idx, 1);

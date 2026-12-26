@@ -10,6 +10,7 @@ export type MarsRegionId =
   | 'west_wind'
   | 'eastern_salt';
 export type SurfaceTerrain = 'plain' | 'canyon' | 'basin' | 'volcanic' | 'ice' | 'salt' | 'crater' | 'highland';
+export type FactionStrategy = 'expand' | 'mine' | 'raid' | 'fortify' | 'trade';
 export type DamageType = 'kinetic' | 'blunt' | 'pierce' | 'beam';
 export type AimMode = 'normal' | 'limb' | 'emp' | 'overkill';
 export type PilotSkillId =
@@ -306,6 +307,9 @@ export interface Faction {
   debtToPlayer: number;
   debtDefaults: number;
   aiStyle: string;
+  strategyGoal?: FactionStrategy;
+  strategyTargetNodeId?: string;
+  strategyUpdatedTurn?: number;
   eliminated?: boolean;
   schemeCooldownUntil?: number;
 }

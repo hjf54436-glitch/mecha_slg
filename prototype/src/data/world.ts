@@ -53,6 +53,7 @@ export const INITIAL_FACTIONS: Faction[] = [
     debtToPlayer: 0,
     debtDefaults: 0,
     aiStyle: '玩家势力',
+    strategyGoal: 'expand',
   },
   {
     id: 'redsand',
@@ -69,6 +70,7 @@ export const INITIAL_FACTIONS: Faction[] = [
     debtToPlayer: 0,
     debtDefaults: 0,
     aiStyle: '激进抢矿/截胡商队',
+    strategyGoal: 'raid',
   },
   {
     id: 'ash',
@@ -85,6 +87,7 @@ export const INITIAL_FACTIONS: Faction[] = [
     debtToPlayer: 0,
     debtDefaults: 0,
     aiStyle: '守土反财阀/高矿产',
+    strategyGoal: 'fortify',
   },
   {
     id: 'libra',
@@ -101,6 +104,7 @@ export const INITIAL_FACTIONS: Faction[] = [
     debtToPlayer: 0,
     debtDefaults: 0,
     aiStyle: '黑市打捞/结拜放贷',
+    strategyGoal: 'trade',
   },
   {
     id: 'helios',
@@ -117,6 +121,7 @@ export const INITIAL_FACTIONS: Faction[] = [
     debtToPlayer: 0,
     debtDefaults: 0,
     aiStyle: '财大气粗/代理战争与债务收购',
+    strategyGoal: 'mine',
   },
   {
     id: 'directorate',
@@ -133,6 +138,7 @@ export const INITIAL_FACTIONS: Faction[] = [
     debtToPlayer: 0,
     debtDefaults: 0,
     aiStyle: '正规军/封锁销毁古董遗迹',
+    strategyGoal: 'expand',
   },
 ];
 
