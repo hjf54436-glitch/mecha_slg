@@ -579,6 +579,13 @@ function updateFactionStrategicTargets(state: GameState) {
   }
 }
 
+function refreshDiplomaticStatuses(state: GameState) {
+  for (const faction of state.factions) {
+    if (faction.id === 'player' || faction.eliminated) continue;
+    faction.diplomaticStatus = faction.isVassal ? 'vassal' : faction.isAllied ? 'allied' : faction.relation <= -60 ? 'war' : faction.relation >= 35 ? 'truce' : 'neutral';
+  }
+}
+
 function chooseAiPoiWinner(state: GameState, poi: WildPoi) {
   const aiFactions = state.factions.filter((f) => f.id !== 'player' && !f.eliminated);
   if (aiFactions.length === 0) return undefined;
@@ -600,6 +607,7 @@ export function advanceXun(state: GameState): GameState {
   const previousNodeCount = state.nodes.filter((n) => n.ownerId === 'player').length;
   next.operationPointsMax = next.operationPointsMax ?? DEFAULT_OPERATION_POINTS;
   next.operationPoints = next.operationPointsMax;
+  refreshDiplomaticStatuses(next);
   next.turn += 1;
 
   if (next.xun < 3) {

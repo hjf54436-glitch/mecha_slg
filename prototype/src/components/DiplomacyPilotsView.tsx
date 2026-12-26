@@ -269,6 +269,7 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
           const power = getFactionTotalPower(state, fac.id);
           const strategyLabel: Record<string, string> = { expand: '扩张前线', mine: '争夺矿脉', raid: '袭扰掠夺', fortify: '巩固防线', trade: '控制贸易' };
           const strategyTarget = fac.strategyTargetNodeId ? state.nodes.find((n) => n.id === fac.strategyTargetNodeId) : undefined;
+          const diplomacyLabel: Record<string, string> = { neutral: '中立', truce: '缓和', war: '敌对', allied: '同盟', vassal: '附庸' };
           return (
             <div
               key={fac.id}
@@ -290,6 +291,7 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
                   {fac.debtToPlayer > 0 && !fac.eliminated && (
                     <span className="tag warn">债权 {fac.debtToPlayer.toLocaleString()}</span>
                   )}
+                  {fac.diplomaticStatus && <span className={`tag ${fac.diplomaticStatus === 'war' ? 'danger' : fac.diplomaticStatus === 'allied' || fac.diplomaticStatus === 'vassal' ? 'ok' : ''}`}>{diplomacyLabel[fac.diplomaticStatus]}</span>}
                 </div>
 
                 <div className="btn-group">

@@ -310,6 +310,7 @@ export interface Faction {
   strategyGoal?: FactionStrategy;
   strategyTargetNodeId?: string;
   strategyUpdatedTurn?: number;
+  diplomaticStatus?: 'neutral' | 'truce' | 'war' | 'allied' | 'vassal';
   eliminated?: boolean;
   schemeCooldownUntil?: number;
 }
