@@ -54,7 +54,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [guideOpen, setGuideOpen] = useState(false);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
-  const [mapLayer, setMapLayer] = useState<'political' | 'region' | 'threat'>('political');
+  const [mapLayer, setMapLayer] = useState<'political' | 'region' | 'threat' | 'route'>('political');
   const provinceShapes = useMemo(() => buildAllProvinceShapes(state.nodes), [state.nodes]);
 
   const dragRef = useRef<{ dragging: boolean; startX: number; startY: number; origX: number; origY: number }>({
@@ -302,6 +302,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
           ['political', '势力'],
           ['region', '区域'],
           ['threat', '威胁'],
+          ['route', '补给线'],
         ] as const).map(([layer, label]) => (
           <button
             key={layer}
@@ -371,7 +372,9 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
           const region = node.regionId ? MARS_REGIONS[node.regionId] : undefined;
           const politicalColor = fac?.color ?? '#64748b';
           const threatColor = node.ownerId === 'player' ? '#34d399' : node.ownerId === 'neutral' ? '#f59e0b' : node.garrisonPower >= 3000 ? '#ef4444' : '#f97316';
-          const color = mapLayer === 'region' ? region?.color ?? politicalColor : mapLayer === 'threat' ? threatColor : politicalColor;
+          const linkedToPlayer = node.ownerId === 'player' || node.neighbors.some((id) => state.nodes.find((other) => other.id === id)?.ownerId === 'player');
+          const routeColor = linkedToPlayer ? '#38bdf8' : '#334155';
+          const color = mapLayer === 'region' ? region?.color ?? politicalColor : mapLayer === 'threat' ? threatColor : mapLayer === 'route' ? routeColor : politicalColor;
           const isSelected = node.id === selectedNode.id;
           const isHovered = node.id === hoveredNodeId;
           const isReachable =
@@ -384,6 +387,8 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
             ? 0.42
             : isHovered
             ? 0.36
+            : mapLayer === 'route'
+            ? linkedToPlayer ? 0.36 : 0.08
             : node.ownerId === 'player'
             ? 0.32
             : node.ownerId === 'neutral'
