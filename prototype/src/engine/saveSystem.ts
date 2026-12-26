@@ -23,7 +23,7 @@ export interface SaveBundle {
 }
 
 const STORAGE_PREFIX = 'iron_rust_slg_save_v1_';
-const CURRENT_SAVE_VERSION = 2;
+const CURRENT_SAVE_VERSION = 3;
 export const MANUAL_SLOTS = ['slot_1', 'slot_2', 'slot_3', 'slot_4', 'slot_5'] as const;
 
 function buildMeta(slotId: string, label: string, state: GameState): SaveSlotMeta {

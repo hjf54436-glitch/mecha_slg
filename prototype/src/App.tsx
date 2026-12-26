@@ -33,6 +33,7 @@ import { runAutoResolveBattle } from './engine/autoBattle';
 import { calcMechStats, rollRandomSalvagePart } from './engine/mechCalc';
 import { saveToSlot } from './engine/saveSystem';
 import { sound } from './engine/sound';
+import { validateCampaignState } from './engine/campaignValidation';
 import { createGameStateFromSpawn, SpawnCandidate } from './engine/spawnGenerator';
 import { applyUiScale, loadUiScale } from './engine/uiScale';
 import {
@@ -99,6 +100,13 @@ export default function App() {
       inManualBattle ? 'battle' : activeFocus === 'hangar' ? 'hangar' : activeFocus === 'diplomacy' || activeFocus === 'pilots' ? 'diplomacy' : 'map'
     );
   }, [activeFocus, inManualBattle]);
+
+  useEffect(() => {
+    if (!hasStarted) return;
+    const report = validateCampaignState(state);
+    if (!report.ok) console.error('[campaign-validation]', report.errors);
+    if (report.warnings.length > 0) console.warn('[campaign-validation]', report.warnings);
+  }, [hasStarted, state]);
 
   useEffect(() => {
     sound.setMasterVolume(sfxOn ? masterVolume : 0);
