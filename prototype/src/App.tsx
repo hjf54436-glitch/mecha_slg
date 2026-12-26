@@ -94,6 +94,12 @@ export default function App() {
   }, [uiScale]);
 
   useEffect(() => {
+    sound.setAmbientScene(
+      inManualBattle ? 'battle' : activeFocus === 'hangar' ? 'hangar' : activeFocus === 'diplomacy' || activeFocus === 'pilots' ? 'diplomacy' : 'map'
+    );
+  }, [activeFocus, inManualBattle]);
+
+  useEffect(() => {
     sound.setMasterVolume(sfxOn ? masterVolume : 0);
   }, [masterVolume, sfxOn]);
 

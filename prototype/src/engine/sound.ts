@@ -7,6 +7,7 @@ class SoundEngine {
   private enabled = true;
   private ambientEnabled = false;
   private ambientNodes: { osc: OscillatorNode; gain: GainNode } | null = null;
+  private ambientScene: 'map' | 'hangar' | 'battle' | 'diplomacy' = 'map';
 
   private ensureContext(): AudioContext | null {
     if (!this.enabled) return null;
@@ -61,6 +62,14 @@ class SoundEngine {
     }
   }
 
+  public setAmbientScene(scene: 'map' | 'hangar' | 'battle' | 'diplomacy') {
+    this.ambientScene = scene;
+    if (this.ambientNodes && this.ctx) {
+      const frequency = scene === 'battle' ? 72 : scene === 'hangar' ? 58 : scene === 'diplomacy' ? 40 : 46;
+      this.ambientNodes.osc.frequency.setTargetAtTime(frequency, this.ctx.currentTime, 0.18);
+    }
+  }
+
   private startAmbient() {
     const ctx = this.ensureContext();
     if (!ctx || this.ambientNodes) return;
@@ -68,7 +77,7 @@ class SoundEngine {
     const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
     osc.type = 'sawtooth';
-    osc.frequency.value = 46;
+    osc.frequency.value = this.ambientScene === 'battle' ? 72 : this.ambientScene === 'hangar' ? 58 : this.ambientScene === 'diplomacy' ? 40 : 46;
     filter.type = 'lowpass';
     filter.frequency.value = 115;
     gain.gain.value = 0.032;

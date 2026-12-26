@@ -47,6 +47,8 @@ export function consumeOperationPoint(state: GameState): boolean {
 export function calcNodeMonthlyYield(n: StarNode, state?: Pick<GameState, 'enactedPolicyIds'>) {
   const popMod = 0.4 + (n.morale / 100) * 0.8;
   const region = n.regionId ? MARS_REGIONS[n.regionId] : undefined;
+  const kindCreditMod = n.nodeKind === 'city' ? 1.12 : n.nodeKind === 'outpost' ? 0.9 : n.nodeKind === 'ruins' ? 0.72 : n.nodeKind === 'resource' ? 0.82 : 0.98;
+  const kindAlloyMod = n.nodeKind === 'resource' ? 1.2 : n.nodeKind === 'ruins' ? 1.08 : n.nodeKind === 'city' ? 0.94 : 1.0;
   const blds = (n.buildings ?? []).map(getBuildingDef).filter((b): b is NonNullable<typeof b> => Boolean(b));
   const bldCredits = blds.reduce((s, b) => s + (b.monthlyCredits ?? 0), 0);
   const bldAlloy = blds.reduce((s, b) => s + (b.monthlyAlloy ?? 0), 0);
@@ -55,8 +57,8 @@ export function calcNodeMonthlyYield(n: StarNode, state?: Pick<GameState, 'enact
   const alloyPolMod = hasPolicy(state, 'pol_mining_union') ? 1.35 : 1.0;
 
   return {
-    credits: Math.round((3000 * DEV_MULTIPLIER[n.commerceLv] * popMod + bldCredits) * creditPolMod * (region?.creditMod ?? 1)),
-    alloy: Math.round((20 * DEV_MULTIPLIER[n.miningLv] * popMod + bldAlloy) * alloyPolMod * (region?.alloyMod ?? 1)),
+    credits: Math.round((3000 * DEV_MULTIPLIER[n.commerceLv] * popMod + bldCredits) * creditPolMod * (region?.creditMod ?? 1) * kindCreditMod),
+    alloy: Math.round((20 * DEV_MULTIPLIER[n.miningLv] * popMod + bldAlloy) * alloyPolMod * (region?.alloyMod ?? 1) * kindAlloyMod),
   };
 }
 
@@ -622,7 +624,14 @@ export function advanceXun(state: GameState): GameState {
         }
       }
     } else {
-      fleet.supply = Math.max(0, fleet.supply - 12);
+      const region = node?.regionId ? MARS_REGIONS[node.regionId] : undefined;
+      const connectedToOwnedNode = Boolean(node?.neighbors.some((id) => next.nodes.find((n) => n.id === id)?.ownerId === 'player'));
+      const terrainDrain = Math.round(((region?.movementCost ?? 1) - 1) * 8);
+      const isolationDrain = connectedToOwnedNode ? 0 : 5;
+      fleet.supply = Math.max(0, fleet.supply - 12 - terrainDrain - isolationDrain);
+      if (fleet.supply <= 25) {
+        next.logs.unshift(`⚠️ 【${fleet.name}】补给仅剩 ${fleet.supply}%，请沿相邻己方据点建立补给线。`);
+      }
     }
 
     // Intercept risk if player fleet is carrying loot in enemy/neutral space!

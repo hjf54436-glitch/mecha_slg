@@ -210,6 +210,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
                 <span style={{ color: fl.movedThisTurn ? '#94a3b8' : '#34d399' }}>
                   {fl.movedThisTurn ? '已动' : '待命'}
                 </span>
+                <span style={{ color: (fl.supply ?? 100) <= 25 ? '#f87171' : '#38bdf8' }}> · 补给 {fl.supply ?? 100}%</span>
                 {flNode ? ` (${flNode.name.slice(0, 4)})` : ''}
               </button>
             );
