@@ -349,6 +349,7 @@ export interface BattleContext {
   id: string;
   title: string;
   env: EnvironmentType;
+  surfaceTerrain?: SurfaceTerrain;
   nodeId: string;
   kind: 'node_assault' | 'wild_poi' | 'convoy_raid' | 'defense';
   playerFleetId: string;

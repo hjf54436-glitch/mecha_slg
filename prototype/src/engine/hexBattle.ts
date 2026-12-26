@@ -243,7 +243,15 @@ export function createTacticalBattle(
       const isCenter = c >= 3 && c <= 7;
       if (isCenter) {
         const hash = (c * 17 + r * 31 + ctx.nodeId.charCodeAt(2)) % 11;
-        if (ctx.env === 'asteroid') {
+        const surface = ctx.surfaceTerrain;
+        if (surface === 'canyon' || surface === 'highland' || surface === 'volcanic') {
+          if (hash <= 2) terrain = 'obstacle';
+          else if (hash <= 5) terrain = 'high';
+          else if (hash === 6) terrain = 'cover';
+        } else if (surface === 'ice' || surface === 'salt' || surface === 'crater') {
+          if (hash <= 1) terrain = 'obstacle';
+          else if (hash <= 5) terrain = 'cover';
+        } else if (ctx.env === 'asteroid') {
           if (hash <= 2) terrain = 'obstacle';
           else if (hash <= 5) terrain = 'cover';
         } else if (ctx.env === 'mars') {

@@ -384,6 +384,7 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
           <span className="brand-badge">六边形战棋指挥</span>
           <strong style={{ fontSize: 'var(--fs-base)' }}>{ctx.title}</strong>
           <span className="tag">第 {tState.turn} 回合</span>
+          {ctx.surfaceTerrain && <span className="tag" style={{ color: '#38bdf8' }}>地形 {ctx.surfaceTerrain}</span>}
           {tState.sandstormActive && <span className="tag warn">🌪️ 火星沙尘暴（远程命中 -20%）</span>}
         </div>
         <div className="top-actions">
