@@ -351,6 +351,16 @@ export const HangarView: React.FC<HangarViewProps> = ({
                 <span className="kpi-val">{stats.move}格 / {stats.evade}%</span>
               </div>
               <div className="kpi-box">
+                <span className="kpi-label">热负荷</span>
+                <span className="kpi-val" style={{ color: stats.isOverheat ? '#ef4444' : '#f59e0b' }}>{stats.heat}/{stats.maxHeat}</span>
+              </div>
+              <div className="kpi-box">
+                <span className="kpi-label">战斗弹药</span>
+                <span className="kpi-val" style={{ color: stats.finiteAmmoTypes > 0 ? '#fb923c' : '#94a3b8' }}>
+                  {stats.finiteAmmoTypes > 0 ? `${stats.ammoCapacity} 发` : '无限'}
+                </span>
+              </div>
+              <div className="kpi-box">
                 <span className="kpi-label">地/轨/石 适性</span>
                 <span className="kpi-val">
                   {stats.grades.mars}·{stats.grades.orbit}·{stats.grades.asteroid}
@@ -393,6 +403,18 @@ export const HangarView: React.FC<HangarViewProps> = ({
                       background: stats.isOverOutput ? '#ef4444' : '#38bdf8',
                     }}
                   />
+                </div>
+              </div>
+
+              <div className="card" style={{ padding: '8px 10px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                  <span className="muted">热负荷</span>
+                  <strong style={{ color: stats.isOverheat ? '#ef4444' : '#f59e0b' }}>
+                    {stats.heat}/{stats.maxHeat} {stats.isOverheat ? '(过热)' : ''}
+                  </strong>
+                </div>
+                <div className="bar-track">
+                  <div className="bar-fill" style={{ width: `${Math.min(100, (stats.heat / stats.maxHeat) * 100)}%`, background: stats.isOverheat ? '#ef4444' : '#f59e0b' }} />
                 </div>
               </div>
             </div>

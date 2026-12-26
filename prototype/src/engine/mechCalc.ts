@@ -34,6 +34,11 @@ export interface DerivedMechStats {
   outputUsed: number;
   maxOutput: number;
   isOverOutput: boolean;
+  heat: number;
+  maxHeat: number;
+  isOverheat: boolean;
+  ammoCapacity: number;
+  finiteAmmoTypes: number;
   move: number;
   evade: number;
   grades: Record<EnvironmentType, TerrainGrade>;
@@ -83,6 +88,14 @@ export function calcMechStats(loadout: MechLoadout): DerivedMechStats {
     chips.reduce((s, c) => s + c.outputCost, 0);
   const maxOutput = frame.maxOutput + (hasCoolant ? 25 : 0);
   const isOverOutput = outputUsed > maxOutput;
+  const heat = Math.round(outputUsed * 2 + mainW.power * 0.025 + shdW.power * 0.018);
+  const maxHeat = 100 + (hasCoolant ? 28 : 0);
+  const isOverheat = heat > maxHeat;
+  const weaponSlots = [mainW, subW, shdW];
+  const finiteAmmoTypes = weaponSlots.filter((weapon) => weapon.ammo > 0).length;
+  const ammoCapacity = Math.round(
+    weaponSlots.reduce((sum, weapon) => sum + (weapon.ammo > 0 ? weapon.ammo : 0), 0) * (hasAmmoDrum ? 1.5 : 1)
+  );
 
   let move = thruster.move + (isLightLoad ? 1 : 0) - (isOverweight ? 1 : 0) + (hasThrusterChip ? 1 : 0);
   move = Math.max(2, move);
@@ -115,7 +128,7 @@ export function calcMechStats(loadout: MechLoadout): DerivedMechStats {
   const defenseScore = maxHp * 0.14 + totalArmor * 1.45 + totalNla * 1.5 + evade * 2.2;
   const bonusScore = (hasRepairChip ? 40 : 0) + frame.tier * 35;
 
-  const basePower = Math.round((offenseScore * 0.62 + defenseScore * 0.55 + bonusScore) * (isOverOutput ? 0.8 : 1));
+  const basePower = Math.round((offenseScore * 0.62 + defenseScore * 0.55 + bonusScore) * (isOverOutput ? 0.8 : 1) * (isOverheat ? 0.88 : 1));
 
   return {
     maxHp,
@@ -130,6 +143,11 @@ export function calcMechStats(loadout: MechLoadout): DerivedMechStats {
     outputUsed,
     maxOutput,
     isOverOutput,
+    heat,
+    maxHeat,
+    isOverheat,
+    ammoCapacity,
+    finiteAmmoTypes,
     move,
     evade,
     grades: thruster.grades,
