@@ -86,6 +86,13 @@ export const HangarView: React.FC<HangarViewProps> = ({
   const refitCredits = Math.max(0, Math.round((stats.totalCreditsCost - currentStats.totalCreditsCost) * 0.45));
   const refitAlloy = Math.max(0, Math.round((stats.totalAlloyCost - currentStats.totalAlloyCost) * 0.35));
   const hasChanges = JSON.stringify(draft) !== JSON.stringify(selectedMech.loadout);
+  const tacticalRole = stats.move >= 6 && stats.evade >= 28 ? '高速突击' : stats.armor >= 125 && stats.maxHp >= 1300 ? '重装护卫' : stats.grades.mars === 'S' || stats.grades.mars === 'A' ? '地表专精' : '通用作战';
+  const statDelta = {
+    ep: marsEP - calcMechEffectivePower(selectedMech, pilot, 'mars'),
+    hp: stats.maxHp - currentStats.maxHp,
+    armor: stats.armor - currentStats.armor,
+    move: stats.move - currentStats.move,
+  };
 
   const mainWeapons = WEAPONS.filter((w) => w.slot === 'main');
   const subWeapons = WEAPONS.filter((w) => w.slot === 'sub');
@@ -388,6 +395,20 @@ export const HangarView: React.FC<HangarViewProps> = ({
                   />
                 </div>
               </div>
+            </div>
+
+            <div className="data-row" style={{ padding: '7px 10px' }}>
+              <div className="data-row-main">
+                <strong>战术定位 · {tacticalRole}</strong>
+                <span className="data-row-sub">改装会同步改变机体形象和战斗属性</span>
+              </div>
+              {hasChanges ? (
+                <span className="tag" style={{ color: statDelta.ep >= 0 ? '#34d399' : '#f87171' }}>
+                  预览 EP {statDelta.ep >= 0 ? '+' : ''}{statDelta.ep} · HP {statDelta.hp >= 0 ? '+' : ''}{statDelta.hp} · 防 {statDelta.armor >= 0 ? '+' : ''}{statDelta.armor} · 移 {statDelta.move >= 0 ? '+' : ''}{statDelta.move}
+                </span>
+              ) : (
+                <span className="tag ok">当前配置</span>
+              )}
             </div>
           </div>
         </div>
