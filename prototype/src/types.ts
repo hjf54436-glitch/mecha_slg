@@ -375,6 +375,9 @@ export interface GameState {
   marketAlloyPrice: number; // dynamic credits per 1 alloy (80 - 210)
   marketTrend: 'surge' | 'normal' | 'crash';
   policyPoints: number;
+  /** 每旬刷新，用于限制不消耗资源的运营指令。 */
+  operationPoints?: number;
+  operationPointsMax?: number;
   enactedPolicyIds: string[];
   recruitPool: Pilot[];
   factions: Faction[];

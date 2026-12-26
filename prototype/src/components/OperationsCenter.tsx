@@ -13,7 +13,7 @@ import {
 import { getWarshipClass } from '../data/parts';
 import { BASE_BUILDINGS, POLICIES } from '../data/policies';
 import { sound } from '../engine/sound';
-import { calcNodeMonthlyYield, getNodeDefenseEP, getPlayerFleetEP, getPlayerMonthlyEconomy, hasPolicy } from '../engine/strategicEngine';
+import { calcNodeMonthlyYield, getNodeDefenseEP, getOperationPoints, getPlayerFleetEP, getPlayerMonthlyEconomy, hasPolicy } from '../engine/strategicEngine';
 import { Convoy, GameState, StarNode, WildPoi } from '../types';
 import { BaseDistrictSchematic, PilotAvatarBadge, StatMeterBar } from './GraphicalWidgets';
 import { ENV_LABEL } from './StarMapView';
@@ -89,6 +89,8 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
   const conscriptHalf = hasBarracks || hasPolicy(state, 'pol_conscription');
   const pilotConscriptCost = Math.round(3200 * (conscriptHalf ? 0.5 : 1));
   const militiaConscriptCost = Math.round(2800 * (conscriptHalf ? 0.5 : 1));
+  const operationPoints = getOperationPoints(state);
+  const operationPointsMax = state.operationPointsMax ?? 3;
 
   // Total black-market sell bonus from intel stations + mining union policy
   const intelCount = myNodes.reduce((s, n) => s + (n.buildings ?? []).filter((b) => b === 'bld_intel').length, 0);
@@ -113,6 +115,16 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
         <button className={subTab === 'finance' ? 'primary' : ''} onClick={() => { sound.playClick(); setSubTab('finance'); }}>
           <Landmark size={15} /> 财务债务
         </button>
+      </div>
+
+      <div className="data-row accent-cyan" style={{ flexShrink: 0, padding: '7px 10px' }}>
+        <div className="data-row-main">
+          <strong>⚑ 本旬运营行动点</strong>
+          <span className="data-row-sub">资源型操作只检查资源，不占行动点。免费行政指令每次消耗 1 点。</span>
+        </div>
+        <strong style={{ color: operationPoints > 0 ? '#38bdf8' : '#f87171', fontSize: 'var(--fs-lg)' }}>
+          {operationPoints} / {operationPointsMax}
+        </strong>
       </div>
 
       {/* Cargo Alert Row */}
@@ -198,6 +210,7 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
                 <div>
                   <div className="section-title">
                     <span>基地工业平面蓝图 ({buildings.length}/4 区)</span>
+                    <span className="muted" style={{ fontSize: 'var(--fs-xs)' }}>拆除设施消耗 1 运营行动点</span>
                     <button
                       className="cyan"
                       style={{ padding: '3px 10px' }}
@@ -273,18 +286,18 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
                     <div className="data-row-main">
                       <strong>🧑‍🚀 本地征兵（火星新兵机师）</strong>
                       <span className="data-row-sub">
-                        {pilotConscriptCost.toLocaleString()}信用 · 低薪(320/月)高忠诚 · 民心 -6
+                        {pilotConscriptCost.toLocaleString()}信用 · 资源型操作不限次数 · 低薪(320/月)高忠诚 · 民心 -6
                       </span>
                     </div>
                     <button
                       className="primary"
-                      disabled={selectedNode.recruitedThisTurn || state.credits < pilotConscriptCost || selectedNode.morale < 25}
+                      disabled={state.credits < pilotConscriptCost || selectedNode.morale < 25}
                       onClick={() => {
                         sound.playVictory();
                         onConscript(selectedNode.id, 'pilot');
                       }}
                     >
-                      {selectedNode.recruitedThisTurn ? '已征' : '征机师'}
+                      征机师
                     </button>
                   </div>
 
@@ -292,18 +305,18 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
                     <div className="data-row-main">
                       <strong>🪖 操练守备队（强化城防）</strong>
                       <span className="data-row-sub">
-                        {militiaConscriptCost.toLocaleString()}信用 → 基础城防 +320 · 民心 -6
+                        {militiaConscriptCost.toLocaleString()}信用 → 基础城防 +320 · 资源型操作不限次数 · 民心 -6
                       </span>
                     </div>
                     <button
                       className="cyan"
-                      disabled={selectedNode.recruitedThisTurn || state.credits < militiaConscriptCost || selectedNode.morale < 25}
+                      disabled={state.credits < militiaConscriptCost || selectedNode.morale < 25}
                       onClick={() => {
                         sound.playEquip();
                         onConscript(selectedNode.id, 'militia');
                       }}
                     >
-                      {selectedNode.recruitedThisTurn ? '已征' : '练守军'}
+                      练守军
                     </button>
                   </div>
 
@@ -312,18 +325,18 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
                     <div className="data-row-main">
                       <strong>🔍 据点探索（寻宝 / 登庸在野王牌）</strong>
                       <span className="data-row-sub">
-                        1,500信用 · 每旬1次，几率挖出零件、合金、战略点或隐居王牌！
+                        1,500信用 · 可连续勘探，几率挖出零件、合金、战略点或隐居王牌！
                       </span>
                     </div>
                     <button
                       className="success"
-                      disabled={selectedNode.exploredThisTurn || state.credits < 1500}
+                      disabled={state.credits < 1500}
                       onClick={() => {
                         sound.playTurnAdvance();
                         onExploreNode(selectedNode.id);
                       }}
                     >
-                      {selectedNode.exploredThisTurn ? '已探' : '探索'}
+                      探索
                     </button>
                   </div>
 
@@ -378,12 +391,12 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
                       </button>
                       <button
                         className="danger"
-                        disabled={selectedNode.morale < 30}
+                        disabled={selectedNode.morale < 30 || operationPoints <= 0}
                         onClick={() => {
                           sound.playAlert();
                           onNodePolicy(selectedNode.id, 'levy');
                         }}
-                        title="立刻套现 +6,500信用 / +25合金，民心 -18"
+                        title="立刻套现 +6,500信用 / +25合金，民心 -18，消耗 1 运营行动点"
                       >
                         💸 紧急征税
                       </button>
@@ -396,6 +409,8 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
                           key={r}
                           className={selectedNode.tariffRate === r ? 'primary' : ''}
                           style={{ padding: '4px 8px' }}
+                          disabled={selectedNode.tariffRate !== r && operationPoints <= 0}
+                          title={selectedNode.tariffRate === r ? '当前税率' : '调整税率消耗 1 运营行动点'}
                           onClick={() => {
                             sound.playClick();
                             onSetTariff(selectedNode.id, r);

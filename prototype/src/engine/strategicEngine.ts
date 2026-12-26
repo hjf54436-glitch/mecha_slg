@@ -21,6 +21,7 @@ import {
 } from './mechCalc';
 
 const DEV_MULTIPLIER = [0, 1.0, 1.6, 2.4, 3.5, 5.0];
+export const DEFAULT_OPERATION_POINTS = 3;
 
 export function formatDate(state: Pick<GameState, 'year' | 'month' | 'xun'>): string {
   const xunLabel = state.xun === 1 ? '上旬' : state.xun === 2 ? '中旬' : '下旬';
@@ -29,6 +30,18 @@ export function formatDate(state: Pick<GameState, 'year' | 'month' | 'xun'>): st
 
 export function hasPolicy(state: Pick<GameState, 'enactedPolicyIds'> | undefined, policyId: string): boolean {
   return Boolean(state?.enactedPolicyIds?.includes(policyId));
+}
+
+export function getOperationPoints(state: Pick<GameState, 'operationPoints'>): number {
+  return Math.max(0, state.operationPoints ?? DEFAULT_OPERATION_POINTS);
+}
+
+export function consumeOperationPoint(state: GameState): boolean {
+  const available = getOperationPoints(state);
+  if (available <= 0) return false;
+  state.operationPoints = available - 1;
+  state.operationPointsMax = state.operationPointsMax ?? DEFAULT_OPERATION_POINTS;
+  return true;
 }
 
 export function calcNodeMonthlyYield(n: StarNode, state?: Pick<GameState, 'enactedPolicyIds'>) {
@@ -536,6 +549,8 @@ export function advanceXun(state: GameState): GameState {
   const previousCredits = state.credits;
   const previousAlloy = state.alloy;
   const previousNodeCount = state.nodes.filter((n) => n.ownerId === 'player').length;
+  next.operationPointsMax = next.operationPointsMax ?? DEFAULT_OPERATION_POINTS;
+  next.operationPoints = next.operationPointsMax;
   next.turn += 1;
 
   if (next.xun < 3) {
@@ -1294,6 +1309,9 @@ export function demolishBaseBuilding(
   if (!node || !node.buildings || slotIndex < 0 || slotIndex >= node.buildings.length) {
     return { next, message: '未找到要拆除的设施。' };
   }
+  if (!consumeOperationPoint(next)) {
+    return { next, message: '本旬运营行动点已用尽，请推进下一旬。' };
+  }
   const [removedId] = node.buildings.splice(slotIndex, 1);
   const def = getBuildingDef(removedId);
   const refundAlloy = Math.round((def?.costAlloy ?? 20) * 0.5);
@@ -1311,7 +1329,6 @@ export function conscriptAtNode(
   const next = structuredClone(state);
   const node = next.nodes.find((n) => n.id === nodeId && n.ownerId === 'player');
   if (!node) return { next, message: '只能在己方据点执行征兵。' };
-  if (node.recruitedThisTurn) return { next, message: '本据点本旬已征过兵，请下旬再来。' };
 
   const hasBarracks = (node.buildings ?? []).includes('bld_barracks');
   const halfCost = hasBarracks || hasPolicy(next, 'pol_conscription');
@@ -1321,7 +1338,6 @@ export function conscriptAtNode(
 
   next.credits -= cost;
   node.morale = Math.max(15, node.morale - 6);
-  node.recruitedThisTurn = true;
 
   if (mode === 'militia') {
     node.garrisonPower += 320;
@@ -1364,11 +1380,9 @@ export function exploreAtNode(state: GameState, nodeId: string): { next: GameSta
   const next = structuredClone(state);
   const node = next.nodes.find((n) => n.id === nodeId && n.ownerId === 'player');
   if (!node) return { next, message: '只能在己方据点探索。' };
-  if (node.exploredThisTurn) return { next, message: '本据点本旬已探索过，请下旬再来。' };
   if (next.credits < 1500) return { next, message: '勘探经费不足（需 1,500信用）。' };
 
   next.credits -= 1500;
-  node.exploredThisTurn = true;
   const salvageMod = hasPolicy(next, 'pol_salvage_act') ? 1.3 : 1.0;
   const roll = Math.random();
 

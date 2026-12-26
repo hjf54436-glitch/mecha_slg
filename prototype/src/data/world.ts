@@ -619,6 +619,8 @@ export function createInitialGameState(): GameState {
     marketAlloyPrice: 135,
     marketTrend: 'normal',
     policyPoints: 2,
+    operationPoints: 3,
+    operationPointsMax: 3,
     enactedPolicyIds: [],
     recruitPool: generateRecruitPool(1),
     factions: structuredClone(INITIAL_FACTIONS),

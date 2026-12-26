@@ -350,6 +350,8 @@ export function createGameStateFromSpawn(candidate: SpawnCandidate): GameState {
     marketAlloyPrice: candidate.env === 'orbit' ? 165 : candidate.env === 'mars' ? 118 : 140,
     marketTrend: candidate.env === 'orbit' ? 'surge' : 'normal',
     policyPoints: 2,
+    operationPoints: 3,
+    operationPointsMax: 3,
     enactedPolicyIds: [],
     recruitPool: generateRecruitPool(1),
     factions: structuredClone(INITIAL_FACTIONS),

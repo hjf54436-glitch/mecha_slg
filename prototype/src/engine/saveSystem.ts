@@ -96,6 +96,8 @@ export function loadFromSlot(slotId: string): SaveBundle | null {
       parsed.state.policyPoints = 2;
       parsed.state.enactedPolicyIds = [];
     }
+    if (typeof parsed.state.operationPointsMax !== 'number') parsed.state.operationPointsMax = 3;
+    if (typeof parsed.state.operationPoints !== 'number') parsed.state.operationPoints = parsed.state.operationPointsMax;
     if (!Array.isArray(parsed.state.enactedPolicyIds)) parsed.state.enactedPolicyIds = [];
     if (!Array.isArray(parsed.state.inventoryParts)) parsed.state.inventoryParts = [];
     if (!Array.isArray(parsed.state.templates)) parsed.state.templates = [];

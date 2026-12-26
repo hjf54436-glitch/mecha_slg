@@ -41,6 +41,7 @@ import {
   canMoveFleet,
   buildNewWarship,
   conscriptAtNode,
+  consumeOperationPoint,
   constructBaseBuilding,
   createConvoyRaidBattle,
   createNodeAssaultBattle,
@@ -52,6 +53,7 @@ import {
   formatDate,
   getPlayerMonthlyEconomy,
   getPlayerTotalEP,
+  getOperationPoints,
   hasPolicy,
   performDiplomacyAction,
   performNeuralSurgery,
@@ -744,15 +746,27 @@ export default function App() {
                     showToast('据点开发升级完成！');
                   }}
                   onSetTariff={(nodeId, rate) => {
+                    const current = state.nodes.find((n) => n.id === nodeId);
+                    if (current?.tariffRate === rate) return;
+                    if (getOperationPoints(state) <= 0) {
+                      showToast('本旬运营行动点已用尽，请推进下一旬。');
+                      return;
+                    }
                     setState((s) => {
                       const next = structuredClone(s);
                       const node = next.nodes.find((n) => n.id === nodeId);
-                      if (node) node.tariffRate = rate;
+                      if (!node || node.tariffRate === rate || !consumeOperationPoint(next)) return next;
+                      node.tariffRate = rate;
+                      next.logs.unshift(`📑 【${node.name}】过境税率调整为 ${rate}%（运营行动点 -1）。`);
                       return next;
                     });
                     showToast(`过境税率已调整为 ${rate}%`);
                   }}
                   onNodePolicy={(nodeId, policy) => {
+                    if (policy === 'levy' && getOperationPoints(state) <= 0) {
+                      showToast('本旬运营行动点已用尽，请推进下一旬。');
+                      return;
+                    }
                     setState((s) => {
                       const next = structuredClone(s);
                       const node = next.nodes.find((n) => n.id === nodeId);
@@ -764,11 +778,12 @@ export default function App() {
                         next.logs.unshift(`❤️ 安抚【${node.name}】民心至 ${node.morale}，税收与矿产效率提升！`);
                       } else {
                         if (node.morale < 30) return next;
+                        if (!consumeOperationPoint(next)) return next;
                         node.morale = Math.max(10, node.morale - 18);
                         next.credits += 6500;
                         next.alloy += 25;
                         next.infamy += 3;
-                        next.logs.unshift(`💸 在【${node.name}】执行紧急征税：立刻套现 +6,500信用 / +25合金（民心下降）。`);
+                        next.logs.unshift(`💸 在【${node.name}】执行紧急征税：立刻套现 +6,500信用 / +25合金（民心下降，运营行动点 -1）。`);
                       }
                       return next;
                     });
