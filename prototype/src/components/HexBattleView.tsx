@@ -89,6 +89,7 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
   const [showLogPanel, setShowLogPanel] = useState(true);
   const [mapZoom, setMapZoom] = useState(1);
   const [cinematic, setCinematic] = useState<CinematicFx | null>(null);
+  const [combatSpeed, setCombatSpeed] = useState<1 | 2 | 3>(1);
 
   const pushFloat = (x: number, y: number, text: string, color: string) => {
     const id = Date.now() + Math.random();
@@ -199,14 +200,18 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
         const dmg = beforeHp - (afterTarget?.hp ?? 0);
         const nlaLost = beforeNla - (afterTarget?.nla ?? 0);
 
-        setCinematic({
-          attackerUid: selectedUnit.uid,
-          targetUid: unitHere.uid,
-          weaponName: selectedWeapon.name,
-          damage: dmg,
-          hit: dmg > 0,
-        });
-        window.setTimeout(() => setCinematic(null), 1150);
+        if (combatSpeed < 3) {
+          setCinematic({
+            attackerUid: selectedUnit.uid,
+            targetUid: unitHere.uid,
+            weaponName: selectedWeapon.name,
+            damage: dmg,
+            hit: dmg > 0,
+          });
+          window.setTimeout(() => setCinematic(null), combatSpeed === 2 ? 620 : 1150);
+        } else {
+          setCinematic(null);
+        }
 
         const tracerColor =
           selectedWeapon.damageType === 'beam'
@@ -385,6 +390,12 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
           <span className="tag ok">打捞：{tState.salvagedParts.length}件</span>
           <button onClick={() => setMapZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}>🔍+</button>
           <button onClick={() => setMapZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}>🔍-</button>
+          <button
+            onClick={() => setCombatSpeed((speed) => (speed === 1 ? 2 : speed === 2 ? 3 : 1))}
+            title="切换战斗演出速度"
+          >
+            {combatSpeed === 1 ? '演出 x1' : combatSpeed === 2 ? '演出 x2' : '跳过演出'}
+          </button>
           <button onClick={() => setShowLogPanel((v) => !v)}>
             {showLogPanel ? '⛶ 放大战场' : '📡 显示电报'}
           </button>

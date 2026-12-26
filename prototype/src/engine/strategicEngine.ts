@@ -853,6 +853,13 @@ export function advanceXun(state: GameState): GameState {
   } else if (next.turn === 8 && !next.triggeredEventIds.includes('evt_neural_petition')) {
     next.activeEvent = STORY_EVENTS.evt_neural_petition;
     next.triggeredEventIds.push('evt_neural_petition');
+  } else if (
+    next.turn === 4 &&
+    !next.triggeredEventIds.includes('evt_dawn_basin_charter') &&
+    next.nodes.some((n) => n.ownerId === 'player' && n.regionId === 'dawn_basin')
+  ) {
+    next.activeEvent = STORY_EVENTS.evt_dawn_basin_charter;
+    next.triggeredEventIds.push('evt_dawn_basin_charter');
   }
 
   // Resolve campaign milestones after the turn has fully settled. This keeps
@@ -976,6 +983,24 @@ export function resolveEventOption(state: GameState, effectId: string): GameStat
       });
       next.logs.unshift('🛡️ 你拒绝让少年兵冒生命危险，全社团凝聚力与声望大幅提升。');
       break;
+    case 'region_basin_trade': {
+      next.credits += 8000;
+      const basinCities = next.nodes.filter((n) => n.ownerId === 'player' && n.regionId === 'dawn_basin' && n.nodeKind === 'city');
+      basinCities.forEach((node) => {
+        node.commerceLv = Math.min(5, node.commerceLv + 1);
+      });
+      next.logs.unshift(`🏛️ 曙光盆地签署贸易章程，${basinCities.length} 座城市商业等级提升，现金流 +8,000。`);
+      break;
+    }
+    case 'region_basin_fortify': {
+      const basinNodes = next.nodes.filter((n) => n.ownerId === 'player' && n.regionId === 'dawn_basin');
+      basinNodes.forEach((node) => {
+        node.garrisonPower += 520;
+        node.morale = Math.max(10, node.morale - 4);
+      });
+      next.logs.unshift(`🛡️ 曙光盆地进入战区动员状态，${basinNodes.length} 个据点城防 +520。`);
+      break;
+    }
     default:
       break;
   }

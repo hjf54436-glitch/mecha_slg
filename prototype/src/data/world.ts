@@ -589,6 +589,23 @@ export const STORY_EVENTS: Record<string, GameEvent> = {
       },
     ],
   },
+  evt_dawn_basin_charter: {
+    id: 'evt_dawn_basin_charter',
+    title: '【区域事件】曙光盆地自治章程',
+    body: '曙光盆地的商会、矿工和旧军官代表同时递交请愿书。你可以把盆地改造成高效的贸易节点，也可以优先修建防线，准备迎接各方势力的反扑。',
+    options: [
+      {
+        label: '签署贸易章程',
+        hint: '立即获得 8,000 信用点，盆地城市商业产出提高。',
+        effectId: 'region_basin_trade',
+      },
+      {
+        label: '颁布战区动员令',
+        hint: '盆地己方据点城防 +520，民心 -4。',
+        effectId: 'region_basin_fortify',
+      },
+    ],
+  },
 };
 
 export function generateRecruitPool(turn: number): Pilot[] {
