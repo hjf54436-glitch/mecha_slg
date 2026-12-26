@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { getWarshipClass } from '../data/parts';
 import { BASE_BUILDINGS, POLICIES } from '../data/policies';
+import { MARS_REGIONS } from '../data/world';
 import { sound } from '../engine/sound';
 import { calcNodeMonthlyYield, getNodeDefenseEP, getOperationPoints, getPlayerFleetEP, getPlayerMonthlyEconomy, hasPolicy } from '../engine/strategicEngine';
 import { Convoy, GameState, StarNode, WildPoi } from '../types';
@@ -78,6 +79,7 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
   const currentNode = state.nodes.find((n) => n.id === fleet.nodeId)!;
   const myNodes = state.nodes.filter((n) => n.ownerId === 'player');
   const selectedNode = myNodes.find((n) => n.id === selectedNodeId) ?? myNodes[0] ?? currentNode;
+  const selectedRegion = selectedNode.regionId ? MARS_REGIONS[selectedNode.regionId] : undefined;
   const econ = getPlayerMonthlyEconomy(state);
   const hasCargo =
     fleet.cargo.credits > 0 || fleet.cargo.alloy > 0 || fleet.cargo.parts.length > 0;
@@ -180,6 +182,7 @@ export const OperationsCenter: React.FC<OperationsCenterProps> = ({
                   <strong style={{ fontSize: 'var(--fs-lg)', color: '#fff' }}>{selectedNode.name}</strong>
                   <div className="btn-group">
                     <span className={`tag ${selectedNode.env}`}>{ENV_LABEL[selectedNode.env]}</span>
+                    {selectedRegion && <span className="tag" style={{ color: selectedRegion.color }}>{selectedRegion.name}</span>}
                     <span className="tag ok">设施 {buildings.length}/4</span>
                   </div>
                 </div>

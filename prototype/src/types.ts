@@ -1,5 +1,15 @@
 export type EnvironmentType = 'mars' | 'orbit' | 'asteroid';
 export type TerrainGrade = 'S' | 'A' | 'B' | 'C';
+export type MarsRegionId =
+  | 'red_ridge'
+  | 'gray_valley'
+  | 'dawn_basin'
+  | 'north_mining'
+  | 'tarsis_gate'
+  | 'polar_ice'
+  | 'west_wind'
+  | 'eastern_salt';
+export type SurfaceTerrain = 'plain' | 'canyon' | 'basin' | 'volcanic' | 'ice' | 'salt' | 'crater' | 'highland';
 export type DamageType = 'kinetic' | 'blunt' | 'pierce' | 'beam';
 export type AimMode = 'normal' | 'limb' | 'emp' | 'overkill';
 export type PilotSkillId =
@@ -240,6 +250,10 @@ export interface StarNode {
   recruitedThisTurn?: boolean;
   /** 三国志式地图层级，用来区分城市、关隘、遗迹与可争夺的小据点。 */
   nodeKind?: 'city' | 'fortress' | 'ruins' | 'outpost' | 'resource';
+  /** 宏观战区归属，用于地图筛选、区域事件和势力 AI。 */
+  regionId?: MarsRegionId;
+  terrain?: SurfaceTerrain;
+  strategicValue?: number;
   /** 无主据点驻扎的中立部队，击败后即可夺取节点。 */
   neutralUnit?: {
     name: string;

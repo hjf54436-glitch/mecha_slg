@@ -123,6 +123,9 @@ export function loadFromSlot(slotId: string): SaveBundle | null {
       if (ref) {
         n.x = ref.x;
         n.y = ref.y;
+        n.regionId = ref.regionId;
+        n.terrain = ref.terrain;
+        n.strategicValue = ref.strategicValue;
       }
     });
     return parsed;

@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { MARS_REGIONS } from '../data/world';
 import { buildAllProvinceShapes } from '../engine/provinceMap';
 import { sound } from '../engine/sound';
 import { Convoy, GameState, StarNode, WildPoi } from '../types';
@@ -66,6 +67,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
   const currentNode = state.nodes.find((n) => n.id === fleet.nodeId)!;
   const selectedNode = state.nodes.find((n) => n.id === selectedNodeId) ?? currentNode;
   const owner = state.factions.find((f) => f.id === selectedNode.ownerId);
+  const selectedRegion = selectedNode.regionId ? MARS_REGIONS[selectedNode.regionId] : undefined;
   const selectedNodeKind = selectedNode.nodeKind ?? (selectedNode.commerceLv >= 4 ? 'city' : 'outpost');
 
   const isAdjacentOrHere =
@@ -627,6 +629,11 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
             <span className="tag" style={{ color: owner?.color ?? '#94a3b8' }}>
               {owner ? owner.shortName : selectedNode.neutralUnit ? `中立·${selectedNode.neutralUnit.badge}` : '无主'}
             </span>
+            {selectedRegion && (
+              <span className="tag" style={{ color: selectedRegion.color, marginLeft: 5 }}>
+                {selectedRegion.name}
+              </span>
+            )}
           </div>
         </div>
 
@@ -644,9 +651,9 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
             </span>
           </div>
           <div className="kpi-box" style={{ padding: '5px 8px' }}>
-            <span className="kpi-label">地形</span>
+            <span className="kpi-label">区域地形</span>
             <span className="kpi-val" style={{ fontSize: 'var(--fs-sm)', color: '#38bdf8' }}>
-              {ENV_LABEL[selectedNode.env].slice(0, 2)}
+              {selectedRegion?.name ?? ENV_LABEL[selectedNode.env].slice(0, 2)}
             </span>
           </div>
         </div>
