@@ -500,7 +500,7 @@ export default function App() {
           </div>
           <div className="stat-pill" style={{ borderLeftColor: '#10b981' }}>
             <Flag size={15} color="#10b981" />
-            <strong>{myNodeCount}/15</strong>
+            <strong>{myNodeCount}/{state.nodes.length}</strong>
           </div>
           <div className="stat-pill" style={{ borderLeftColor: '#a855f7' }}>
             <Sparkles size={15} color="#c084fc" />
