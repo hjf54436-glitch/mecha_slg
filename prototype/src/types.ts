@@ -229,6 +229,16 @@ export interface Fleet {
   workTurnsLeft?: number;
 }
 
+export interface EnemyFleet {
+  id: string;
+  name: string;
+  factionId: string;
+  nodeId: string;
+  power: number;
+  stance: 'advance' | 'raid' | 'siege';
+  targetNodeId?: string;
+}
+
 export interface StarNode {
   id: string;
   name: string;
@@ -408,6 +418,7 @@ export interface GameState {
   factions: Faction[];
   nodes: StarNode[];
   fleets: Fleet[];
+  enemyFleets?: EnemyFleet[];
   mechs: MechUnit[];
   pilots: Pilot[];
   templates: MechTemplate[];

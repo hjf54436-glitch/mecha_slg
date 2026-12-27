@@ -11,6 +11,7 @@ import {
   WildPoi,
   MarsRegionId,
   SurfaceTerrain,
+  EnemyFleet,
 } from '../types';
 import { CAMPAIGN_BALANCE } from './campaignBalance';
 
@@ -169,6 +170,13 @@ export const INITIAL_NODES: StarNode[] = [
   { id: 'N23', name: '地表坞口', env: 'mars', regionId: 'west_wind', terrain: 'crater', strategicValue: 3, x: 786, y: 492, ownerId: 'neutral', neighbors: ['N11', 'N21', 'N22', 'N25'], commerceLv: 1, miningLv: 2, industryLv: 2, morale: 50, tariffRate: 0, facility: '走私船坞', garrisonPower: 1350, nodeKind: 'outpost', neutralUnit: { name: '坞口护卫队', power: 1350, badge: '船坞' } },
   { id: 'N24', name: '远日荒台遗址', env: 'mars', regionId: 'eastern_salt', terrain: 'crater', strategicValue: 3, x: 914, y: 128, ownerId: 'neutral', neighbors: ['N12', 'N13', 'N22', 'N25'], commerceLv: 1, miningLv: 2, industryLv: 1, morale: 38, tariffRate: 0, facility: '远日古代信标', garrisonPower: 1850, nodeKind: 'ruins', neutralUnit: { name: '信标守望者', power: 1850, badge: '遗迹' } },
   { id: 'N25', name: '边缘地垒', env: 'mars', regionId: 'eastern_salt', terrain: 'highland', strategicValue: 4, x: 946, y: 500, ownerId: 'neutral', neighbors: ['N14', 'N15', 'N23', 'N24'], commerceLv: 1, miningLv: 1, industryLv: 2, morale: 58, tariffRate: 0, facility: '外环边检站', garrisonPower: 1600, nodeKind: 'fortress', neutralUnit: { name: '外环警备队', power: 1600, badge: '边防' } },
+];
+
+export const INITIAL_ENEMY_FLEETS: EnemyFleet[] = [
+  { id: 'eflt_redsand_1', name: '赤砂前线机动队', factionId: 'redsand', nodeId: 'N02', power: 1550, stance: 'raid' },
+  { id: 'eflt_helios_1', name: '赫利俄斯矿区护航队', factionId: 'helios', nodeId: 'N05', power: 2300, stance: 'advance' },
+  { id: 'eflt_libra_1', name: '天秤黑市快反队', factionId: 'libra', nodeId: 'N09', power: 1750, stance: 'raid' },
+  { id: 'eflt_directorate_1', name: '执政院第七前锋', factionId: 'directorate', nodeId: 'N07', power: 2850, stance: 'advance' },
 ];
 
 export const INITIAL_PILOTS: Pilot[] = [
@@ -761,6 +769,7 @@ export function createInitialGameState(): GameState {
         movedThisTurn: false,
       },
     ],
+    enemyFleets: structuredClone(INITIAL_ENEMY_FLEETS),
     mechs: structuredClone(INITIAL_MECHS),
     pilots: structuredClone(INITIAL_PILOTS),
     templates: structuredClone(INITIAL_TEMPLATES),

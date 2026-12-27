@@ -105,6 +105,7 @@ export function loadFromSlot(slotId: string): SaveBundle | null {
     if (!Array.isArray(parsed.state.wildPois)) parsed.state.wildPois = [];
     if (!Array.isArray(parsed.state.convoys)) parsed.state.convoys = [];
     if (!Array.isArray(parsed.state.contracts)) parsed.state.contracts = [];
+    if (!Array.isArray(parsed.state.enemyFleets)) parsed.state.enemyFleets = [];
     if (!Array.isArray(parsed.state.logs)) parsed.state.logs = [];
     if (!Array.isArray(parsed.state.triggeredEventIds)) parsed.state.triggeredEventIds = [];
     if (typeof parsed.state.bankruptcyMonths !== 'number') parsed.state.bankruptcyMonths = 0;

@@ -50,6 +50,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
   onDepositCargo,
 }) => {
   const playerFleets = state.fleets.filter((f) => f.factionId === 'player');
+  const enemyFleets = state.enemyFleets ?? [];
   const fleet = playerFleets.find((f) => f.id === activeFleetId) ?? playerFleets[0];
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -573,6 +574,21 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
                   </g>
                 );
               })}
+
+              {enemyFleets
+                .filter((enemy) => enemy.nodeId === node.id)
+                .map((enemy, enemyIdx) => {
+                  const enemyFaction = state.factions.find((faction) => faction.id === enemy.factionId);
+                  const stanceLabel = enemy.stance === 'siege' ? '围攻' : enemy.stance === 'raid' ? '袭扰' : '推进';
+                  return (
+                    <g key={enemy.id} transform={`translate(0, ${-56 - (fleetsHere.length + enemyIdx) * 22})`}>
+                      <rect x="-52" y="-12" width="104" height="20" rx="5" fill="rgba(127,29,29,0.92)" stroke={enemyFaction?.color ?? '#fb7185'} strokeWidth="1.2" />
+                      <text y="3" textAnchor="middle" fill="#fff" fontSize="10.5" fontWeight="800">
+                        ⚔ {enemyFaction?.shortName ?? '敌军'} · {stanceLabel}
+                      </text>
+                    </g>
+                  );
+                })}
 
               {poi && (
                 <g transform="translate(24, -18)">

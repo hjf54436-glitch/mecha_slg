@@ -1,4 +1,4 @@
-import { generateRecruitPool, INITIAL_CONTRACTS, INITIAL_CONVOYS, INITIAL_FACTIONS, INITIAL_MECHS, INITIAL_NODES, INITIAL_PILOTS, INITIAL_POIS, INITIAL_TEMPLATES } from '../data/world';
+import { generateRecruitPool, INITIAL_CONTRACTS, INITIAL_CONVOYS, INITIAL_ENEMY_FLEETS, INITIAL_FACTIONS, INITIAL_MECHS, INITIAL_NODES, INITIAL_PILOTS, INITIAL_POIS, INITIAL_TEMPLATES } from '../data/world';
 import { CAMPAIGN_BALANCE } from '../data/campaignBalance';
 import { calcMechStats, rollRandomSalvagePart } from './mechCalc';
 import { EnvironmentType, GameState, MechUnit, SalvagedPart, StarNode } from '../types';
@@ -384,6 +384,7 @@ export function createGameStateFromSpawn(candidate: SpawnCandidate): GameState {
         movedThisTurn: false,
       },
     ],
+    enemyFleets: structuredClone(INITIAL_ENEMY_FLEETS),
     mechs,
     pilots: structuredClone(INITIAL_PILOTS),
     templates: structuredClone(INITIAL_TEMPLATES),

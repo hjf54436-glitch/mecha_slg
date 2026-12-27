@@ -608,6 +608,64 @@ function refreshDiplomaticStatuses(state: GameState) {
   }
 }
 
+function findEnemyFleetStep(state: GameState, startId: string, targetId: string): { step?: string; distance: number } {
+  if (startId === targetId) return { step: startId, distance: 0 };
+  const queue: string[] = [startId];
+  const parent = new Map<string, string | null>([[startId, null]]);
+  while (queue.length > 0) {
+    const currentId = queue.shift()!;
+    const current = state.nodes.find((node) => node.id === currentId);
+    if (!current) continue;
+    for (const neighborId of current.neighbors) {
+      if (parent.has(neighborId)) continue;
+      parent.set(neighborId, currentId);
+      if (neighborId === targetId) {
+        const path: string[] = [targetId];
+        let cursor = targetId;
+        while (parent.get(cursor)) {
+          cursor = parent.get(cursor)!;
+          path.unshift(cursor);
+        }
+        return { step: path[1], distance: path.length - 1 };
+      }
+      queue.push(neighborId);
+    }
+  }
+  return { distance: Number.POSITIVE_INFINITY };
+}
+
+function advanceEnemyFleets(state: GameState) {
+  if (!Array.isArray(state.enemyFleets) || state.enemyFleets.length === 0) return;
+  const playerNodes = state.nodes.filter((node) => node.ownerId === 'player');
+  if (playerNodes.length === 0) return;
+
+  for (const enemy of state.enemyFleets) {
+    const faction = state.factions.find((fac) => fac.id === enemy.factionId);
+    if (!faction || faction.eliminated || faction.isAllied) continue;
+    const targets = playerNodes
+      .map((target) => ({ target, route: findEnemyFleetStep(state, enemy.nodeId, target.id) }))
+      .filter((entry) => Number.isFinite(entry.route.distance))
+      .sort((a, b) => (a.route.distance - b.route.distance) || ((b.target.strategicValue ?? 0) - (a.target.strategicValue ?? 0)));
+    const target = targets[0];
+    if (!target) continue;
+
+    enemy.targetNodeId = target.target.id;
+    if (!target.route.step || target.route.step === target.target.id) {
+      enemy.stance = 'siege';
+      target.target.siegeTurns = Math.min(3, (target.target.siegeTurns ?? 0) + 1);
+      target.target.garrisonPower = Math.max(320, target.target.garrisonPower - Math.round(enemy.power * 0.035));
+      state.logs.unshift(`⚔️ 敌方军势抵达【${target.target.name}】外围，【${faction.shortName}】开始第 ${target.target.siegeTurns} 旬围攻。`);
+    } else {
+      enemy.nodeId = target.route.step;
+      enemy.stance = faction.strategyGoal === 'raid' ? 'raid' : 'advance';
+      if (state.turn % 2 === 0) {
+        const stepNode = state.nodes.find((node) => node.id === enemy.nodeId);
+        state.logs.unshift(`🚩 前线军势移动：【${faction.shortName}】的${enemy.name}推进至【${stepNode?.name ?? enemy.nodeId}】。`);
+      }
+    }
+  }
+}
+
 function chooseAiPoiWinner(state: GameState, poi: WildPoi) {
   const aiFactions = state.factions.filter((f) => f.id !== 'player' && !f.eliminated);
   if (aiFactions.length === 0) return undefined;
@@ -711,6 +769,7 @@ export function advanceXun(state: GameState): GameState {
 
   // Hostile AI counter-attack check on undefended/weakly-defended border player nodes (from turn 4+)
   if (next.turn >= 4 && !next.pendingBattle && !next.activeEvent) {
+    advanceEnemyFleets(next);
     const myNodes = next.nodes.filter((n) => n.ownerId === 'player');
     if (myNodes.length >= 2) {
       // Hostile factions press the frontier between battles. This creates a visible siege
