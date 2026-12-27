@@ -1,5 +1,6 @@
 import { generateRecruitPool, INITIAL_NODES } from '../data/world';
 import { CAMPAIGN_BALANCE } from '../data/campaignBalance';
+import { DEFAULT_CAMPAIGN_CHAPTER_ID } from '../data/campaignChapters';
 import { GameState } from '../types';
 import { formatDate, getPlayerTotalEP } from './strategicEngine';
 
@@ -99,6 +100,9 @@ export function loadFromSlot(slotId: string): SaveBundle | null {
     }
     if (typeof parsed.state.operationPointsMax !== 'number') parsed.state.operationPointsMax = CAMPAIGN_BALANCE.operationPointsPerXun;
     if (typeof parsed.state.operationPoints !== 'number') parsed.state.operationPoints = parsed.state.operationPointsMax;
+    if (typeof parsed.state.chapterId !== 'string') parsed.state.chapterId = DEFAULT_CAMPAIGN_CHAPTER_ID;
+    if (typeof parsed.state.chapterProgress !== 'number') parsed.state.chapterProgress = 0;
+    if (!Array.isArray(parsed.state.chapterFlags)) parsed.state.chapterFlags = [];
     if (!Array.isArray(parsed.state.enactedPolicyIds)) parsed.state.enactedPolicyIds = [];
     if (!Array.isArray(parsed.state.inventoryParts)) parsed.state.inventoryParts = [];
     if (!Array.isArray(parsed.state.templates)) parsed.state.templates = [];

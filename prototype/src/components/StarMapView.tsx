@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { MARS_REGIONS } from '../data/world';
 import { CAMPAIGN_BALANCE } from '../data/campaignBalance';
+import { CAMPAIGN_CHAPTERS } from '../data/campaignChapters';
 import { buildAllProvinceShapes } from '../engine/provinceMap';
 import { sound } from '../engine/sound';
 import { Convoy, GameState, StarNode, WildPoi } from '../types';
@@ -86,9 +87,12 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
   );
   const hasCargo =
     fleet.cargo.credits > 0 || fleet.cargo.alloy > 0 || fleet.cargo.parts.length > 0;
+  const chapter = CAMPAIGN_CHAPTERS[state.chapterId ?? 'prologue'];
 
   const primaryObjective =
-    econ.netCredits < 0
+    chapter
+      ? `${chapter.title} · ${chapter.objective}`
+      : econ.netCredits < 0
       ? `月收转正 (${econ.netCredits.toLocaleString()}/月)`
       : state.debtToCorp > 0
       ? `清偿旧债 (剩 ${state.debtToCorp.toLocaleString()})`
@@ -233,9 +237,18 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
             }}
           >
             <div className="section-title" style={{ marginBottom: 0 }}>
-              <span>阶段目标</span>
+              <span>{chapter?.title ?? '阶段目标'}</span>
               <span style={{ color: '#38bdf8' }}>舰队 EP {myEP}</span>
             </div>
+            {chapter && (
+              <div className="card" style={{ padding: '7px 9px', background: 'rgba(14, 42, 68, 0.38)' }}>
+                <div className="muted" style={{ fontSize: 'var(--fs-xs)' }}>{chapter.briefing}</div>
+                <div className="data-row" style={{ padding: '5px 0 0', marginTop: 5 }}>
+                  <span>章节进度</span>
+                  <strong style={{ color: '#38bdf8' }}>{state.chapterProgress ?? 0}%</strong>
+                </div>
+              </div>
+            )}
             <div className="data-list">
               <div className="data-row" style={{ padding: '6px 9px' }}>
                 <span>1. 月收转正</span>
@@ -250,9 +263,9 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
                 </strong>
               </div>
               <div className="data-row" style={{ padding: '6px 9px' }}>
-                <span>3. 火星霸主</span>
-                <strong style={{ color: myNodesCount >= 4 ? '#10b981' : '#cbd5e1' }}>
-                  {myNodesCount} / 4 据点
+                <span>3. 战役目标</span>
+                <strong style={{ color: (state.chapterProgress ?? 0) >= 100 ? '#10b981' : '#cbd5e1', maxWidth: 170, textAlign: 'right' }}>
+                  {chapter?.objective ?? `${myNodesCount}/${CAMPAIGN_BALANCE.victoryNodeTarget} 据点`}
                 </strong>
               </div>
             </div>

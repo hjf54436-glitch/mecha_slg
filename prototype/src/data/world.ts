@@ -14,6 +14,7 @@ import {
   EnemyFleet,
 } from '../types';
 import { CAMPAIGN_BALANCE } from './campaignBalance';
+import { DEFAULT_CAMPAIGN_CHAPTER_ID } from './campaignChapters';
 
 export interface MarsRegionDef {
   id: MarsRegionId;
@@ -726,6 +727,9 @@ export function createInitialGameState(): GameState {
     month: 3,
     xun: 1,
     turn: 1,
+    chapterId: DEFAULT_CAMPAIGN_CHAPTER_ID,
+    chapterProgress: 0,
+    chapterFlags: [],
     credits: 18500,
     alloy: 110,
     supply: 100,

@@ -354,6 +354,8 @@ export interface GameEvent {
   options: GameEventOption[];
 }
 
+export type BattleObjective = 'assault' | 'defense' | 'intercept' | 'salvage';
+
 export interface AutoTactics {
   stance: 'cautious' | 'balanced' | 'aggressive';
   priority: 'flagship' | 'protect_ace' | 'salvage';
@@ -366,6 +368,7 @@ export interface BattleContext {
   surfaceTerrain?: SurfaceTerrain;
   nodeId: string;
   kind: 'node_assault' | 'wild_poi' | 'convoy_raid' | 'defense';
+  objective?: BattleObjective;
   playerFleetId: string;
   enemyFactionId: string;
   enemyName: string;
@@ -400,6 +403,9 @@ export interface GameState {
   month: number;
   xun: 1 | 2 | 3; // 上/中/下旬
   turn: number;
+  chapterId?: string;
+  chapterProgress?: number;
+  chapterFlags?: string[];
   credits: number;
   alloy: number;
   supply: number;

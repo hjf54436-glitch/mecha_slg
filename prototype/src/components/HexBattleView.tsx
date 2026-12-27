@@ -386,6 +386,9 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
           <span className="brand-badge">六边形战棋指挥</span>
           <strong style={{ fontSize: 'var(--fs-base)' }}>{ctx.title}</strong>
           <span className="tag">第 {tState.turn} 回合</span>
+          <span className="tag warn">
+            目标 {{ assault: '夺取据点', defense: '守住据点', intercept: '拦截目标', salvage: '夺取残骸' }[ctx.objective ?? 'assault']}
+          </span>
           {ctx.surfaceTerrain && (
             <span className="tag" style={{ color: '#38bdf8' }}>
               地形 {{ plain: '平原', canyon: '峡谷', basin: '盆地', volcanic: '火山脊', ice: '冰缘', salt: '盐原', crater: '陨坑', highland: '高地' }[ctx.surfaceTerrain]}

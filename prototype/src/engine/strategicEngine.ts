@@ -1,5 +1,6 @@
 import { getFrame } from '../data/parts';
 import { CAMPAIGN_BALANCE } from '../data/campaignBalance';
+import { CAMPAIGN_CHAPTERS } from '../data/campaignChapters';
 import { WILD_TALENT_POOL } from '../data/pilotSkills';
 import { getBuildingDef, getPolicyDef } from '../data/policies';
 import { generateRecruitPool, MARS_REGIONS, STORY_EVENTS } from '../data/world';
@@ -204,6 +205,7 @@ export function createNodeAssaultBattle(state: GameState, fleetId: string, node:
     surfaceTerrain: node.terrain,
     nodeId: node.id,
     kind: 'node_assault',
+    objective: 'assault',
     playerFleetId: fleetId,
     enemyFactionId: node.ownerId,
     enemyName: enemyFaction ? `${enemyFaction.shortName}守备队` : '古代自律/流寇守军',
@@ -233,6 +235,7 @@ export function createWildPoiBattle(
     surfaceTerrain: node.terrain,
     nodeId: node.id,
     kind: 'wild_poi',
+    objective: 'salvage',
     playerFleetId: fleetId,
     enemyFactionId: enemyFid,
     enemyName: rivalName ? `${rivalName}抢矿先锋` : '自律遗迹守卫',
@@ -257,6 +260,7 @@ export function createConvoyRaidBattle(state: GameState, fleetId: string, convoy
     surfaceTerrain: node.terrain,
     nodeId,
     kind: 'convoy_raid',
+    objective: 'intercept',
     playerFleetId: fleetId,
     enemyFactionId: convoy.ownerId,
     enemyName: `${owner?.shortName ?? '商队'}护航中队`,
@@ -666,6 +670,43 @@ function advanceEnemyFleets(state: GameState) {
   }
 }
 
+function updateCampaignChapter(state: GameState) {
+  const currentId = state.chapterId ?? 'prologue';
+  const ownedNodes = state.nodes.filter((node) => node.ownerId === 'player');
+  const ownsBasin = ownedNodes.some((node) => node.regionId === 'dawn_basin');
+  const hasAlliance = state.factions.some((faction) => faction.id !== 'player' && (faction.isAllied || faction.isVassal));
+  const nextId =
+    currentId === 'prologue' && state.turn >= 3
+      ? 'frontier_war'
+      : currentId === 'frontier_war' && (ownedNodes.length >= 3 || state.turn >= 5)
+        ? 'basin_crisis'
+        : currentId === 'basin_crisis' && ownsBasin && state.turn >= 6
+          ? 'faction_wars'
+          : currentId === 'faction_wars' && hasAlliance && state.turn >= 9
+            ? 'iron_banner'
+            : currentId;
+
+  if (nextId !== currentId) {
+    state.chapterId = nextId;
+    state.chapterProgress = 0;
+    state.chapterFlags = [...(state.chapterFlags ?? []), currentId];
+    const chapter = CAMPAIGN_CHAPTERS[nextId];
+    state.logs.unshift(`📖 ${chapter.title}：${chapter.briefing}`);
+  } else {
+    const progress =
+      currentId === 'prologue'
+        ? Math.min(100, Math.round((state.turn / 3) * 100))
+        : currentId === 'frontier_war'
+          ? Math.min(100, Math.round((ownedNodes.length / 3) * 100))
+          : currentId === 'basin_crisis'
+            ? ownsBasin ? 100 : Math.min(90, Math.round((state.turn / 6) * 100))
+            : currentId === 'faction_wars'
+              ? hasAlliance ? 100 : Math.min(90, Math.round((state.turn / 9) * 100))
+              : Math.min(100, Math.round((ownedNodes.length / CAMPAIGN_BALANCE.victoryNodeTarget) * 100));
+    state.chapterProgress = progress;
+  }
+}
+
 function chooseAiPoiWinner(state: GameState, poi: WildPoi) {
   const aiFactions = state.factions.filter((f) => f.id !== 'player' && !f.eliminated);
   if (aiFactions.length === 0) return undefined;
@@ -689,6 +730,7 @@ export function advanceXun(state: GameState): GameState {
   next.operationPoints = next.operationPointsMax;
   refreshDiplomaticStatuses(next);
   next.turn += 1;
+  updateCampaignChapter(next);
 
   if (next.xun < 3) {
     next.xun = (next.xun + 1) as 1 | 2 | 3;
@@ -827,6 +869,7 @@ export function advanceXun(state: GameState): GameState {
             surfaceTerrain: vulnerable.terrain,
             nodeId: vulnerable.id,
             kind: 'defense',
+            objective: 'defense',
             playerFleetId: defendingFleet?.id ?? 'garrison_only',
             enemyFactionId: attackerFac.id,
             enemyName: `${attackerFac.shortName}奇袭部队`,

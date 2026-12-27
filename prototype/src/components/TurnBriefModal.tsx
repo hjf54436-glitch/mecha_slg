@@ -1,4 +1,5 @@
 import React from 'react';
+import { CAMPAIGN_CHAPTERS } from '../data/campaignChapters';
 import { GameState } from '../types';
 
 interface TurnBriefModalProps {
@@ -11,13 +12,14 @@ export const TurnBriefModal: React.FC<TurnBriefModalProps> = ({ state, onClose }
   if (!brief) return null;
   const positiveCredits = (brief.netCredits ?? 0) >= 0;
   const positiveAlloy = (brief.incomeAlloy ?? 0) >= 0;
+  const chapter = CAMPAIGN_CHAPTERS[state.chapterId ?? 'prologue'];
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="回合简报">
       <div className="modal-box turn-brief-modal">
         <div className="turn-brief-hero">
           <div>
-            <span className="tag orbit">回合结算</span>
+            <span className="tag orbit">{chapter?.title ?? '回合结算'}</span>
             <h2>第 {brief.turn} 旬 · {brief.dateStr}</h2>
             <p>{brief.isMonthly ? '月度账本已结算，新的招募池已经刷新。' : '航道、资源点与舰队状态已完成更新。'}</p>
           </div>
