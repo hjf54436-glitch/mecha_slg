@@ -607,6 +607,23 @@ export const STORY_EVENTS: Record<string, GameEvent> = {
       },
     ],
   },
+  evt_pilot_khan_vow: {
+    id: 'evt_pilot_khan_vow',
+    title: '【机师事件】可汗的旧旗',
+    body: '可汗在旧舰桥找到一面被火星尘封的佣兵旗帜。那是黑铁社还未堕入债务前的标志，他请求你把旗帜挂回渔火号，向全队证明这支队伍仍有自己的路。',
+    options: [
+      {
+        label: '把旧旗挂上舰桥',
+        hint: '可汗忠诚 +12，全队士气与声望提高。',
+        effectId: 'pilot_khan_vow',
+      },
+      {
+        label: '把旧旗改造成机甲识别徽记',
+        hint: '消耗 3,000 信用点，获得一次性战斗指挥加成。',
+        effectId: 'pilot_khan_badge',
+      },
+    ],
+  },
 };
 
 export function generateRecruitPool(turn: number): Pilot[] {

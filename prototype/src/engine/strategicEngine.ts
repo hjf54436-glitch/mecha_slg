@@ -882,6 +882,13 @@ export function advanceXun(state: GameState): GameState {
   ) {
     next.activeEvent = STORY_EVENTS.evt_dawn_basin_charter;
     next.triggeredEventIds.push('evt_dawn_basin_charter');
+  } else if (
+    next.turn === 10 &&
+    !next.triggeredEventIds.includes('evt_pilot_khan_vow') &&
+    next.pilots.some((pilot) => pilot.id === 'p_khan' && pilot.factionId === 'player')
+  ) {
+    next.activeEvent = STORY_EVENTS.evt_pilot_khan_vow;
+    next.triggeredEventIds.push('evt_pilot_khan_vow');
   }
 
   // Resolve campaign milestones after the turn has fully settled. This keeps
@@ -1021,6 +1028,24 @@ export function resolveEventOption(state: GameState, effectId: string): GameStat
         node.morale = Math.max(10, node.morale - 4);
       });
       next.logs.unshift(`🛡️ 曙光盆地进入战区动员状态，${basinNodes.length} 个据点城防 +520。`);
+      break;
+    }
+    case 'pilot_khan_vow': {
+      const khan = next.pilots.find((pilot) => pilot.id === 'p_khan');
+      if (khan) khan.loyalty = Math.min(100, khan.loyalty + 12);
+      next.renown += 8;
+      next.logs.unshift('🚩 可汗把旧旗重新挂上舰桥，黑铁社声望 +8，忠诚部队士气上扬。');
+      break;
+    }
+    case 'pilot_khan_badge': {
+      if (next.credits < 3000) {
+        next.logs.unshift('💸 改造旧旗的预算不足，识别徽记计划暂缓。');
+        break;
+      }
+      next.credits -= 3000;
+      next.renown += 12;
+      next.enactedPolicyIds.push('pilot_khan_badge');
+      next.logs.unshift('🛡️ 旧旗被改造成黑铁识别徽记，舰队指挥官获得临时战术加成。');
       break;
     }
     default:
