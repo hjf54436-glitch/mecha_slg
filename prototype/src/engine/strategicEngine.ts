@@ -1099,7 +1099,7 @@ export function performNeuralSurgery(state: GameState, pilotId: string): { next:
 export function performDiplomacyAction(
   state: GameState,
   factionId: string,
-  action: 'gift' | 'ally' | 'vassalize' | 'lend' | 'annex_intimidate' | 'annex_peace' | 'annex_debt' | 'scheme_bait' | 'scheme_strike'
+  action: 'gift' | 'aid' | 'declare_war' | 'propose_truce' | 'ally' | 'vassalize' | 'lend' | 'annex_intimidate' | 'annex_peace' | 'annex_debt' | 'scheme_bait' | 'scheme_strike'
 ): { next: GameState; message: string } {
   const next = structuredClone(state);
   const fac = next.factions.find((f) => f.id === factionId);
@@ -1116,6 +1116,33 @@ export function performDiplomacyAction(
     const msg = `🤝 向【${fac.name}】赠送军备礼金，关系提升至 ${fac.relation}。`;
     next.logs.unshift(msg);
     return { next, message: msg };
+  }
+
+  if (action === 'aid') {
+    if (next.credits < 7000 || next.alloy < 30) return { next, message: '军援需要 7,000 信用点和 30 合金。' };
+    next.credits -= 7000;
+    next.alloy -= 30;
+    fac.credits += 6000;
+    fac.relation = Math.min(100, fac.relation + 14);
+    next.logs.unshift(`🚚 向【${fac.name}】输送军援，关系提升至 ${fac.relation}，共同敌人压力暂时缓解。`);
+    return { next, message: `已向【${fac.name}】送出军援。` };
+  }
+
+  if (action === 'declare_war') {
+    fac.isAllied = false;
+    fac.isVassal = false;
+    fac.relation = -80;
+    next.logs.unshift(`⚔️ 对【${fac.name}】宣战，双方进入全面敌对状态。`);
+    return { next, message: `已对【${fac.name}】宣战。` };
+  }
+
+  if (action === 'propose_truce') {
+    if (next.credits < 6000) return { next, message: '提议停战需要 6,000 信用点作为谈判成本。' };
+    if (fac.relation > -20) return { next, message: '当前关系尚未恶化到需要停战谈判的程度。' };
+    next.credits -= 6000;
+    fac.relation = Math.min(10, fac.relation + 35);
+    next.logs.unshift(`🕊️ 与【${fac.name}】签署临时停战协议，前线获得喘息。`);
+    return { next, message: `【${fac.name}】接受了临时停战。` };
   }
 
   if (action === 'ally') {

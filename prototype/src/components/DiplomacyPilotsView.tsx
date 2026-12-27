@@ -12,6 +12,9 @@ interface DiplomacyPilotsViewProps {
     factionId: string,
     action:
       | 'gift'
+      | 'aid'
+      | 'declare_war'
+      | 'propose_truce'
       | 'ally'
       | 'vassalize'
       | 'lend'
@@ -317,6 +320,18 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
                     <button onClick={() => onDiplomacyAction(fac.id, 'gift')} title="花费 5,000 信用，关系 +18">
                       赠礼
                     </button>
+                    <button className="success" onClick={() => onDiplomacyAction(fac.id, 'aid')} title="花费 7,000 信用和 30 合金，提供军援并改善关系">
+                      军援
+                    </button>
+                    {fac.diplomaticStatus === 'war' ? (
+                      <button className="cyan" onClick={() => onDiplomacyAction(fac.id, 'propose_truce')} title="花费 6,000 信用，尝试停战">
+                        提议停战
+                      </button>
+                    ) : (
+                      <button className="danger" onClick={() => onDiplomacyAction(fac.id, 'declare_war')} title="撕毁现有关系，立即进入敌对状态">
+                        宣战
+                      </button>
+                    )}
                     {!fac.isAllied && (
                       <button className="cyan" onClick={() => onDiplomacyAction(fac.id, 'ally')} title="需关系 ≥ +45">
                         结盟
