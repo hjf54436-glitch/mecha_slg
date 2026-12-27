@@ -6,7 +6,8 @@ class SoundEngine {
   private masterGain: GainNode | null = null;
   private enabled = true;
   private ambientEnabled = false;
-  private ambientNodes: { osc: OscillatorNode; gain: GainNode } | null = null;
+  private ambientNodes: { osc: OscillatorNode; gain: GainNode; lead: OscillatorNode; leadGain: GainNode } | null = null;
+  private musicTimer: ReturnType<typeof setInterval> | null = null;
   private ambientScene: 'map' | 'hangar' | 'battle' | 'diplomacy' = 'map';
 
   private ensureContext(): AudioContext | null {
@@ -67,7 +68,16 @@ class SoundEngine {
     if (this.ambientNodes && this.ctx) {
       const frequency = scene === 'battle' ? 72 : scene === 'hangar' ? 58 : scene === 'diplomacy' ? 40 : 46;
       this.ambientNodes.osc.frequency.setTargetAtTime(frequency, this.ctx.currentTime, 0.18);
+      const motif = this.sceneMotif(scene)[0];
+      this.ambientNodes.lead.frequency.setTargetAtTime(motif, this.ctx.currentTime, 0.12);
     }
+  }
+
+  private sceneMotif(scene: 'map' | 'hangar' | 'battle' | 'diplomacy'): number[] {
+    if (scene === 'battle') return [146.8, 174.6, 220, 174.6];
+    if (scene === 'hangar') return [196, 246.9, 293.7, 246.9];
+    if (scene === 'diplomacy') return [130.8, 155.6, 196, 155.6];
+    return [110, 138.6, 164.8, 138.6];
   }
 
   private startAmbient() {
@@ -76,24 +86,45 @@ class SoundEngine {
     const osc = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
+    const lead = ctx.createOscillator();
+    const leadGain = ctx.createGain();
     osc.type = 'sawtooth';
     osc.frequency.value = this.ambientScene === 'battle' ? 72 : this.ambientScene === 'hangar' ? 58 : this.ambientScene === 'diplomacy' ? 40 : 46;
     filter.type = 'lowpass';
     filter.frequency.value = 115;
     gain.gain.value = 0.032;
+    lead.type = 'triangle';
+    lead.frequency.value = this.sceneMotif(this.ambientScene)[0];
+    leadGain.gain.value = 0.018;
     osc.connect(filter);
     filter.connect(gain);
     gain.connect(this.output(ctx));
+    lead.connect(leadGain);
+    leadGain.connect(this.output(ctx));
     osc.start();
-    this.ambientNodes = { osc, gain };
+    lead.start();
+    const motif = this.sceneMotif(this.ambientScene);
+    let motifIndex = 0;
+    this.musicTimer = setInterval(() => {
+      if (!this.ctx || !this.ambientNodes) return;
+      motifIndex = (motifIndex + 1) % motif.length;
+      this.ambientNodes.lead.frequency.setTargetAtTime(motif[motifIndex], this.ctx.currentTime, 0.08);
+    }, 720);
+    this.ambientNodes = { osc, gain, lead, leadGain };
     this.ambientEnabled = true;
   }
 
   private stopAmbient() {
+    if (this.musicTimer) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
     if (this.ambientNodes) {
       try {
         this.ambientNodes.osc.stop();
+        this.ambientNodes.lead.stop();
         this.ambientNodes.osc.disconnect();
+        this.ambientNodes.lead.disconnect();
       } catch {
         // ignore
       }
