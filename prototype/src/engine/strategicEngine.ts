@@ -717,6 +717,35 @@ function updateFactionInteractions(state: GameState) {
   }
 }
 
+function advanceAiFactionExpansion(state: GameState) {
+  // The first four turns are a protected development window for the player.
+  const expansionChance = state.turn < 5 ? 0 : state.turn < 9 ? 0.18 : state.turn < 13 ? 0.28 : 0.38;
+  if (expansionChance <= 0) return;
+  const factions = state.factions.filter((faction) => faction.id !== 'player' && !faction.eliminated);
+  let expansionCount = 0;
+
+  for (const faction of factions) {
+    if (expansionCount >= 1 || Math.random() > expansionChance) continue;
+    const candidates = state.nodes
+      .filter((node) => node.ownerId === 'neutral' && node.neutralUnit && node.neighbors.some((neighborId) => state.nodes.find((neighbor) => neighbor.id === neighborId)?.ownerId === faction.id))
+      .sort((a, b) => scoreStrategicTarget(state, faction.id, b) - scoreStrategicTarget(state, faction.id, a));
+    const target = candidates[0];
+    if (!target || target.garrisonPower > 2600) continue;
+
+    target.ownerId = faction.id;
+    target.neutralUnit = undefined;
+    target.garrisonPower = Math.max(850, Math.round(target.garrisonPower * 0.78));
+    target.morale = Math.max(42, target.morale - 8);
+    faction.credits = Math.max(0, faction.credits - 2200);
+    expansionCount += 1;
+    state.logs.unshift(`🏴 势力扩张：【${faction.shortName}】吞并了中立据点【${target.name}】，开始向前线投射影响力。`);
+  }
+
+  if (state.turn === 5 && expansionCount === 0) {
+    state.logs.unshift('🛰️ 战区情报：前线封锁期结束，各势力开始争夺中立据点。');
+  }
+}
+
 function findEnemyFleetStep(state: GameState, startId: string, targetId: string): { step?: string; distance: number } {
   if (startId === targetId) return { step: startId, distance: 0 };
   const queue: string[] = [startId];
@@ -836,6 +865,7 @@ export function advanceXun(state: GameState): GameState {
   refreshDiplomaticStatuses(next);
   next.turn += 1;
   updateFactionInteractions(next);
+  advanceAiFactionExpansion(next);
   updateCampaignChapter(next);
 
   if (next.xun < 3) {

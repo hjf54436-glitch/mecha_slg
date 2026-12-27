@@ -1,5 +1,12 @@
 # Iron Rust Mecha SLG
 
+## 0.2.8 · Expansion pacing and faction icons
+
+- 其他势力在前四旬进入整备期，之后按阶段争夺中立据点
+- 中期扩张、后期全面战争的节奏会在外交界面明确显示
+- 外交关系网加入协定、战争、军事互保和扩张趋势图标
+- 势力扩张只会吞并中立据点，给玩家保留前期发育空间
+
 ## 0.2.7 · Diplomatic pacts and joint pressure
 
 - 增加势力间战争、贸易协定和军事互保状态

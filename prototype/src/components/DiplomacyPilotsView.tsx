@@ -1,4 +1,5 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
+import { Handshake, Shield, Swords, TrendingUp } from 'lucide-react';
 import { getPilotSkill } from '../data/pilotSkills';
 import { sound } from '../engine/sound';
 import { calcPersuadeRate, getFactionTotalPower, getPlayerTotalEP } from '../engine/strategicEngine';
@@ -253,6 +254,7 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
   const interactionPairs = aiFactions.flatMap((first, firstIndex) =>
     aiFactions.slice(firstIndex + 1).map((second) => ({ first, second, relation: state.factionRelations?.[first.id]?.[second.id] ?? 0 }))
   );
+  const expansionPhase = state.turn < 5 ? '前线整备期' : state.turn < 9 ? '中立据点争夺期' : state.turn < 13 ? '战区扩张期' : '全面战争期';
 
   return (
     <div className="split-layout">
@@ -272,8 +274,8 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
 
         <div className="card" style={{ borderColor: 'rgba(168,85,247,0.5)', background: 'rgba(30,20,48,0.48)' }}>
           <div className="section-title" style={{ marginBottom: 7 }}>
-            <span>势力互动态势</span>
-            <span className="tag orbit">实时关系网</span>
+            <span><Handshake size={15} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />势力互动态势</span>
+            <span className="tag orbit"><TrendingUp size={13} /> {expansionPhase}</span>
           </div>
           <div className="btn-group" style={{ flexWrap: 'wrap' }}>
             {interactionPairs.map(({ first, second, relation }) => {
@@ -284,6 +286,7 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
               const relationColor = relation <= -40 ? '#f87171' : relation >= 38 ? '#34d399' : '#facc15';
               return (
                 <span key={`${first.id}_${second.id}`} className="tag" style={{ color: relationColor, borderColor: relationColor }}>
+                  {pact?.type === 'war' ? <Swords size={12} /> : pact?.type === 'military' ? <Shield size={12} /> : <Handshake size={12} />}
                   {first.shortName} ↔ {second.shortName} {relationLabel} {relation > 0 ? '+' : ''}{relation}
                 </span>
               );
@@ -342,7 +345,7 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
               {!fac.eliminated && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                 <span className="tag" style={{ color: fac.color }}>
-                  🎯 {strategyLabel[fac.strategyGoal ?? 'expand']} · {strategyTarget?.name ?? '正在评估战区'}
+                  <TrendingUp size={12} /> {strategyLabel[fac.strategyGoal ?? 'expand']} · {strategyTarget?.name ?? '正在评估战区'}
                 </span>
                   <div className="btn-group">
                     <button onClick={() => onDiplomacyAction(fac.id, 'gift')} title="花费 5,000 信用，关系 +18">
