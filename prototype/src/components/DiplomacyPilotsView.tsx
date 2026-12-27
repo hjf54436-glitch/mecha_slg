@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Handshake, Shield, Swords, TrendingUp } from 'lucide-react';
 import { getPilotSkill } from '../data/pilotSkills';
 import { sound } from '../engine/sound';
-import { calcPersuadeRate, getFactionTotalPower, getPlayerTotalEP } from '../engine/strategicEngine';
+import { calcPersuadeRate, getFactionTotalPower, getPilotBondLevel, getPlayerTotalEP } from '../engine/strategicEngine';
 import { GameState } from '../types';
 import { PilotAvatarBadge, StatMeterBar } from './GraphicalWidgets';
 
@@ -92,6 +92,10 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
               const baseRate = nextTier === 1 ? 80 : nextTier === 2 ? 60 : 35;
               const rate = Math.min(95, baseRate + totalSurgeryBonus);
               const assignedMech = state.mechs.find((m) => m.pilotId === p.id);
+              const strongestBond = myPilots
+                .filter((partner) => partner.id !== p.id)
+                .map((partner) => ({ partner, level: getPilotBondLevel(state, p.id, partner.id) }))
+                .sort((a, b) => b.level - a.level)[0];
 
               return (
                 <div key={p.id} className="card accent-left" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -105,6 +109,11 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
                       <div className="muted" style={{ marginTop: 2 }}>
                         Lv.{p.level} · <strong style={{ color: 'var(--amber)' }}>{p.traitName}</strong> · {assignedMech ? assignedMech.name : '待命'}
                       </div>
+                      {strongestBond && strongestBond.level > 0 && (
+                        <div style={{ marginTop: 5 }}>
+                          <span className="tag ok">🤝 羁绊 Lv.{Math.floor(strongestBond.level)} · {strongestBond.partner.name}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
 

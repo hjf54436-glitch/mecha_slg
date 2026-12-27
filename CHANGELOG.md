@@ -1,5 +1,11 @@
 # Iron Rust Mecha SLG
 
+## 0.3.0 · Pilot bond formations
+
+- Added battlefield bonds between pilots serving in the same fleet. Repeated sorties grow bonds from Lv.1 to Lv.5 and give a capped fleet coordination bonus.
+- Added bond progression logs, save migration, and pilot-card display of each pilot's strongest partner.
+- Bond gains work for victories and hard-fought defeats, while the bonus remains intentionally modest so mech loadouts and tactical play stay decisive.
+
 ## 0.2.9 · Expansion story linkage
 
 - 其他势力首次扩张会触发“中立据点易帜”前线事件

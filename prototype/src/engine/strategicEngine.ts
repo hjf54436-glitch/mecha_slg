@@ -118,7 +118,27 @@ export function getPlayerFleetEP(state: GameState, fleetId: string): number {
   const mEP = state.mechs
     .filter((m) => f.mechIds.includes(m.id))
     .reduce((ms, m) => ms + calcMechEffectivePower(m, state.pilots.find((p) => p.id === m.pilotId), 'mars'), 0);
-  return Math.round((mEP + calcWarshipEffectivePower(f.warship, captain)) * calcFleetCommandMod(captain));
+  const baseEP = (mEP + calcWarshipEffectivePower(f.warship, captain)) * calcFleetCommandMod(captain);
+  const fleetPilotIds = state.mechs.filter((m) => f.mechIds.includes(m.id) && m.pilotId).map((m) => m.pilotId as string);
+  return Math.round(baseEP * getPilotBondMultiplier(state, fleetPilotIds));
+}
+
+/** 以稳定的 key 存储两名驾驶员之间的羁绊。 */
+export function getPilotBondKey(firstPilotId: string, secondPilotId: string): string {
+  return [firstPilotId, secondPilotId].sort().join('::');
+}
+
+export function getPilotBondLevel(state: Pick<GameState, 'pilotBonds'>, firstPilotId: string, secondPilotId: string): number {
+  if (firstPilotId === secondPilotId) return 0;
+  return Math.max(0, Math.min(5, state.pilotBonds?.[getPilotBondKey(firstPilotId, secondPilotId)] ?? 0));
+}
+
+/** 同舰队驾驶员协同会提供小幅乘区加成，最高封顶 12%，避免替代机体与战术本身。 */
+export function getPilotBondMultiplier(state: Pick<GameState, 'pilotBonds'>, pilotIdsInput: string[]): number {
+  const pilotIds = [...new Set(pilotIdsInput.filter(Boolean))];
+  const levels = pilotIds.flatMap((first, index) => pilotIds.slice(index + 1).map((second) => getPilotBondLevel(state, first, second)));
+  const bonus = Math.min(0.12, levels.reduce((sum, level) => sum + level * 0.012, 0));
+  return 1 + bonus;
 }
 
 export function getNodeDefenseEP(state: GameState, node: StarNode): number {
@@ -274,9 +294,33 @@ export function createConvoyRaidBattle(state: GameState, fleetId: string, convoy
   };
 }
 
+function advancePilotBonds(next: GameState, fleetId: string, victory: boolean) {
+  const fleet = next.fleets.find((f) => f.id === fleetId);
+  if (!fleet) return;
+  const pilotIds = [...new Set(next.mechs.filter((m) => fleet.mechIds.includes(m.id) && m.pilotId).map((m) => m.pilotId as string))];
+  if (pilotIds.length < 2) return;
+  next.pilotBonds = next.pilotBonds ?? {};
+  for (let i = 0; i < pilotIds.length; i += 1) {
+    for (let j = i + 1; j < pilotIds.length; j += 1) {
+      const key = getPilotBondKey(pilotIds[i], pilotIds[j]);
+      const oldLevel = next.pilotBonds[key] ?? 0;
+      const gain = victory ? 1 : 0.5;
+      const newLevel = Math.min(5, oldLevel + gain);
+      next.pilotBonds[key] = newLevel;
+      if (Math.floor(newLevel) > Math.floor(oldLevel) && (Math.floor(newLevel) === 1 || Math.floor(newLevel) === 3 || Math.floor(newLevel) === 5)) {
+        const first = next.pilots.find((p) => p.id === pilotIds[i]);
+        const second = next.pilots.find((p) => p.id === pilotIds[j]);
+        next.logs.unshift(`🤝 【${first?.name ?? pilotIds[i]}】与【${second?.name ?? pilotIds[j]}】形成战场羁绊 Lv.${Math.floor(newLevel)}，舰队协同提升。`);
+      }
+    }
+  }
+}
+
 export function applyBattleResult(state: GameState, ctx: BattleContext, result: BattleResult): GameState {
   const next = structuredClone(state);
   const fleet = next.fleets.find((f) => f.id === ctx.playerFleetId);
+
+  advancePilotBonds(next, ctx.playerFleetId, result.victory);
 
   // Update mech HP & pilot XP
   for (const snap of result.playerMechSnapshots) {

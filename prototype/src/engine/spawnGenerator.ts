@@ -362,6 +362,7 @@ export function createGameStateFromSpawn(candidate: SpawnCandidate): GameState {
     factions: structuredClone(INITIAL_FACTIONS),
     factionRelations: structuredClone(INITIAL_FACTION_RELATIONS),
     factionPacts: [],
+    pilotBonds: {},
     nodes,
     fleets: [
       {

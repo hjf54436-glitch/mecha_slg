@@ -438,6 +438,8 @@ export interface GameState {
   enemyFleets?: EnemyFleet[];
   mechs: MechUnit[];
   pilots: Pilot[];
+  /** 驾驶员之间的战场羁绊，key 为排序后的 pilotId 组合，数值 0-5。 */
+  pilotBonds?: Record<string, number>;
   templates: MechTemplate[];
   inventoryParts: SalvagedPart[];
   unlockedFrameIds: string[];

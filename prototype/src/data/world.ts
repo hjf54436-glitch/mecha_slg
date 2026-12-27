@@ -777,6 +777,7 @@ export function createInitialGameState(): GameState {
     factions: structuredClone(INITIAL_FACTIONS),
     factionRelations: structuredClone(INITIAL_FACTION_RELATIONS),
     factionPacts: [],
+    pilotBonds: {},
     nodes: structuredClone(INITIAL_NODES),
     fleets: [
       {

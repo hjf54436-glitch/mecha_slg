@@ -113,6 +113,7 @@ export function loadFromSlot(slotId: string): SaveBundle | null {
     if (!Array.isArray(parsed.state.enemyFleets)) parsed.state.enemyFleets = [];
     if (!parsed.state.factionRelations || typeof parsed.state.factionRelations !== 'object') parsed.state.factionRelations = structuredClone(INITIAL_FACTION_RELATIONS);
     if (!Array.isArray(parsed.state.factionPacts)) parsed.state.factionPacts = [];
+    if (!parsed.state.pilotBonds || typeof parsed.state.pilotBonds !== 'object') parsed.state.pilotBonds = {};
     if (!Array.isArray(parsed.state.logs)) parsed.state.logs = [];
     if (!Array.isArray(parsed.state.triggeredEventIds)) parsed.state.triggeredEventIds = [];
     if (typeof parsed.state.bankruptcyMonths !== 'number') parsed.state.bankruptcyMonths = 0;

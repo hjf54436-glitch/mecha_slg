@@ -3,6 +3,7 @@ import { getPilotSkill } from '../data/pilotSkills';
 import {
   AimMode,
   BattleContext,
+  BattleObjective,
   BattleResult,
   EnvironmentType,
   Fleet,
@@ -72,6 +73,7 @@ export interface TacticalState {
   cols: number;
   rows: number;
   env: EnvironmentType;
+  objective?: BattleObjective;
   turn: number;
   phase: 'player' | 'enemy';
   sandstormActive: boolean;
@@ -460,6 +462,7 @@ export function createTacticalBattle(
     cols,
     rows,
     env: ctx.env,
+    objective: ctx.objective,
     turn: 1,
     phase: 'player',
     sandstormActive: false,
@@ -915,7 +918,16 @@ export function runEnemyPhase(state: TacticalState): TacticalState {
 function checkBattleEnd(state: TacticalState) {
   const enemiesAlive = state.units.filter((u) => u.side === 'enemy' && u.hp > 0);
   const playersAlive = state.units.filter((u) => u.side === 'player' && u.hp > 0);
-  if (enemiesAlive.length === 0) {
+  const enemyWarshipAlive = enemiesAlive.some((u) => u.isWarship);
+  if (state.objective === 'defense' && playersAlive.length > 0 && state.turn >= 5) {
+    state.finished = true;
+    state.victory = true;
+    state.logs.unshift(`🛡️ 防守目标达成！我方坚持到第 ${state.turn} 回合，敌军攻势被迫瓦解。`);
+  } else if (state.objective === 'intercept' && !enemyWarshipAlive && enemiesAlive.length > 0) {
+    state.finished = true;
+    state.victory = true;
+    state.logs.unshift('🎯 拦截目标已击破！敌方旗舰失去指挥，残余编队被迫撤退。');
+  } else if (enemiesAlive.length === 0) {
     state.finished = true;
     state.victory = true;
     state.logs.unshift(`🏆 战斗大捷！敌方舰队已全灭或投降！`);
