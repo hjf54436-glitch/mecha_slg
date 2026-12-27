@@ -683,6 +683,28 @@ export const STORY_EVENTS: Record<string, GameEvent> = {
       },
     ],
   },
+  evt_frontier_expansion: {
+    id: 'evt_frontier_expansion',
+    title: '【前线事件】中立据点易帜',
+    body: '侦察网确认，邻近势力已经吞并一个中立据点。新的旗帜切断了旧补给线，也把黑铁社推到了下一轮冲突的边缘。',
+    options: [
+      {
+        label: '支援边境据点，建立缓冲带',
+        hint: '消耗 4,500 信用点，为我方最接近前线的据点增加城防。',
+        effectId: 'frontier_support',
+      },
+      {
+        label: '派出侦察队，削弱新扩张者',
+        hint: '消耗 2,500 信用点，降低扩张势力一个前线据点的守军。',
+        effectId: 'frontier_intel',
+      },
+      {
+        label: '暂时保持中立',
+        hint: '声望 +4，避免立刻卷入新的势力冲突。',
+        effectId: 'frontier_neutrality',
+      },
+    ],
+  },
 };
 
 export function generateRecruitPool(turn: number): Pilot[] {

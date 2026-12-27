@@ -737,8 +737,13 @@ function advanceAiFactionExpansion(state: GameState) {
     target.garrisonPower = Math.max(850, Math.round(target.garrisonPower * 0.78));
     target.morale = Math.max(42, target.morale - 8);
     faction.credits = Math.max(0, faction.credits - 2200);
+    state.lastExpansionFactionId = faction.id;
     expansionCount += 1;
     state.logs.unshift(`🏴 势力扩张：【${faction.shortName}】吞并了中立据点【${target.name}】，开始向前线投射影响力。`);
+    if (!state.activeEvent && !state.triggeredEventIds.includes('evt_frontier_expansion')) {
+      state.activeEvent = STORY_EVENTS.evt_frontier_expansion;
+      state.triggeredEventIds.push('evt_frontier_expansion');
+    }
   }
 
   if (state.turn === 5 && expansionCount === 0) {
@@ -1148,7 +1153,7 @@ export function advanceXun(state: GameState): GameState {
     .filter((c) => c.turnsLeft > 0);
 
   // Trigger story events
-  if (next.turn === 2 && !next.triggeredEventIds.includes('evt_debt_notice')) {
+  if (!next.activeEvent && next.turn === 2 && !next.triggeredEventIds.includes('evt_debt_notice')) {
     next.activeEvent = STORY_EVENTS.evt_debt_notice;
     next.triggeredEventIds.push('evt_debt_notice');
   } else if (next.turn === 5 && !next.triggeredEventIds.includes('evt_black_market')) {
@@ -1330,6 +1335,37 @@ export function resolveEventOption(state: GameState, effectId: string): GameStat
       next.logs.unshift('🛡️ 旧旗被改造成黑铁识别徽记，舰队指挥官获得临时战术加成。');
       break;
     }
+    case 'frontier_support': {
+      if (next.credits < 4500) {
+        next.logs.unshift('💸 支援预算不足，边境缓冲带建设暂缓。');
+        break;
+      }
+      next.credits -= 4500;
+      const frontierNode = next.nodes
+        .filter((node) => node.ownerId === 'player')
+        .sort((a, b) => b.neighbors.filter((id) => next.nodes.find((candidate) => candidate.id === id)?.ownerId !== 'player').length - a.neighbors.filter((id) => next.nodes.find((candidate) => candidate.id === id)?.ownerId !== 'player').length)[0];
+      if (frontierNode) frontierNode.garrisonPower += 350;
+      next.logs.unshift(`🛡️ 边境支援完成：【${frontierNode?.name ?? '前线据点'}】城防 +350。`);
+      break;
+    }
+    case 'frontier_intel': {
+      if (next.credits < 2500) {
+        next.logs.unshift('💸 侦察预算不足，暂时无法干扰扩张势力。');
+        break;
+      }
+      next.credits -= 2500;
+      const expansionFaction = next.lastExpansionFactionId;
+      const targetNode = next.nodes
+        .filter((node) => node.ownerId === expansionFaction)
+        .sort((a, b) => a.garrisonPower - b.garrisonPower)[0];
+      if (targetNode) targetNode.garrisonPower = Math.max(320, targetNode.garrisonPower - 220);
+      next.logs.unshift(`🛰️ 前线侦察完成：【${targetNode?.name ?? '敌方前线'}】守军 -220。`);
+      break;
+    }
+    case 'frontier_neutrality':
+      next.renown += 4;
+      next.logs.unshift('🕊️ 黑铁社暂时保持中立，避免被卷入新一轮边境战争。声望 +4。');
+      break;
     default:
       break;
   }

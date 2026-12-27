@@ -414,6 +414,7 @@ export interface GameState {
   chapterId?: string;
   chapterProgress?: number;
   chapterFlags?: string[];
+  lastExpansionFactionId?: string;
   credits: number;
   alloy: number;
   supply: number;

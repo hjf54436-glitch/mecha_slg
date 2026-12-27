@@ -1,5 +1,12 @@
 # Iron Rust Mecha SLG
 
+## 0.2.9 · Expansion story linkage
+
+- 其他势力首次扩张会触发“中立据点易帜”前线事件
+- 玩家可以支援边境据点、派出侦察队或保持中立
+- 扩张事件会记录扩张势力，事件选项会作用到真实前线据点
+- 修复回合事件互相覆盖的问题
+
 ## 0.2.8 · Expansion pacing and faction icons
 
 - 其他势力在前四旬进入整备期，之后按阶段争夺中立据点
