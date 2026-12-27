@@ -612,6 +612,65 @@ function refreshDiplomaticStatuses(state: GameState) {
   }
 }
 
+function ensureFactionRelations(state: GameState) {
+  if (!state.factionRelations || typeof state.factionRelations !== 'object') state.factionRelations = {};
+  for (const faction of state.factions) {
+    if (!state.factionRelations[faction.id]) state.factionRelations[faction.id] = {};
+    for (const other of state.factions) {
+      if (faction.id === other.id) continue;
+      if (typeof state.factionRelations[faction.id][other.id] !== 'number') state.factionRelations[faction.id][other.id] = 0;
+    }
+  }
+}
+
+function getFactionRelation(state: GameState, firstId: string, secondId: string): number {
+  ensureFactionRelations(state);
+  return state.factionRelations?.[firstId]?.[secondId] ?? 0;
+}
+
+function setFactionRelation(state: GameState, firstId: string, secondId: string, value: number) {
+  ensureFactionRelations(state);
+  const next = Math.max(-100, Math.min(100, Math.round(value)));
+  state.factionRelations![firstId][secondId] = next;
+  state.factionRelations![secondId][firstId] = next;
+}
+
+function updateFactionInteractions(state: GameState) {
+  ensureFactionRelations(state);
+  const factions = state.factions.filter((faction) => faction.id !== 'player' && !faction.eliminated);
+  for (let i = 0; i < factions.length; i += 1) {
+    for (let j = i + 1; j < factions.length; j += 1) {
+      const first = factions[i];
+      const second = factions[j];
+      const relation = getFactionRelation(state, first.id, second.id);
+      const sharedBorder = state.nodes.some(
+        (node) => node.ownerId === first.id && node.neighbors.some((neighborId) => state.nodes.find((neighbor) => neighbor.id === neighborId)?.ownerId === second.id)
+      );
+      const sameTradeGoal = first.strategyGoal === 'trade' && second.strategyGoal === 'trade';
+      const conflictGoals = first.strategyGoal === 'raid' || second.strategyGoal === 'raid' || first.strategyGoal === 'expand' || second.strategyGoal === 'expand';
+      const drift = sharedBorder ? -2 : sameTradeGoal ? 2 : conflictGoals ? -1 : 0;
+      setFactionRelation(state, first.id, second.id, relation + drift);
+      const updatedRelation = getFactionRelation(state, first.id, second.id);
+
+      if (state.turn % 3 === 0 && sharedBorder && updatedRelation <= -40 && Math.random() < 0.55) {
+        const contested = state.nodes
+          .filter((node) => node.ownerId === first.id || node.ownerId === second.id)
+          .sort((a, b) => a.garrisonPower - b.garrisonPower)[0];
+        if (contested) {
+          contested.garrisonPower = Math.max(320, contested.garrisonPower - 140);
+          const frontFleet = (state.enemyFleets ?? []).find((fleet) => fleet.factionId === first.id || fleet.factionId === second.id);
+          if (frontFleet) frontFleet.power += 100;
+          state.logs.unshift(`🔥 势力冲突：【${first.shortName}】与【${second.shortName}】在【${contested.name}】爆发边境摩擦，守军与前线军势受到影响。`);
+        }
+      } else if (state.turn % 4 === 0 && !sharedBorder && updatedRelation >= 38 && Math.random() < 0.45) {
+        first.credits += 1800;
+        second.credits += 1800;
+        state.logs.unshift(`🤝 势力互动：【${first.shortName}】与【${second.shortName}】签署贸易互保协议，双方获得资金补给。`);
+      }
+    }
+  }
+}
+
 function findEnemyFleetStep(state: GameState, startId: string, targetId: string): { step?: string; distance: number } {
   if (startId === targetId) return { step: startId, distance: 0 };
   const queue: string[] = [startId];
@@ -730,6 +789,7 @@ export function advanceXun(state: GameState): GameState {
   next.operationPoints = next.operationPointsMax;
   refreshDiplomaticStatuses(next);
   next.turn += 1;
+  updateFactionInteractions(next);
   updateCampaignChapter(next);
 
   if (next.xun < 3) {

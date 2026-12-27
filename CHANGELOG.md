@@ -1,5 +1,12 @@
 # Iron Rust Mecha SLG
 
+## 0.2.6 · Faction interaction layer
+
+- 增加独立的势力关系矩阵，保存并迁移旧存档
+- 接壤势力会产生边境摩擦，影响据点守军和前线军势
+- 关系良好的非接壤势力会触发贸易互保并获得资金补给
+- 外交界面增加势力关系网和各方军势压力显示
+
 ## 0.2.5 · Campaign chapters and battle objectives
 
 - 增加序章、赤土前线、曙光盆地危机、六方裂旗和铁旗升空五个战役章节

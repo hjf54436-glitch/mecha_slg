@@ -250,6 +250,9 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
 
   // Diplomacy & Contracts View
   const aiFactions = state.factions.filter((f) => f.id !== 'player');
+  const interactionPairs = aiFactions.flatMap((first, firstIndex) =>
+    aiFactions.slice(firstIndex + 1).map((second) => ({ first, second, relation: state.factionRelations?.[first.id]?.[second.id] ?? 0 }))
+  );
 
   return (
     <div className="split-layout">
@@ -267,9 +270,30 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
           )}
         </div>
 
+        <div className="card" style={{ borderColor: 'rgba(168,85,247,0.5)', background: 'rgba(30,20,48,0.48)' }}>
+          <div className="section-title" style={{ marginBottom: 7 }}>
+            <span>势力互动态势</span>
+            <span className="tag orbit">实时关系网</span>
+          </div>
+          <div className="btn-group" style={{ flexWrap: 'wrap' }}>
+            {interactionPairs.map(({ first, second, relation }) => {
+              const relationLabel = relation <= -40 ? '冲突' : relation >= 38 ? '互保' : '竞争';
+              const relationColor = relation <= -40 ? '#f87171' : relation >= 38 ? '#34d399' : '#facc15';
+              return (
+                <span key={`${first.id}_${second.id}`} className="tag" style={{ color: relationColor, borderColor: relationColor }}>
+                  {first.shortName} ↔ {second.shortName} {relationLabel} {relation > 0 ? '+' : ''}{relation}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+
         {aiFactions.map((fac) => {
           const nodes = state.nodes.filter((n) => n.ownerId === fac.id);
           const power = getFactionTotalPower(state, fac.id);
+          const frontlinePressure = (state.enemyFleets ?? [])
+            .filter((enemyFleet) => enemyFleet.factionId === fac.id)
+            .reduce((sum, enemyFleet) => sum + enemyFleet.power, 0);
           const strategyLabel: Record<string, string> = { expand: '扩张前线', mine: '争夺矿脉', raid: '袭扰掠夺', fortify: '巩固防线', trade: '控制贸易' };
           const strategyTarget = fac.strategyTargetNodeId ? state.nodes.find((n) => n.id === fac.strategyTargetNodeId) : undefined;
           const diplomacyLabel: Record<string, string> = { neutral: '中立', truce: '缓和', war: '敌对', allied: '同盟', vassal: '附庸' };
@@ -300,6 +324,7 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
                 <div className="btn-group">
                   <span className="tag">{nodes.length} 据点</span>
                   <span className="tag">EP {power}</span>
+                  {frontlinePressure > 0 && <span className="tag danger">军势 {frontlinePressure}</span>}
                   <span
                     className="tag"
                     style={{

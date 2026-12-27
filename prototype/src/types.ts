@@ -422,6 +422,7 @@ export interface GameState {
   enactedPolicyIds: string[];
   recruitPool: Pilot[];
   factions: Faction[];
+  factionRelations?: Record<string, Record<string, number>>;
   nodes: StarNode[];
   fleets: Fleet[];
   enemyFleets?: EnemyFleet[];

@@ -1,4 +1,4 @@
-import { generateRecruitPool, INITIAL_NODES } from '../data/world';
+import { generateRecruitPool, INITIAL_FACTION_RELATIONS, INITIAL_NODES } from '../data/world';
 import { CAMPAIGN_BALANCE } from '../data/campaignBalance';
 import { DEFAULT_CAMPAIGN_CHAPTER_ID } from '../data/campaignChapters';
 import { GameState } from '../types';
@@ -110,6 +110,7 @@ export function loadFromSlot(slotId: string): SaveBundle | null {
     if (!Array.isArray(parsed.state.convoys)) parsed.state.convoys = [];
     if (!Array.isArray(parsed.state.contracts)) parsed.state.contracts = [];
     if (!Array.isArray(parsed.state.enemyFleets)) parsed.state.enemyFleets = [];
+    if (!parsed.state.factionRelations || typeof parsed.state.factionRelations !== 'object') parsed.state.factionRelations = structuredClone(INITIAL_FACTION_RELATIONS);
     if (!Array.isArray(parsed.state.logs)) parsed.state.logs = [];
     if (!Array.isArray(parsed.state.triggeredEventIds)) parsed.state.triggeredEventIds = [];
     if (typeof parsed.state.bankruptcyMonths !== 'number') parsed.state.bankruptcyMonths = 0;

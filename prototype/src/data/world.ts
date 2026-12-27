@@ -145,6 +145,14 @@ export const INITIAL_FACTIONS: Faction[] = [
   },
 ];
 
+export const INITIAL_FACTION_RELATIONS: Record<string, Record<string, number>> = {
+  redsand: { ash: 18, libra: 8, helios: -62, directorate: -38 },
+  ash: { redsand: 18, libra: 22, helios: -46, directorate: -35 },
+  libra: { redsand: 8, ash: 22, helios: 28, directorate: -12 },
+  helios: { redsand: -62, ash: -46, libra: 28, directorate: 18 },
+  directorate: { redsand: -38, ash: -35, libra: -12, helios: 18 },
+};
+
 export const INITIAL_NODES: StarNode[] = [
   { id: 'N01', name: '赤脊平原前哨', env: 'mars', regionId: 'red_ridge', terrain: 'plain', strategicValue: 2, x: 92, y: 170, ownerId: 'player', neighbors: ['N02', 'N03'], commerceLv: 1, miningLv: 2, industryLv: 1, morale: 85, tariffRate: 0, facility: '古董挖掘井 Lv1', garrisonPower: 900, nodeKind: 'outpost' },
   { id: 'N02', name: '赤脊关市', env: 'mars', regionId: 'red_ridge', terrain: 'plain', strategicValue: 4, x: 250, y: 128, ownerId: 'redsand', neighbors: ['N01', 'N04', 'N05', 'N16'], commerceLv: 2, miningLv: 2, industryLv: 1, morale: 68, tariffRate: 15, facility: '废铁拆解厂', garrisonPower: 1280, nodeKind: 'city' },
@@ -745,6 +753,7 @@ export function createInitialGameState(): GameState {
     enactedPolicyIds: [],
     recruitPool: generateRecruitPool(1),
     factions: structuredClone(INITIAL_FACTIONS),
+    factionRelations: structuredClone(INITIAL_FACTION_RELATIONS),
     nodes: structuredClone(INITIAL_NODES),
     fleets: [
       {
