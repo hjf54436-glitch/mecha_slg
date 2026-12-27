@@ -8,6 +8,8 @@ class SoundEngine {
   private ambientEnabled = false;
   private ambientNodes: { osc: OscillatorNode; gain: GainNode; lead: OscillatorNode; leadGain: GainNode } | null = null;
   private musicTimer: ReturnType<typeof setInterval> | null = null;
+  private themeAudio: HTMLAudioElement | null = null;
+  private themePlaying = false;
   private ambientScene: 'map' | 'hangar' | 'battle' | 'diplomacy' = 'map';
 
   private ensureContext(): AudioContext | null {
@@ -46,11 +48,26 @@ class SoundEngine {
     if (!ctx) return;
     const next = Math.max(0, Math.min(1, value));
     this.output(ctx).gain.setTargetAtTime(next, ctx.currentTime, 0.025);
+    if (this.themeAudio) this.themeAudio.volume = next * 0.2;
   }
 
   public setEnabled(val: boolean) {
     this.enabled = val;
-    if (!val) this.stopAmbient();
+    if (!val) {
+      this.stopAmbient();
+      this.stopTheme();
+    }
+  }
+
+  public toggleMusic(): boolean {
+    if (this.themePlaying || this.ambientEnabled) {
+      this.stopTheme();
+      this.stopAmbient();
+      return false;
+    }
+    this.startAmbient();
+    this.startTheme();
+    return true;
   }
 
   public toggleAmbient(): boolean {
@@ -131,6 +148,28 @@ class SoundEngine {
       this.ambientNodes = null;
     }
     this.ambientEnabled = false;
+  }
+
+  private startTheme() {
+    if (!this.enabled || typeof window === 'undefined' || this.themeAudio) return;
+    const audio = new Audio('/audio/mars_campaign_theme.wav');
+    audio.loop = true;
+    audio.preload = 'auto';
+    audio.volume = this.masterGain ? this.masterGain.gain.value * 0.2 : 0.16;
+    audio.play().catch(() => {
+      // Browser autoplay policy may defer playback until the next user gesture.
+    });
+    this.themeAudio = audio;
+    this.themePlaying = true;
+  }
+
+  private stopTheme() {
+    if (!this.themeAudio) return;
+    this.themeAudio.pause();
+    this.themeAudio.currentTime = 0;
+    this.themeAudio.src = '';
+    this.themeAudio = null;
+    this.themePlaying = false;
   }
 
   private noiseBuffer(ctx: AudioContext, durationSec: number): AudioBuffer {

@@ -7,6 +7,8 @@ const requiredFiles = [
   'public/art/mars_campaign_map_macro.png',
   'public/art/mecha_shura_realistic.png',
   'public/art/mecha_security_realistic.png',
+  'public/art/iron_rust_command_bridge_v2.png',
+  'public/audio/mars_campaign_theme.wav',
 ];
 
 const missing = requiredFiles.filter((file) => !fs.existsSync(path.join(root, file)));

@@ -599,8 +599,8 @@ export default function App() {
           <button
             disabled={!sfxOn}
             className={ambOn ? 'cyan' : ''}
-            onClick={() => setAmbOn(sound.toggleAmbient())}
-            title="舰桥环境音乐与反应炉低鸣"
+            onClick={() => setAmbOn(sound.toggleMusic())}
+            title="战役主题音乐与反应炉低鸣"
           >
             <Music2 size={15} />
           </button>

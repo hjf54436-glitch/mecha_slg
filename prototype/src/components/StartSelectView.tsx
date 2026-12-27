@@ -47,7 +47,7 @@ export const StartSelectView: React.FC<StartSelectViewProps> = ({
         height: '100dvh',
         display: 'flex',
         flexDirection: 'column',
-        background: '#090b10 url("/art/hero_command_carrier.png") center top / cover no-repeat',
+        background: '#090b10 url("/art/iron_rust_command_bridge_v2.png") center top / cover no-repeat',
         overflow: 'hidden',
       }}
     >
@@ -55,7 +55,7 @@ export const StartSelectView: React.FC<StartSelectViewProps> = ({
       <div
         className="art-banner"
         style={{
-          backgroundImage: 'linear-gradient(90deg, rgba(7,10,16,0.9), rgba(7,10,16,0.42)), url("/art/hero_command_carrier.png")',
+          backgroundImage: 'linear-gradient(90deg, rgba(7,10,16,0.9), rgba(7,10,16,0.42)), url("/art/iron_rust_command_bridge_v2.png")',
           borderRadius: 0,
           borderLeft: 'none',
           borderRight: 'none',
