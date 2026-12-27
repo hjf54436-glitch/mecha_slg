@@ -1,5 +1,11 @@
 # Iron Rust Mecha SLG
 
+## 0.2.2 · Quality of life fixes
+
+- 修复顶部据点总数、胜利目标、存档摘要和回合结算中的总节点显示
+- 将胜利据点目标集中到战役平衡配置
+- 持久化音效开关、音量和音频引擎初始状态
+
 ## 0.2.1 · Strategy and presentation follow-up
 
 - 增加机师个人事件和可续接的势力专属契约任务线
