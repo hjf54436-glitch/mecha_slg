@@ -939,7 +939,7 @@ export function advanceXun(state: GameState): GameState {
   // the outcome tied to the visible result of the player's latest decision.
   if (!next.campaignOutcome) {
     const ownedNodes = next.nodes.filter((n) => n.ownerId === 'player').length;
-    if (ownedNodes >= 12) {
+    if (ownedNodes >= CAMPAIGN_BALANCE.victoryNodeTarget) {
       next.campaignOutcome = {
         status: 'victory',
         endingType: 'mars_unity',

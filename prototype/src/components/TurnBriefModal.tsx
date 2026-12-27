@@ -88,7 +88,7 @@ export const CampaignOutcomeModal: React.FC<CampaignOutcomeModalProps> = ({ stat
         <div className="card">
           <div className="section-title"><span>最终数据</span><span>P.C.{state.year}</span></div>
           <div className="kpi-grid">
-            <div className="kpi-box"><span className="kpi-label">控制据点</span><strong className="kpi-val">{state.nodes.filter((n) => n.ownerId === 'player').length}/15</strong></div>
+            <div className="kpi-box"><span className="kpi-label">控制据点</span><strong className="kpi-val">{state.nodes.filter((n) => n.ownerId === 'player').length}/{state.nodes.length}</strong></div>
             <div className="kpi-box"><span className="kpi-label">声望 / 恶名</span><strong className="kpi-val">{state.renown} / {state.infamy}</strong></div>
             <div className="kpi-box"><span className="kpi-label">回合</span><strong className="kpi-val">{state.turn}</strong></div>
           </div>

@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { MARS_REGIONS } from '../data/world';
+import { CAMPAIGN_BALANCE } from '../data/campaignBalance';
 import { buildAllProvinceShapes } from '../engine/provinceMap';
 import { sound } from '../engine/sound';
 import { Convoy, GameState, StarNode, WildPoi } from '../types';
@@ -90,7 +91,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
       ? `月收转正 (${econ.netCredits.toLocaleString()}/月)`
       : state.debtToCorp > 0
       ? `清偿旧债 (剩 ${state.debtToCorp.toLocaleString()})`
-      : `称霸火星 (${myNodesCount}/4 据点)`;
+      : `称霸火星 (${myNodesCount}/${CAMPAIGN_BALANCE.victoryNodeTarget} 据点)`;
 
   const adjustZoom = (delta: number) => {
     setZoom((z) => Math.max(0.85, Math.min(2.3, Number((z + delta).toFixed(2)))));

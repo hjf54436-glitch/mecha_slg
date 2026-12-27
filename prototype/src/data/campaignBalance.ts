@@ -1,4 +1,5 @@
 export const CAMPAIGN_BALANCE = {
+  victoryNodeTarget: 12,
   operationPointsPerXun: 3,
   conscription: {
     pilotCredits: 3200,

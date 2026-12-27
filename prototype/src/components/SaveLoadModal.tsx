@@ -1,4 +1,5 @@
-﻿import React, { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { INITIAL_NODES } from '../data/world';
 import {
   deleteSlot,
   exportSaveToFile,
@@ -162,7 +163,7 @@ export const SaveLoadModal: React.FC<SaveLoadModalProps> = ({
                     {meta ? (
                       <div style={{ fontSize: 'var(--fs-xs)', color: '#cbd5e1', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                         <span>📅 {meta.dateStr} (第{meta.turn}旬)</span>
-                        <span>🚩 据点 {meta.nodeCount}/15（{meta.capitalName}）</span>
+                        <span>🚩 据点 {meta.nodeCount}/{INITIAL_NODES.length}（{meta.capitalName}）</span>
                         <span style={{ color: '#facc15' }}>💰 {meta.credits.toLocaleString()}</span>
                         <span style={{ color: '#38bdf8' }}>🪨 {meta.alloy}</span>
                         <span>⚔️ EP {meta.fleetEP}</span>
