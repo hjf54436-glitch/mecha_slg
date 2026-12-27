@@ -71,6 +71,24 @@ import { AutoTactics, BattleResult, Convoy, GameState, MechLoadout, StarNode, Wi
 
 type FocusWindowKey = null | 'node_ops' | 'hangar' | 'diplomacy' | 'pilots';
 
+function loadStoredBoolean(key: string, fallback: boolean): boolean {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : value === '1';
+  } catch {
+    return fallback;
+  }
+}
+
+function loadStoredVolume(): number {
+  try {
+    const value = Number(localStorage.getItem('iron_rust_master_volume'));
+    return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0.82;
+  } catch {
+    return 0.82;
+  }
+}
+
 export default function App() {
   const [hasStarted, setHasStarted] = useState(false);
   const [state, setState] = useState<GameState>(() => createInitialGameState());
@@ -82,9 +100,9 @@ export default function App() {
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [inManualBattle, setInManualBattle] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [sfxOn, setSfxOn] = useState(true);
+  const [sfxOn, setSfxOn] = useState(() => loadStoredBoolean('iron_rust_sfx', true));
   const [ambOn, setAmbOn] = useState(false);
-  const [masterVolume, setMasterVolume] = useState(0.82);
+  const [masterVolume, setMasterVolume] = useState(loadStoredVolume);
   const [reducedMotion, setReducedMotion] = useState(() => {
     try {
       return localStorage.getItem('iron_rust_reduced_motion') === '1';
@@ -116,7 +134,14 @@ export default function App() {
   }, [hasStarted, state]);
 
   useEffect(() => {
+    sound.setEnabled(sfxOn);
     sound.setMasterVolume(sfxOn ? masterVolume : 0);
+    try {
+      localStorage.setItem('iron_rust_sfx', sfxOn ? '1' : '0');
+      localStorage.setItem('iron_rust_master_volume', String(masterVolume));
+    } catch {
+      // Ignore storage restrictions while keeping the live setting active.
+    }
   }, [masterVolume, sfxOn]);
 
   useEffect(() => {
