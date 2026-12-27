@@ -1226,7 +1226,28 @@ export function advanceXun(state: GameState): GameState {
   // the outcome tied to the visible result of the player's latest decision.
   if (!next.campaignOutcome) {
     const ownedNodes = next.nodes.filter((n) => n.ownerId === 'player').length;
-    if (ownedNodes >= CAMPAIGN_BALANCE.victoryNodeTarget) {
+    const alliedFactionCount = next.factions.filter((f) => f.id !== 'player' && !f.eliminated && (f.isAllied || f.isVassal)).length;
+    const remainingRivals = next.factions.filter((f) => f.id !== 'player' && !f.eliminated && !f.isAllied).length;
+    const tradeHegemonyReady = next.turn >= 12 && ownedNodes >= 6 && next.debtToCorp === 0 && next.credits >= 160000 && (alliedFactionCount > 0 || next.renown >= 45);
+    const councilFallReady = next.turn >= 12 && ownedNodes >= 8 && next.infamy >= 60 && remainingRivals <= 2;
+
+    if (tradeHegemonyReady) {
+      next.campaignOutcome = {
+        status: 'victory',
+        endingType: 'trade_hegemony',
+        title: '商路霸权协议',
+        summary: '黑铁社用清偿债务、稳定商路和势力盟约重写了火星贸易秩序，舰队不必占领每一座城市也能掌握整个战区。',
+      };
+      next.logs.unshift('🏆 终局达成：黑铁社以经济与外交建立商路霸权！');
+    } else if (councilFallReady) {
+      next.campaignOutcome = {
+        status: 'victory',
+        endingType: 'council_fall',
+        title: '议会崩落令',
+        summary: '高压征服和连续前线胜利击穿了旧议会的权威，火星各地只能在黑铁社的军令下重新分配秩序。',
+      };
+      next.logs.unshift('🏆 终局达成：旧议会在黑铁社的高压攻势下崩落！');
+    } else if (ownedNodes >= CAMPAIGN_BALANCE.victoryNodeTarget) {
       next.campaignOutcome = {
         status: 'victory',
         endingType: 'mars_unity',

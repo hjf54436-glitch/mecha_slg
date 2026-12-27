@@ -1,5 +1,11 @@
 # Iron Rust Mecha SLG
 
+## 0.3.1 · Onboarding and ending polish
+
+- Shortened and clarified the first-run tutorial, added current-campaign checklist feedback, and exposed the existing advisor mood and action jump more clearly.
+- Unified auto-battle objective modifiers with the battle brief for defense and interception encounters.
+- Activated the already-defined trade hegemony and council fall endings through existing economy, diplomacy, territory, and infamy conditions.
+
 ## 0.3.0 · Pilot bond formations
 
 - Added battlefield bonds between pilots serving in the same fleet. Repeated sorties grow bonds from Lv.1 to Lv.5 and give a capped fleet coordination bonus.

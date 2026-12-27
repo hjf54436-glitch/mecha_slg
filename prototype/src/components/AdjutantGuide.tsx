@@ -32,13 +32,15 @@ const TUTORIAL_STEPS: TutorialStep[] = [
   {
     title: '第一步：看懂火星星图与出兵',
     mood: '战术简报',
-    text: '中间这张火星星图里，【橙色连线】就是渔火号本旬能抵达的区域。带 ⚡ 的是限时野生矿脉/残骸，带 🚚 的是财阀肥肉商队！点任意节点，右下角就能直接强攻、移驻或抢矿。',
+    text: '先看舰队脚下的据点和橙色航道。橙色航道是本旬可抵达的区域，⚡ 代表限时资源点，🚚 代表商队。点选节点后，右侧会告诉你能否移动、运营或发起战斗。',
+    actionLabel: '打开当前据点 →',
+    actionTarget: 'node_ops',
     highlightTip: '💡 小技巧：双击星图上的任意节点，可以直接弹出它的前台运营大窗！',
   },
   {
     title: '第二步：用「社团运营」赚钱滚雪球',
     mood: '精明算账',
-    text: '手头紧就点底部的【🏛️ 运营】！里面能升级据点商业/矿业加月产、安抚民心或紧急征税；还能趁【黑市】合金涨价时卖矿套现，攒够钱去【招兵/战舰】签约王牌、把旗舰升成 10 机甲位重巡！',
+    text: '第一旬只做一件事就够了。进入【运营】，优先选择一个能改善现金流的动作。资源类操作不限制次数，行政类操作会消耗运营点，底部的运营点会实时显示。',
     actionLabel: '带我看看【社团运营】→',
     actionTarget: 'node_ops',
     highlightTip: '📈 矿价每旬都会波动：高价卖矿换现金，低价抄底囤合金！',
@@ -46,7 +48,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
   {
     title: '第三步：在「机库」魔改神机与量产',
     mood: '自信推荐',
-    text: '点底部【⚙️ 机库】就能给每台机甲换骨架、装甲、狼牙战锤、轨炮和芯片——画面里的机甲蓝图会实时跟着变！普通杂兵直接在左侧【量产】一键造，打仗捡回来的敌方骨架还能【逆向】解锁图纸！',
+    text: '机库先看三件事：机体当前生命值、武装热量和载重。换装后右侧预览会同步变化，前期不需要追求最复杂的组合，先把受损机体修好，再为主力机装一件适合它定位的武器。',
     actionLabel: '带我看看【机库魔改】→',
     actionTarget: 'hangar',
     highlightTip: '⚙️ 注意保持载重 ≤ 75% 可以触发「轻载奖励」：移动 +1、回避 +10%！',
@@ -54,7 +56,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
   {
     title: '第四步：接雇佣单、结盟与花式吞并',
     mood: '老练谋士',
-    text: '开局最快的来钱路子？先点【🤝 外交】签一张高薪雇佣契约，再去攻下目标据点就能白拿赏金！中后期实力够强，不只能硬打，还能直接威慑吞并、和平合并，甚至放贷搞债务法拍！',
+    text: '外交里先看雇佣契约和势力关系。签下目标明确的合同后，再沿航道推进，完成目标就能拿到赏金。结盟、停战和吞并都需要关系与实力，前期不用急着一次处理所有势力。',
     actionLabel: '现在去签第一份雇佣单 →',
     actionTarget: 'diplomacy',
     highlightTip: '💉 想极限提升单兵战力，也可以去【💉 机师】做高风险的铁楔神经改造。',
@@ -84,6 +86,12 @@ export const AdjutantGuide: React.FC<AdjutantGuideProps> = ({
     (p) => p.nodeId === fleet.nodeId || currentNode.neighbors.includes(p.nodeId)
   );
   const hasCargo = fleet.cargo.credits > 0 || fleet.cargo.alloy > 0 || fleet.cargo.parts.length > 0;
+  const onboardingChecks = [
+    { label: '现金流', done: econ.netCredits >= 0 },
+    { label: '雇佣契约', done: state.contracts.some((c) => c.accepted) },
+    { label: '机体整备', done: state.inventoryParts.length > 0 || damagedMech },
+    { label: '前线据点', done: state.nodes.filter((n) => n.ownerId === 'player').length >= 2 },
+  ];
 
   // Dynamic live advice when user clicks the Adjutant button mid-game
   const buildLiveAdvice = (): { headline: string; advice: string; actionLabel?: string; target?: GuideJumpTarget } => {
@@ -212,6 +220,7 @@ export const AdjutantGuide: React.FC<AdjutantGuideProps> = ({
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
                   <div className="btn-group">
                     <span className="brand-badge">新手指引 {stepIdx + 1}/{TUTORIAL_STEPS.length}</span>
+                    <span className="tag orbit">{step.mood}</span>
                     <strong style={{ fontSize: 'var(--fs-md)', color: '#fff' }}>{step.title}</strong>
                   </div>
                   <button style={{ padding: '3px 10px' }} onClick={() => onClose(true)}>
@@ -234,6 +243,13 @@ export const AdjutantGuide: React.FC<AdjutantGuideProps> = ({
                   }}
                 >
                   {step.highlightTip}
+                </div>
+                <div className="btn-group" style={{ marginTop: 8, flexWrap: 'wrap' }}>
+                  {onboardingChecks.map((check) => (
+                    <span key={check.label} className={`tag ${check.done ? 'ok' : ''}`} style={{ opacity: check.done ? 1 : 0.72 }}>
+                      {check.done ? '✓' : '○'} {check.label}
+                    </span>
+                  ))}
                 </div>
               </div>
 
