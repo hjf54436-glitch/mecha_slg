@@ -39,6 +39,9 @@ export interface DerivedMechStats {
   isOverheat: boolean;
   ammoCapacity: number;
   finiteAmmoTypes: number;
+  rarity: '制式' | '精良' | '稀有' | '史诗';
+  setName: string;
+  setBonus: number;
   move: number;
   evade: number;
   grades: Record<EnvironmentType, TerrainGrade>;
@@ -96,6 +99,21 @@ export function calcMechStats(loadout: MechLoadout): DerivedMechStats {
   const ammoCapacity = Math.round(
     weaponSlots.reduce((sum, weapon) => sum + (weapon.ammo > 0 ? weapon.ammo : 0), 0) * (hasAmmoDrum ? 1.5 : 1)
   );
+  const rarity = frame.tier >= 4 ? '史诗' : frame.tier === 3 ? '稀有' : frame.tier === 2 ? '精良' : '制式';
+  const hasOverclock = chips.some((c) => c.effectKey === 'overclock');
+  const hasAdapter = chips.some((c) => c.effectKey === 'adapter');
+  const hasRepair = chips.some((c) => c.effectKey === 'repair');
+  const hasCockpit = chips.some((c) => c.effectKey === 'cockpit');
+  const setName = hasAmmoDrum && finiteAmmoTypes > 0
+    ? '弹药投射套'
+    : hasCoolant && hasOverclock
+      ? '热循环套'
+      : hasThrusterChip && hasAdapter
+        ? '机动突击套'
+        : hasRepair && hasCockpit
+          ? '生存维护套'
+          : '标准混装';
+  const setBonus = setName === '标准混装' ? 0 : 0.06;
 
   let move = thruster.move + (isLightLoad ? 1 : 0) - (isOverweight ? 1 : 0) + (hasThrusterChip ? 1 : 0);
   move = Math.max(2, move);
@@ -128,7 +146,12 @@ export function calcMechStats(loadout: MechLoadout): DerivedMechStats {
   const defenseScore = maxHp * 0.14 + totalArmor * 1.45 + totalNla * 1.5 + evade * 2.2;
   const bonusScore = (hasRepairChip ? 40 : 0) + frame.tier * 35;
 
-  const basePower = Math.round((offenseScore * 0.62 + defenseScore * 0.55 + bonusScore) * (isOverOutput ? 0.8 : 1) * (isOverheat ? 0.88 : 1));
+  const basePower = Math.round(
+    (offenseScore * 0.62 + defenseScore * 0.55 + bonusScore) *
+      (1 + setBonus) *
+      (isOverOutput ? 0.8 : 1) *
+      (isOverheat ? 0.88 : 1)
+  );
 
   return {
     maxHp,
@@ -148,6 +171,9 @@ export function calcMechStats(loadout: MechLoadout): DerivedMechStats {
     isOverheat,
     ammoCapacity,
     finiteAmmoTypes,
+    rarity,
+    setName,
+    setBonus,
     move,
     evade,
     grades: thruster.grades,
@@ -170,10 +196,20 @@ export function calcMechEffectivePower(
   if (pilot) {
     const combatAvg = (pilot.melee + pilot.ranged + pilot.reflex) / 3;
     const skillBonus = (pilot.skills?.length ?? 0) * 0.04;
+    const pilotAffinity = getPilotMechAffinity(mech.loadout.frameId, pilot);
     pilotMod =
       0.72 + (combatAvg / 100) * 0.65 + pilot.neuralTier * 0.08 + skillBonus - (pilot.neuralFatigue >= 60 ? 0.15 : 0);
+    pilotMod *= pilotAffinity;
   }
   return Math.round(stats.basePower * hpRatio * terrainMod * pilotMod);
+}
+
+export function getPilotMechAffinity(frameId: string, pilot: Pilot | undefined): number {
+  if (!pilot) return 1;
+  const frame = getFrame(frameId);
+  if (pilot.neuralTier > frame.maxNeuralTier) return 0.86;
+  if (pilot.neuralTier === frame.maxNeuralTier) return 1.08;
+  return 1.02;
 }
 
 export function calcWarshipEffectivePower(ship: WarshipUnit, captain?: Pilot): number {

@@ -8,7 +8,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "check:smoke": "node scripts/smoke-check.mjs",
-    "check": "npm run build && npm run check:smoke"
+    "check:performance": "node scripts/performance-check.mjs",
+    "check": "npm run build && npm run check:smoke && npm run check:performance"
   },
   "dependencies": {
     "lucide-react": "^0.469.0",

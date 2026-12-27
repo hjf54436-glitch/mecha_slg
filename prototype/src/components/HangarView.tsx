@@ -1,6 +1,6 @@
 ﻿import React, { useState } from 'react';
 import { ARMORS, CHIPS, FRAMES, getFrame, THRUSTERS, WEAPONS } from '../data/parts';
-import { calcMechEffectivePower, calcMechStats } from '../engine/mechCalc';
+import { calcMechEffectivePower, calcMechStats, getPilotMechAffinity } from '../engine/mechCalc';
 import { sound } from '../engine/sound';
 import { GameState, MechLoadout } from '../types';
 import { RealisticMechaPreview } from './MechaVisuals';
@@ -361,6 +361,12 @@ export const HangarView: React.FC<HangarViewProps> = ({
                 </span>
               </div>
               <div className="kpi-box">
+                <span className="kpi-label">稀有度 / 套装</span>
+                <span className="kpi-val" style={{ color: stats.rarity === '史诗' ? '#f472b6' : stats.rarity === '稀有' ? '#c084fc' : stats.rarity === '精良' ? '#38bdf8' : '#cbd5e1', fontSize: 'var(--fs-sm)' }}>
+                  {stats.rarity} · {stats.setName}
+                </span>
+              </div>
+              <div className="kpi-box">
                 <span className="kpi-label">地/轨/石 适性</span>
                 <span className="kpi-val">
                   {stats.grades.mars}·{stats.grades.orbit}·{stats.grades.asteroid}
@@ -422,7 +428,7 @@ export const HangarView: React.FC<HangarViewProps> = ({
             <div className="data-row" style={{ padding: '7px 10px' }}>
               <div className="data-row-main">
                 <strong>战术定位 · {tacticalRole}</strong>
-                <span className="data-row-sub">改装会同步改变机体形象和战斗属性</span>
+                <span className="data-row-sub">改装会同步改变机体形象和战斗属性 · 套装加成 +{Math.round(stats.setBonus * 100)}%</span>
               </div>
               {hasChanges ? (
                 <span className="tag" style={{ color: statDelta.ep >= 0 ? '#34d399' : '#f87171' }}>
@@ -431,6 +437,12 @@ export const HangarView: React.FC<HangarViewProps> = ({
               ) : (
                 <span className="tag ok">当前配置</span>
               )}
+            </div>
+            <div className="data-row" style={{ padding: '7px 10px' }}>
+              <span className="muted">机师适配度</span>
+              <strong style={{ color: getPilotMechAffinity(draft.frameId, pilot) >= 1.08 ? '#34d399' : getPilotMechAffinity(draft.frameId, pilot) < 1 ? '#f87171' : '#facc15' }}>
+                {pilot ? `${Math.round(getPilotMechAffinity(draft.frameId, pilot) * 100)}% · ${pilot.name}` : '未编入机师'}
+              </strong>
             </div>
           </div>
         </div>
