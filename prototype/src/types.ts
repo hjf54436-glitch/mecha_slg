@@ -327,6 +327,8 @@ export interface MercContract {
   rewardRenown: number;
   turnsLeft: number;
   accepted: boolean;
+  chainId?: string;
+  chainStep?: number;
 }
 
 export interface GameEventOption {

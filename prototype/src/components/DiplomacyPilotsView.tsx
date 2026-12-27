@@ -392,7 +392,10 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
                   </div>
                   <div className="data-row" style={{ padding: '6px 9px' }}>
                     <span style={{ color: emp?.color }}>{emp?.shortName}</span>
-                    <strong style={{ color: '#facc15' }}>+{c.rewardCredits.toLocaleString()}</strong>
+                    <span className="btn-group">
+                      {c.chainId && <span className="tag orbit">任务线 {c.chainStep ?? 1}</span>}
+                      <strong style={{ color: '#facc15' }}>+{c.rewardCredits.toLocaleString()}</strong>
+                    </span>
                   </div>
                   {c.accepted ? (
                     <span className="tag ok" style={{ textAlign: 'center', padding: 5 }}>已接单 · 前往目标据点执行</span>

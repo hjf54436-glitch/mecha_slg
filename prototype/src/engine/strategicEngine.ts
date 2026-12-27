@@ -339,6 +339,28 @@ export function applyBattleResult(state: GameState, ctx: BattleContext, result: 
           const emp = next.factions.find((f) => f.id === c.employerId);
           if (emp) emp.relation = Math.min(100, emp.relation + 15);
           next.logs.unshift(`💰 完成雇佣契约【${c.title}】！到账 ${c.rewardCredits.toLocaleString()} 信用点。`);
+          if ((c.chainStep ?? 0) === 1 && c.chainId) {
+            const followUp = targetNode.neighbors
+              .map((id) => next.nodes.find((node) => node.id === id))
+              .find((node) => node && node.ownerId !== 'player');
+            if (followUp) {
+              next.contracts.push({
+                id: `${c.id}_next_${next.turn}`,
+                employerId: c.employerId,
+                title: `${c.title} · 第二阶段`,
+                desc: `完成【${c.title}】后，${next.factions.find((fac) => fac.id === c.employerId)?.shortName ?? '委托方'}要求继续推进至${followUp.name}。`,
+                targetNodeId: followUp.id,
+                targetFactionId: followUp.ownerId === 'neutral' ? 'neutral' : followUp.ownerId,
+                rewardCredits: Math.round(c.rewardCredits * 1.28),
+                rewardRenown: c.rewardRenown + 5,
+                turnsLeft: 6,
+                accepted: false,
+                chainId: c.chainId,
+                chainStep: 2,
+              });
+              next.logs.unshift(`🧭 【${c.title}】开启第二阶段，新的目标是【${followUp.name}】。`);
+            }
+          }
           c.turnsLeft = 0;
         }
       }
