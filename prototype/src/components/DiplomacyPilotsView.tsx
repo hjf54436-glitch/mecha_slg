@@ -277,7 +277,10 @@ export const DiplomacyPilotsView: React.FC<DiplomacyPilotsViewProps> = ({
           </div>
           <div className="btn-group" style={{ flexWrap: 'wrap' }}>
             {interactionPairs.map(({ first, second, relation }) => {
-              const relationLabel = relation <= -40 ? '冲突' : relation >= 38 ? '互保' : '竞争';
+              const pact = state.factionPacts?.find(
+                (candidate) => (candidate.firstFactionId === first.id && candidate.secondFactionId === second.id) || (candidate.firstFactionId === second.id && candidate.secondFactionId === first.id)
+              );
+              const relationLabel = pact?.type === 'war' ? '战争' : pact?.type === 'military' ? '军事互保' : pact?.type === 'trade' ? '贸易协定' : relation <= -40 ? '冲突' : relation >= 38 ? '互保' : '竞争';
               const relationColor = relation <= -40 ? '#f87171' : relation >= 38 ? '#34d399' : '#facc15';
               return (
                 <span key={`${first.id}_${second.id}`} className="tag" style={{ color: relationColor, borderColor: relationColor }}>

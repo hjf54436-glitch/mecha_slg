@@ -754,6 +754,7 @@ export function createInitialGameState(): GameState {
     recruitPool: generateRecruitPool(1),
     factions: structuredClone(INITIAL_FACTIONS),
     factionRelations: structuredClone(INITIAL_FACTION_RELATIONS),
+    factionPacts: [],
     nodes: structuredClone(INITIAL_NODES),
     fleets: [
       {

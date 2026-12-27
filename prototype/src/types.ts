@@ -239,6 +239,14 @@ export interface EnemyFleet {
   targetNodeId?: string;
 }
 
+export interface FactionPact {
+  firstFactionId: string;
+  secondFactionId: string;
+  type: 'trade' | 'military' | 'war';
+  formedTurn: number;
+  expiresTurn: number;
+}
+
 export interface StarNode {
   id: string;
   name: string;
@@ -423,6 +431,7 @@ export interface GameState {
   recruitPool: Pilot[];
   factions: Faction[];
   factionRelations?: Record<string, Record<string, number>>;
+  factionPacts?: FactionPact[];
   nodes: StarNode[];
   fleets: Fleet[];
   enemyFleets?: EnemyFleet[];

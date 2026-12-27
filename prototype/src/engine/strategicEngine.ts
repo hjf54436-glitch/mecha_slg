@@ -8,6 +8,7 @@ import {
   BattleContext,
   BattleResult,
   Convoy,
+  FactionPact,
   GameState,
   Pilot,
   StarNode,
@@ -635,8 +636,20 @@ function setFactionRelation(state: GameState, firstId: string, secondId: string,
   state.factionRelations![secondId][firstId] = next;
 }
 
+function getFactionPact(state: GameState, firstId: string, secondId: string): FactionPact | undefined {
+  return (state.factionPacts ?? []).find(
+    (pact) => (pact.firstFactionId === firstId && pact.secondFactionId === secondId) || (pact.firstFactionId === secondId && pact.secondFactionId === firstId)
+  );
+}
+
+function addFactionPact(state: GameState, firstId: string, secondId: string, type: FactionPact['type']) {
+  if (!state.factionPacts) state.factionPacts = [];
+  state.factionPacts.push({ firstFactionId: firstId, secondFactionId: secondId, type, formedTurn: state.turn, expiresTurn: state.turn + (type === 'war' ? 6 : 4) });
+}
+
 function updateFactionInteractions(state: GameState) {
   ensureFactionRelations(state);
+  state.factionPacts = (state.factionPacts ?? []).filter((pact) => pact.expiresTurn > state.turn);
   const factions = state.factions.filter((faction) => faction.id !== 'player' && !faction.eliminated);
   for (let i = 0; i < factions.length; i += 1) {
     for (let j = i + 1; j < factions.length; j += 1) {
@@ -651,6 +664,39 @@ function updateFactionInteractions(state: GameState) {
       const drift = sharedBorder ? -2 : sameTradeGoal ? 2 : conflictGoals ? -1 : 0;
       setFactionRelation(state, first.id, second.id, relation + drift);
       const updatedRelation = getFactionRelation(state, first.id, second.id);
+      let pact = getFactionPact(state, first.id, second.id);
+
+      if (!pact && updatedRelation <= -55 && sharedBorder) {
+        addFactionPact(state, first.id, second.id, 'war');
+        pact = getFactionPact(state, first.id, second.id);
+        state.logs.unshift(`⚔️ 势力关系升级：【${first.shortName}】与【${second.shortName}】签署战区宣战令，边境冲突进入战争状态。`);
+      } else if (!pact && updatedRelation >= 45 && first.relation <= -15 && second.relation <= -15) {
+        addFactionPact(state, first.id, second.id, 'military');
+        pact = getFactionPact(state, first.id, second.id);
+        state.logs.unshift(`🤝 共同敌人：【${first.shortName}】与【${second.shortName}】建立军事互保，开始协调对黑铁社的压力。`);
+      } else if (!pact && updatedRelation >= 38 && !sharedBorder) {
+        addFactionPact(state, first.id, second.id, 'trade');
+        pact = getFactionPact(state, first.id, second.id);
+        state.logs.unshift(`📦 贸易协定：【${first.shortName}】与【${second.shortName}】建立互保贸易航线。`);
+      }
+
+      if (pact?.type === 'military' && state.turn % 3 === 0) {
+        const target = state.nodes.find(
+          (node) => node.ownerId === 'player' && node.neighbors.some((neighborId) => {
+            const neighbor = state.nodes.find((candidate) => candidate.id === neighborId);
+            return neighbor?.ownerId === first.id || neighbor?.ownerId === second.id;
+          })
+        );
+        if (target) {
+          target.siegeTurns = Math.min(3, (target.siegeTurns ?? 0) + 1);
+          const fleet = (state.enemyFleets ?? []).find((enemy) => enemy.factionId === first.id || enemy.factionId === second.id);
+          if (fleet) fleet.power += 130;
+          state.logs.unshift(`🛰️ 联合军援：【${first.shortName}】与【${second.shortName}】向【${target.name}】方向增派协同军势。`);
+        }
+      } else if (pact?.type === 'trade' && state.turn % 4 === 0) {
+        first.credits += 1000;
+        second.credits += 1000;
+      }
 
       if (state.turn % 3 === 0 && sharedBorder && updatedRelation <= -40 && Math.random() < 0.55) {
         const contested = state.nodes

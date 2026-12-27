@@ -1,5 +1,12 @@
 # Iron Rust Mecha SLG
 
+## 0.2.7 · Diplomatic pacts and joint pressure
+
+- 增加势力间战争、贸易协定和军事互保状态
+- 共同敌人会触发协同军援并增强目标方向的军势压力
+- 贸易协定会在回合结算时给双方提供持续资金收益
+- 外交界面显示正式协定类型和当前关系值
+
 ## 0.2.6 · Faction interaction layer
 
 - 增加独立的势力关系矩阵，保存并迁移旧存档
