@@ -257,6 +257,7 @@ export interface StarNode {
   regionId?: MarsRegionId;
   terrain?: SurfaceTerrain;
   strategicValue?: number;
+  siegeTurns?: number;
   /** 无主据点驻扎的中立部队，击败后即可夺取节点。 */
   neutralUnit?: {
     name: string;

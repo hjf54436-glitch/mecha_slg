@@ -691,6 +691,28 @@ export function advanceXun(state: GameState): GameState {
   if (next.turn >= 4 && !next.pendingBattle && !next.activeEvent) {
     const myNodes = next.nodes.filter((n) => n.ownerId === 'player');
     if (myNodes.length >= 2) {
+      // Hostile factions press the frontier between battles. This creates a visible siege
+      // clock, drains exposed garrisons and increases the chance of a defense battle.
+      for (const node of myNodes) {
+        const hostileNeighbor = node.neighbors
+          .map((id) => next.nodes.find((x) => x.id === id))
+          .find((nb) => {
+            if (!nb || nb.ownerId === 'player' || nb.ownerId === 'neutral') return false;
+            const fac = next.factions.find((f) => f.id === nb.ownerId);
+            return fac && !fac.eliminated && !fac.isAllied && fac.relation <= -15;
+          });
+        const hasParkedFleet = next.fleets.some((f) => f.factionId === 'player' && f.nodeId === node.id);
+        if (!hostileNeighbor || hasParkedFleet) {
+          node.siegeTurns = 0;
+          continue;
+        }
+        if (Math.random() < 0.34) {
+          node.siegeTurns = Math.min(3, (node.siegeTurns ?? 0) + 1);
+          node.garrisonPower = Math.max(320, node.garrisonPower - 90);
+          const fac = next.factions.find((f) => f.id === hostileNeighbor.ownerId);
+          next.logs.unshift(`🧱 前线推进：【${fac?.shortName ?? '敌军'}】围压【${node.name}】，守军战力下降，围攻第 ${node.siegeTurns} 旬。`);
+        }
+      }
       const vulnerable = myNodes.find((n) => {
         const hasParkedFleet = next.fleets.some((f) => f.factionId === 'player' && f.nodeId === n.id);
         const defEP = getNodeDefenseEP(next, n);
@@ -704,7 +726,7 @@ export function advanceXun(state: GameState): GameState {
         return Boolean(hostileNeighbor) && (!hasParkedFleet || defEP < 1500);
       });
 
-      if (vulnerable && Math.random() < 0.24) {
+      if (vulnerable && Math.random() < ((vulnerable.siegeTurns ?? 0) >= 2 ? 0.42 : 0.24)) {
         const attackerNode = vulnerable.neighbors
           .map((id) => next.nodes.find((x) => x.id === id))
           .find((nb) => {

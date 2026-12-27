@@ -661,6 +661,11 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
                 {selectedRegion.name}
               </span>
             )}
+            {(selectedNode.siegeTurns ?? 0) > 0 && selectedNode.ownerId === 'player' && (
+              <span className="tag danger" style={{ marginLeft: 5 }}>
+                围攻 {selectedNode.siegeTurns}旬
+              </span>
+            )}
           </div>
         </div>
 
