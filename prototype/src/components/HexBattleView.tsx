@@ -17,6 +17,7 @@ import {
 import { sound } from '../engine/sound';
 import { AimMode, BattleContext, BattleResult, Fleet, MechUnit, Pilot } from '../types';
 import { TacticalUnitSprite } from './MechaVisuals';
+import { Tactical3DStage } from './Tactical3DStage';
 
 interface HexBattleViewProps {
   ctx: BattleContext;
@@ -91,6 +92,7 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
   const [mapZoom, setMapZoom] = useState(1);
   const [cinematic, setCinematic] = useState<CinematicFx | null>(null);
   const [combatSpeed, setCombatSpeed] = useState<1 | 2 | 3>(1);
+  const [battleViewMode, setBattleViewMode] = useState<'2d' | '3d'>('3d');
 
   const pushFloat = (x: number, y: number, text: string, color: string) => {
     const id = Date.now() + Math.random();
@@ -406,6 +408,15 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
           >
             {combatSpeed === 1 ? '演出 x1' : combatSpeed === 2 ? '演出 x2' : '跳过演出'}
           </button>
+          <button
+            className={battleViewMode === '3d' ? 'primary' : ''}
+            onClick={() => {
+              sound.playClick();
+              setBattleViewMode((mode) => (mode === '2d' ? '3d' : '2d'));
+            }}
+          >
+            {battleViewMode === '3d' ? '▣ 3D 战场' : '◇ 2D 战棋'}
+          </button>
           <button onClick={() => setShowLogPanel((v) => !v)}>
             {showLogPanel ? '⛶ 放大战场' : '📡 显示电报'}
           </button>
@@ -499,8 +510,17 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
         >
           {tState.sandstormActive && <div className="sandstorm-overlay" />}
 
-          <div style={{ flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <svg
+          {battleViewMode === '3d' ? (
+            <Tactical3DStage
+              state={tState}
+              reachableHexes={reachableHexes}
+              attackableEnemyUids={attackableEnemyUids}
+              onHexClick={handleHexClick}
+              onHoverEnemy={setHoverTargetUid}
+            />
+          ) : (
+            <div style={{ flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg
             viewBox="0 0 760 430"
             style={{
               width: `${Math.round(100 * mapZoom)}%`,
@@ -583,8 +603,9 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
                 {fx.text}
               </text>
             ))}
-          </svg>
-          </div>
+              </svg>
+            </div>
+          )}
 
           {/* Hover Attack Preview Floating Card */}
           {hoverPreview && hoveredEnemy && selectedWeapon && (

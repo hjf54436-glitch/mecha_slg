@@ -1,5 +1,12 @@
 # Iron Rust Mecha SLG
 
+## 0.6.0 · 3D tactical battlefield
+
+- Added a switchable 3D tactical stage for the existing hex battle rules.
+- 3D hex tiles reflect movement range and terrain, while units, flagships, selected targets, and frame colors are rendered as interactive 3D objects.
+- Clicking a 3D unit or highlighted hex calls the same movement and attack handlers as the 2D battlefield.
+- Kept the 2D battle view available for dense tactical reading and added WebGL fallback messaging.
+
 ## 0.5.0 · 3D strategic theater
 
 - Added a switchable 3D Mars theater beside the existing 2D strategic map.
