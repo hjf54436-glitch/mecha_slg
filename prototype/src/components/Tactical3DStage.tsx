@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { CombatUnit, TacticalState } from '../engine/hexBattle';
-import type { Object3D } from 'three';
+import type { Mesh, Object3D } from 'three';
 
 interface Tactical3DStageProps {
   state: TacticalState;
@@ -8,6 +8,12 @@ interface Tactical3DStageProps {
   attackableEnemyUids: Set<string>;
   onHexClick: (col: number, row: number) => void;
   onHoverEnemy: (uid: string | null) => void;
+  cinematic?: {
+    attackerUid: string;
+    targetUid: string;
+    damageType: 'kinetic' | 'blunt' | 'pierce' | 'beam';
+    hit: boolean;
+  } | null;
 }
 
 type ThreeApi = typeof import('three');
@@ -58,6 +64,29 @@ function makeUnitModel(THREE: ThreeApi, unit: CombatUnit, selected: boolean, tar
     const core = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xfacc15, emissiveIntensity: 2.4 }));
     core.position.set(0, 0.68, 0.19);
     root.add(core);
+    if (unit.frameId === 'frm_asura') {
+      for (const side of [-1, 1]) {
+        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.36, 6), trim);
+        horn.position.set(side * 0.18, 1.18, 0);
+        horn.rotation.z = side * -0.45;
+        root.add(horn);
+      }
+    } else if (unit.frameId === 'frm_spider') {
+      for (const side of [-1, 1]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.66), trim);
+        leg.position.set(side * 0.42, 0.42, -0.08);
+        leg.rotation.x = side * 0.32;
+        root.add(leg);
+      }
+    } else if (unit.frameId === 'frm_ironclad') {
+      const shield = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.66, 0.52), trim);
+      shield.position.set(-0.44, 0.58, 0.08);
+      root.add(shield);
+    } else if (unit.frameId === 'frm_hound') {
+      const pack = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.5, 0.16), trim);
+      pack.position.set(0, 0.66, -0.3);
+      root.add(pack);
+    }
   }
 
   if (selected || targetable) {
@@ -84,7 +113,7 @@ function makeUnitModel(THREE: ThreeApi, unit: CombatUnit, selected: boolean, tar
   return root;
 }
 
-export const Tactical3DStage: React.FC<Tactical3DStageProps> = ({ state, reachableHexes, attackableEnemyUids, onHexClick, onHoverEnemy }) => {
+export const Tactical3DStage: React.FC<Tactical3DStageProps> = ({ state, reachableHexes, attackableEnemyUids, onHexClick, onHoverEnemy, cinematic }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [renderError, setRenderError] = useState(false);
 
@@ -174,6 +203,37 @@ export const Tactical3DStage: React.FC<Tactical3DStageProps> = ({ state, reachab
         scene.add(group);
       }
 
+      const effectGroup = new THREE.Group();
+      if (cinematic) {
+        const attacker = state.units.find((unit) => unit.uid === cinematic.attackerUid);
+        const target = state.units.find((unit) => unit.uid === cinematic.targetUid);
+        if (attacker && target) {
+          const fromGrid = gridPosition(attacker.col, attacker.row);
+          const toGrid = gridPosition(target.col, target.row);
+          const from = new THREE.Vector3(fromGrid.x, attacker.isWarship ? 0.72 : 1.02, fromGrid.z);
+          const to = new THREE.Vector3(toGrid.x, target.isWarship ? 0.72 : 0.82, toGrid.z);
+          const direction = to.clone().sub(from);
+          const distance = direction.length();
+          const effectColor = cinematic.damageType === 'beam' ? 0x38bdf8 : cinematic.damageType === 'blunt' ? 0xf59e0b : cinematic.hit ? 0xfbbf24 : 0x94a3b8;
+          const beam = new THREE.Mesh(
+            new THREE.CylinderGeometry(cinematic.damageType === 'beam' ? 0.055 : 0.035, cinematic.damageType === 'beam' ? 0.055 : 0.035, distance, 8),
+            new THREE.MeshBasicMaterial({ color: effectColor, transparent: true, opacity: cinematic.hit ? 0.92 : 0.45 })
+          );
+          beam.position.copy(from).add(to).multiplyScalar(0.5);
+          beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+          effectGroup.add(beam);
+          const impact = new THREE.Mesh(
+            new THREE.TorusGeometry(cinematic.hit ? 0.42 : 0.22, 0.045, 8, 28),
+            new THREE.MeshBasicMaterial({ color: effectColor, transparent: true, opacity: 0.9 })
+          );
+          impact.rotation.x = Math.PI / 2;
+          impact.position.copy(to);
+          effectGroup.add(impact);
+          effectGroup.userData.impact = impact;
+        }
+      }
+      scene.add(effectGroup);
+
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
       const updatePointer = (event: PointerEvent) => {
@@ -209,6 +269,12 @@ export const Tactical3DStage: React.FC<Tactical3DStageProps> = ({ state, reachab
           const baseY = liveUnits[index]?.isWarship ? 0.12 : 0.18;
           group.position.y = baseY + Math.sin(performance.now() * 0.002 + index) * 0.018;
         });
+        const impact = effectGroup.userData.impact as Mesh | undefined;
+        if (impact) {
+          impact.rotation.z += 0.08;
+          const pulse = 1 + Math.sin(performance.now() * 0.01) * 0.14;
+          impact.scale.setScalar(pulse);
+        }
         controls.update();
         renderer.render(scene, camera);
       };

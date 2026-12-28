@@ -1,5 +1,11 @@
 # Iron Rust Mecha SLG
 
+## 0.6.1 · 3D combat feedback
+
+- Added 3D attack beams, impact rings, and pulse animation synchronized with the existing battle cinematic state.
+- Added frame-specific tactical silhouettes for Asura, Spider, Ironclad, and Hound units.
+- Kept the same attack handlers, damage rules, and skip behavior across the 2D and 3D battle views.
+
 ## 0.6.0 · 3D tactical battlefield
 
 - Added a switchable 3D tactical stage for the existing hex battle rules.

@@ -517,6 +517,7 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
               attackableEnemyUids={attackableEnemyUids}
               onHexClick={handleHexClick}
               onHoverEnemy={setHoverTargetUid}
+              cinematic={cinematic}
             />
           ) : (
             <div style={{ flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
