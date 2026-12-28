@@ -226,6 +226,10 @@ export const Tactical3DStage: React.FC<Tactical3DStageProps> = ({ state, reachab
           }
         }
         group.position.set(x, unit.isWarship ? 0.12 : 0.18, z);
+        group.userData.baseX = x;
+        group.userData.baseY = unit.isWarship ? 0.12 : 0.18;
+        group.userData.baseZ = z;
+        group.userData.unitUid = unit.uid;
         unitGroups.push(group);
         scene.add(group);
       }
@@ -289,12 +293,33 @@ export const Tactical3DStage: React.FC<Tactical3DStageProps> = ({ state, reachab
       renderer.domElement.addEventListener('pointerup', handleClick);
       renderer.domElement.addEventListener('pointermove', handleMove);
 
+      const activeCinematic = cinematic;
       let raf = 0;
       const animate = () => {
         raf = requestAnimationFrame(animate);
         unitGroups.forEach((group, index) => {
-          const baseY = liveUnits[index]?.isWarship ? 0.12 : 0.18;
-          group.position.y = baseY + Math.sin(performance.now() * 0.002 + index) * 0.018;
+          const baseX = group.userData.baseX as number;
+          const baseY = group.userData.baseY as number;
+          const baseZ = group.userData.baseZ as number;
+          const idle = liveUnits[index]?.isWarship ? 0.012 : 0.018;
+          group.position.x = baseX;
+          group.position.z = baseZ;
+          group.position.y = baseY + Math.sin(performance.now() * 0.002 + index) * idle;
+          group.rotation.z = 0;
+          if (activeCinematic?.attackerUid === group.userData.unitUid) {
+            const attackPhase = Math.min(1, (performance.now() % 780) / 780);
+            const lunge = Math.sin(attackPhase * Math.PI) * 0.28;
+            group.position.z = baseZ - lunge;
+            group.rotation.x = -lunge * 0.32;
+          } else if (activeCinematic?.targetUid === group.userData.unitUid) {
+            const hitPhase = Math.min(1, (performance.now() % 620) / 620);
+            const recoil = Math.sin(hitPhase * Math.PI) * (activeCinematic?.hit ? 0.16 : 0.07);
+            group.position.x = baseX + recoil;
+            group.rotation.z = recoil * 0.75;
+            group.scale.setScalar(1 + Math.sin(hitPhase * Math.PI) * (activeCinematic?.hit ? 0.035 : 0.015));
+          } else {
+            group.scale.setScalar(1);
+          }
         });
         const impact = effectGroup.userData.impact as Mesh | undefined;
         if (impact) {

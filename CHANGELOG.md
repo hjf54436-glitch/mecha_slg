@@ -1,5 +1,11 @@
 # Iron Rust Mecha SLG
 
+## 0.6.3 · 3D combat motion pass
+
+- Added short attack lunges for 3D attackers and recoil motion for hit targets.
+- Added subtle idle reactor floating so tactical units feel active between commands.
+- Kept the current cinematic skip and speed controls connected to the new motion layer.
+
 ## 0.6.2 · Shared 3D loadout silhouettes
 
 - Tactical 3D units now reuse the same modular loadout data as the hangar viewer.
