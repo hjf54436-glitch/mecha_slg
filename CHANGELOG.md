@@ -1,5 +1,11 @@
 # Iron Rust Mecha SLG
 
+## 0.6.5 · 3D terrain atmosphere
+
+- Added raised mesas for highland tiles, rock formations for obstacles, and cover bunkers for cover tiles.
+- Added a lightweight moving sandstorm layer during sandstorm turns.
+- Kept terrain readability tied to the existing tactical tile types and movement rules.
+
 ## 0.6.4 · Reactor and thruster animation
 
 - Added animated thruster flames to modular 3D mechs.

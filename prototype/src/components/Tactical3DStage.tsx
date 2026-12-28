@@ -192,6 +192,48 @@ export const Tactical3DStage: React.FC<Tactical3DStageProps> = ({ state, reachab
         tileMesh.userData.row = tile.row;
         tileGroups.push(tileMesh);
         scene.add(tileMesh);
+        if (tile.terrain === 'obstacle') {
+          const rock = new THREE.Mesh(
+            new THREE.DodecahedronGeometry(0.32, 0),
+            new THREE.MeshStandardMaterial({ color: 0x6b3f2b, metalness: 0.12, roughness: 0.92 })
+          );
+          rock.position.set(x - 0.04, 0.42, z + 0.02);
+          rock.rotation.set(0.18 * tile.row, 0.22 * tile.col, 0.12);
+          rock.castShadow = true;
+          scene.add(rock);
+        } else if (tile.terrain === 'high') {
+          const mesa = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.42, 0.58, 0.48, 6),
+            new THREE.MeshStandardMaterial({ color: 0xa34e27, metalness: 0.08, roughness: 0.9 })
+          );
+          mesa.position.set(x, 0.33, z);
+          mesa.castShadow = true;
+          scene.add(mesa);
+        } else if (tile.terrain === 'cover') {
+          const bunker = new THREE.Mesh(
+            new THREE.BoxGeometry(0.5, 0.25, 0.34),
+            new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.68, roughness: 0.42 })
+          );
+          bunker.position.set(x, 0.2, z);
+          bunker.rotation.y = ((tile.col + tile.row) % 2) * Math.PI * 0.5;
+          bunker.castShadow = true;
+          scene.add(bunker);
+        }
+      }
+
+      if (state.sandstormActive) {
+        const stormGroup = new THREE.Group();
+        for (let i = 0; i < 48; i += 1) {
+          const streak = new THREE.Mesh(
+            new THREE.BoxGeometry(0.018, 0.018, 0.72 + (i % 3) * 0.28),
+            new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.16 })
+          );
+          streak.position.set(((i * 37) % 150) / 10 - 7.5, 0.3 + (i % 7) * 0.24, ((i * 53) % 84) / 10 - 4.2);
+          streak.rotation.y = -0.5;
+          stormGroup.add(streak);
+        }
+        scene.add(stormGroup);
+        stormGroup.userData.sandstorm = true;
       }
 
       const unitGroups: Object3D[] = [];
@@ -325,6 +367,9 @@ export const Tactical3DStage: React.FC<Tactical3DStageProps> = ({ state, reachab
             if (child.userData.thrusterFlame) child.scale.set(0.82 + flamePulse * 0.2, 0.82 + flamePulse * 0.2, 0.82 + flamePulse * 0.32);
             if (child.userData.reactorCore) child.scale.setScalar(0.94 + flamePulse * 0.06);
           });
+        });
+        scene.traverse((obj) => {
+          if (obj.userData.sandstorm) obj.rotation.y -= 0.002;
         });
         const impact = effectGroup.userData.impact as Mesh | undefined;
         if (impact) {
