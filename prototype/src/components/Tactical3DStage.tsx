@@ -320,6 +320,11 @@ export const Tactical3DStage: React.FC<Tactical3DStageProps> = ({ state, reachab
           } else {
             group.scale.setScalar(1);
           }
+          const flamePulse = 1 + Math.sin(performance.now() * 0.012 + index) * 0.16;
+          group.traverse((child) => {
+            if (child.userData.thrusterFlame) child.scale.set(0.82 + flamePulse * 0.2, 0.82 + flamePulse * 0.2, 0.82 + flamePulse * 0.32);
+            if (child.userData.reactorCore) child.scale.setScalar(0.94 + flamePulse * 0.06);
+          });
         });
         const impact = effectGroup.userData.impact as Mesh | undefined;
         if (impact) {

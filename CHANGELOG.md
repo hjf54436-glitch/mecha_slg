@@ -1,5 +1,11 @@
 # Iron Rust Mecha SLG
 
+## 0.6.4 · Reactor and thruster animation
+
+- Added animated thruster flames to modular 3D mechs.
+- Added reactor core breathing light and stronger overclock pulse.
+- Reused the same animation markers in the hangar and tactical battlefield renderers.
+
 ## 0.6.3 · 3D combat motion pass
 
 - Added short attack lunges for 3D attackers and recoil motion for hit targets.

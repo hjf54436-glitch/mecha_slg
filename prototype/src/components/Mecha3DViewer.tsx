@@ -60,6 +60,7 @@ export function buildMecha(THREE: ThreeApi, loadout: MechLoadout, overclocked: b
   const core = cylinder(THREE, 0.22, 0.25, 0.12, glow);
   core.rotation.x = Math.PI / 2;
   core.position.set(0, 3.3, 1.02);
+  core.userData.reactorCore = true;
   root.add(core);
 
   const pelvis = box(THREE, [1.32, 0.6, 0.82], dark);
@@ -130,6 +131,14 @@ export function buildMecha(THREE: ThreeApi, loadout: MechLoadout, overclocked: b
     nozzle.rotation.x = Math.PI / 2;
     nozzle.position.set((i - (thrusterCount - 1) / 2) * 0.38, 3.05, -0.94);
     root.add(nozzle);
+    const flame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.12, 0.72, 8),
+      new THREE.MeshBasicMaterial({ color: palette.glow, transparent: true, opacity: overclocked ? 0.94 : 0.68 })
+    );
+    flame.rotation.x = -Math.PI / 2;
+    flame.position.set((i - (thrusterCount - 1) / 2) * 0.38, 3.05, -1.38);
+    flame.userData.thrusterFlame = true;
+    root.add(flame);
   }
 
   const mainWeapon = getWeapon(loadout.mainWeaponId);
@@ -241,6 +250,11 @@ export const Mecha3DViewer: React.FC<Mecha3DViewerProps> = ({ loadout, overclock
         raf = requestAnimationFrame(animate);
         controls.update();
         ring.rotation.z += 0.0015;
+        const pulse = 1 + Math.sin(performance.now() * (overclocked ? 0.014 : 0.008)) * (overclocked ? 0.2 : 0.1);
+        mech.traverse((obj) => {
+          if (obj.userData.thrusterFlame) obj.scale.set(0.82 + pulse * 0.22, 0.82 + pulse * 0.22, 0.82 + pulse * 0.34);
+          if (obj.userData.reactorCore) obj.scale.setScalar(0.92 + pulse * 0.08);
+        });
         renderer.render(scene, camera);
       };
       animate();
