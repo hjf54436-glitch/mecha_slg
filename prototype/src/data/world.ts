@@ -705,6 +705,61 @@ export const STORY_EVENTS: Record<string, GameEvent> = {
       },
     ],
   },
+  evt_rail_ambush: {
+    id: 'evt_rail_ambush',
+    title: '【航道事件】盐原补给线遇袭',
+    body: '一支运往前线的合金车队在盐原边缘遭到无人机群伏击。车队指挥官请求你立刻选择护航方案。',
+    options: [
+      { label: '派舰队压阵', hint: '消耗 3,500 信用点，前线舰队补给 +18，声望 +3。', effectId: 'rail_guard' },
+      { label: '放弃货车，保全主力', hint: '损失 25 合金，保留现金与舰队行动能力。', effectId: 'rail_abandon' },
+    ],
+  },
+  evt_refugee_flow: {
+    id: 'evt_refugee_flow',
+    title: '【民生事件】穹顶难民潮',
+    body: '沙尘暴摧毁了东部盐原的临时穹顶，大批居民涌入你的据点。安置他们会增加负担，也可能补充工业人口。',
+    options: [
+      { label: '开放临时安置区', hint: '消耗 2,500 信用点，所有己方据点民心 +5。', effectId: 'refugee_shelter' },
+      { label: '把难民转交给天秤联合会', hint: '获得 4,000 信用点，天秤关系 +8，民心 -4。', effectId: 'refugee_trade' },
+    ],
+  },
+  evt_pilot_rivalry: {
+    id: 'evt_pilot_rivalry',
+    title: '【机师事件】王牌之间的赌约',
+    body: '两名王牌机师在维修台前争夺下一次出击的指挥权。你可以让他们用训练赛决定，也可以直接指定队长。',
+    options: [
+      { label: '批准训练赛', hint: '消耗 1,500 信用点，随机一名玩家机师获得经验与忠诚。', effectId: 'pilot_duel' },
+      { label: '直接指定老将领队', hint: '全体玩家机师忠诚 +4，声望 -2。', effectId: 'pilot_command' },
+    ],
+  },
+  evt_faction_ultimatum: {
+    id: 'evt_faction_ultimatum',
+    title: '【外交事件】三方最后通牒',
+    body: '赤砂团、赫利俄斯和天秤联合会同时发来密电，要求你公开选择一方作为主要合作伙伴。',
+    options: [
+      { label: '靠向赫利俄斯财团', hint: '赫利俄斯关系 +16，天秤关系 -8。', effectId: 'ultimatum_helios' },
+      { label: '靠向天秤联合会', hint: '天秤关系 +16，赫利俄斯关系 -8。', effectId: 'ultimatum_libra' },
+      { label: '拒绝站队', hint: '恶名 +5，所有非敌对势力关系 +3。', effectId: 'ultimatum_neutral' },
+    ],
+  },
+  evt_relic_signal: {
+    id: 'evt_relic_signal',
+    title: '【遗迹事件】地下信标重启',
+    body: '一座遗迹的地下信标重新发光，古代自律系统正在扫描你的舰队。它可能藏着技术，也可能唤醒守卫。',
+    options: [
+      { label: '接入信标', hint: '获得 1 件稀有部件，所有玩家舰队补给 -8。', effectId: 'relic_connect' },
+      { label: '炸毁信标', hint: '遗迹区域的敌方守军战力下降，声望 +4。', effectId: 'relic_destroy' },
+    ],
+  },
+  evt_final_broadcast: {
+    id: 'evt_final_broadcast',
+    title: '【终局事件】铁旗宣言',
+    body: '火星各地都在等待你对新秩序的公开宣言。你的选择会影响最后几旬的声望和外交压力。',
+    options: [
+      { label: '宣布建立自由商路', hint: '信用点 +10,000，声望 +8。', effectId: 'final_trade' },
+      { label: '宣布进入战时体制', hint: '所有己方据点城防 +180，恶名 +6。', effectId: 'final_war' },
+    ],
+  },
 };
 
 export function generateRecruitPool(turn: number): Pilot[] {

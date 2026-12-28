@@ -46,6 +46,7 @@ import {
   consumeOperationPoint,
   constructBaseBuilding,
   createConvoyRaidBattle,
+  createConvoyEscortBattle,
   createNodeAssaultBattle,
   createWildPoiBattle,
   demolishBaseBuilding,
@@ -125,6 +126,10 @@ export default function App() {
       inManualBattle ? 'battle' : activeFocus === 'hangar' ? 'hangar' : activeFocus === 'diplomacy' || activeFocus === 'pilots' ? 'diplomacy' : 'map'
     );
   }, [activeFocus, inManualBattle]);
+
+  useEffect(() => {
+    if (state.activeEvent) sound.playEventStinger('event');
+  }, [state.activeEvent]);
 
   useEffect(() => {
     if (!hasStarted) return;
@@ -438,21 +443,9 @@ export default function App() {
   };
 
   const handleEscortConvoy = (convoy: Convoy) => {
-    sound.playVictory();
-    const targetFleetId = fleet.id;
-    setState((s) => {
-      const next = structuredClone(s);
-      const flt = next.fleets.find((f) => f.id === targetFleetId) ?? next.fleets[0];
-      flt.movedThisTurn = true;
-      const fee = 7500;
-      next.credits += fee;
-      next.renown += 5;
-      const fac = next.factions.find((f) => f.id === convoy.ownerId);
-      if (fac) fac.relation = Math.min(100, fac.relation + 10);
-      next.logs.unshift(`🛡️ 护航【${convoy.name}】通过危险区，赚取佣金 +${fee.toLocaleString()}、关系 +10。`);
-      return next;
-    });
-    showToast('护航完成！获得 7,500 信用点与雇主好感。');
+    sound.playAlert();
+    const ctx = createConvoyEscortBattle(state, fleet.id, convoy);
+    setState((s) => ({ ...s, pendingBattle: ctx }));
   };
 
   const handleAutoResolve = (tactics: AutoTactics) => {

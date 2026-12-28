@@ -60,9 +60,13 @@ export function estimateBattleWinRate(
   const rawWin = 1 / (1 + Math.exp(-2.8 * Math.log(Math.max(0.15, ratio))));
   const objectiveBonus = ctx.objective === 'defense'
     ? 5
-    : ctx.objective === 'intercept' && tactics?.priority === 'flagship'
-      ? 8
-      : 0;
+    : ctx.objective === 'escort'
+      ? 4
+      : ctx.objective === 'capture'
+        ? 6
+        : ctx.objective === 'intercept' && tactics?.priority === 'flagship'
+          ? 8
+          : 0;
   const winRate = Math.max(3, Math.min(98, Math.round(rawWin * 100) + objectiveBonus));
 
   let casualtyTier: WinRateEstimate['casualtyTier'] = '中度';
@@ -103,6 +107,8 @@ export function runAutoResolveBattle(
     }）`
   );
   if (ctx.objective === 'defense') logs.push('【目标修正】本次为防守战，自动模拟优先保全舰队并拖延敌军攻势。');
+  if (ctx.objective === 'escort') logs.push('【目标修正】本次为护航战，自动模拟优先保全舰队并确保商队脱离战区。');
+  if (ctx.objective === 'capture') logs.push('【目标修正】本次为夺取战，自动模拟集中火力瘫痪目标指挥舰。');
   if (ctx.objective === 'intercept' && tactics.priority === 'flagship') logs.push('【目标修正】本次为拦截战，斩首敌舰会提高战术收益。');
 
   // Simulate 4 narrative rounds

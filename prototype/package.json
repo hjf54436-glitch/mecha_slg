@@ -1,7 +1,7 @@
 {
   "name": "iron-rust-mecha-slg",
   "private": true,
-  "version": "0.6.5",
+  "version": "0.6.6",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "check:smoke": "node scripts/smoke-check.mjs",
     "check:performance": "node scripts/performance-check.mjs",
-    "check": "npm run build && npm run check:smoke && npm run check:performance"
+    "check:rules": "node scripts/rules-check.mjs",
+    "check": "npm run build && npm run check:smoke && npm run check:performance && npm run check:rules"
   },
   "dependencies": {
     "lucide-react": "^0.469.0",

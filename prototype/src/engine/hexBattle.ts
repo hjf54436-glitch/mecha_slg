@@ -923,6 +923,14 @@ function checkBattleEnd(state: TacticalState) {
     state.finished = true;
     state.victory = true;
     state.logs.unshift(`🛡️ 防守目标达成！我方坚持到第 ${state.turn} 回合，敌军攻势被迫瓦解。`);
+  } else if (state.objective === 'escort' && playersAlive.length > 0 && state.turn >= 4) {
+    state.finished = true;
+    state.victory = true;
+    state.logs.unshift(`🚚 护航目标达成！商队已脱离危险区，我方坚持到第 ${state.turn} 回合。`);
+  } else if (state.objective === 'capture' && playersAlive.length > 0 && !enemyWarshipAlive && state.turn >= 2) {
+    state.finished = true;
+    state.victory = true;
+    state.logs.unshift('🏴 夺取目标达成！要塞指挥舰失去战斗力，守军接受停火。');
   } else if (state.objective === 'intercept' && !enemyWarshipAlive && enemiesAlive.length > 0) {
     state.finished = true;
     state.victory = true;

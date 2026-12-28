@@ -220,6 +220,28 @@ class SoundEngine {
     });
   }
 
+  // Narrative stinger for chapter and event moments. Uses a short industrial chord
+  // so story beats remain audible even when the optional theme is disabled.
+  public playEventStinger(kind: 'event' | 'victory' | 'warning' = 'event') {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = kind === 'victory' ? [261.6, 329.6, 392] : kind === 'warning' ? [110, 146.8, 103.8] : [196, 246.9, 293.7];
+    notes.forEach((freq, index) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = kind === 'warning' ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now + index * 0.06);
+      gain.gain.setValueAtTime(0.001, now + index * 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + index * 0.06 + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.06 + 0.42);
+      osc.connect(gain);
+      gain.connect(this.output(ctx));
+      osc.start(now + index * 0.06);
+      osc.stop(now + index * 0.06 + 0.45);
+    });
+  }
+
   // Low, dry rejection cue for unavailable actions.
   public playDenied() {
     const ctx = this.ensureContext();

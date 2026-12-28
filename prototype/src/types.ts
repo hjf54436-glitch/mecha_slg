@@ -362,7 +362,7 @@ export interface GameEvent {
   options: GameEventOption[];
 }
 
-export type BattleObjective = 'assault' | 'defense' | 'intercept' | 'salvage';
+export type BattleObjective = 'assault' | 'defense' | 'intercept' | 'salvage' | 'capture' | 'escort';
 
 export interface AutoTactics {
   stance: 'cautious' | 'balanced' | 'aggressive';
@@ -375,7 +375,7 @@ export interface BattleContext {
   env: EnvironmentType;
   surfaceTerrain?: SurfaceTerrain;
   nodeId: string;
-  kind: 'node_assault' | 'wild_poi' | 'convoy_raid' | 'defense';
+  kind: 'node_assault' | 'wild_poi' | 'convoy_raid' | 'convoy_escort' | 'defense';
   objective?: BattleObjective;
   playerFleetId: string;
   enemyFactionId: string;

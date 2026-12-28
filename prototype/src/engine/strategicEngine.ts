@@ -221,12 +221,12 @@ export function createNodeAssaultBattle(state: GameState, fleetId: string, node:
   );
   return {
     id: `btl_node_${Date.now()}`,
-    title: `强攻据点：${node.name}`,
+    title: node.nodeKind === 'fortress' ? `夺取要塞：${node.name}` : `强攻据点：${node.name}`,
     env: node.env,
     surfaceTerrain: node.terrain,
     nodeId: node.id,
     kind: 'node_assault',
-    objective: 'assault',
+    objective: node.nodeKind === 'fortress' ? 'capture' : 'assault',
     playerFleetId: fleetId,
     enemyFactionId: node.ownerId,
     enemyName: enemyFaction ? `${enemyFaction.shortName}守备队` : '古代自律/流寇守军',
@@ -294,6 +294,32 @@ export function createConvoyRaidBattle(state: GameState, fleetId: string, convoy
   };
 }
 
+export function createConvoyEscortBattle(state: GameState, fleetId: string, convoy: Convoy): BattleContext {
+  const nodeId = convoy.route[convoy.routeIndex];
+  const node = state.nodes.find((n) => n.id === nodeId)!;
+  const owner = state.factions.find((f) => f.id === convoy.ownerId);
+  const enemyFaction = state.factions.find((f) => f.id !== 'player' && !f.eliminated && f.id !== convoy.ownerId);
+  const enemyForce = generateEnemyForce(Math.round(convoy.escortPower * 0.82), enemyFaction?.id ?? 'neutral', node.env, true);
+  return {
+    id: `btl_esc_${Date.now()}`,
+    title: `航道护航：${convoy.name}`,
+    env: node.env,
+    surfaceTerrain: node.terrain,
+    nodeId,
+    kind: 'convoy_escort',
+    objective: 'escort',
+    playerFleetId: fleetId,
+    enemyFactionId: enemyFaction?.id ?? 'neutral',
+    enemyName: `${owner?.shortName ?? '商队'}护航编队遭遇袭击`,
+    enemyWarship: enemyForce.enemyWarship,
+    enemyMechs: enemyForce.enemyMechs,
+    enemyPilots: enemyForce.enemyPilots,
+    convoyId: convoy.id,
+    rewardCredits: 7500,
+    rewardAlloy: 20,
+  };
+}
+
 function advancePilotBonds(next: GameState, fleetId: string, victory: boolean) {
   const fleet = next.fleets.find((f) => f.id === fleetId);
   if (!fleet) return;
@@ -352,6 +378,15 @@ export function applyBattleResult(state: GameState, ctx: BattleContext, result: 
   // Victory outcomes
   if (result.victory) {
     const targetNode = next.nodes.find((n) => n.id === ctx.nodeId);
+    next.chapterFlags = next.chapterFlags ?? [];
+    const milestone = ctx.kind === 'node_assault'
+      ? 'milestone:first_capture'
+      : ctx.kind === 'defense'
+        ? 'milestone:frontline_defense'
+        : ctx.kind === 'convoy_escort'
+          ? 'milestone:escort_completed'
+          : undefined;
+    if (milestone && !next.chapterFlags.includes(milestone)) next.chapterFlags.push(milestone);
 
     if (ctx.kind === 'node_assault' && targetNode) {
       const prevOwner = targetNode.ownerId;
@@ -444,6 +479,18 @@ export function applyBattleResult(state: GameState, ctx: BattleContext, result: 
       if (targetNode?.ownerId === 'player') {
         depositFleetCargo(next, fleet.id);
       }
+    } else if (ctx.kind === 'convoy_escort' && fleet) {
+      fleet.nodeId = ctx.nodeId;
+      next.convoys = next.convoys.filter((c) => c.id !== ctx.convoyId);
+      next.credits += result.lootCredits;
+      next.alloy += result.lootAlloy;
+      next.renown += 5;
+      const convoy = state.convoys.find((c) => c.id === ctx.convoyId);
+      const owner = next.factions.find((f) => f.id === convoy?.ownerId);
+      if (owner) owner.relation = Math.min(100, owner.relation + 10);
+      next.logs.unshift(
+        `🛡️ 护航成功！【${convoy?.name ?? ctx.title}】安全通过袭击，佣金 +${result.lootCredits.toLocaleString()}，${owner?.shortName ?? '雇主'}关系 +10。`
+      );
     } else if (ctx.kind === 'defense' && targetNode) {
       next.credits += result.lootCredits;
       next.alloy += result.lootAlloy;
@@ -861,11 +908,11 @@ function updateCampaignChapter(state: GameState) {
   const nextId =
     currentId === 'prologue' && state.turn >= 3
       ? 'frontier_war'
-      : currentId === 'frontier_war' && (ownedNodes.length >= 3 || state.turn >= 5)
+      : currentId === 'frontier_war' && ownedNodes.length >= 3 && (state.chapterFlags ?? []).includes('milestone:first_capture')
         ? 'basin_crisis'
-        : currentId === 'basin_crisis' && ownsBasin && state.turn >= 6
+        : currentId === 'basin_crisis' && ownsBasin && (state.chapterFlags ?? []).includes('milestone:basin_charter')
           ? 'faction_wars'
-          : currentId === 'faction_wars' && hasAlliance && state.turn >= 9
+          : currentId === 'faction_wars' && hasAlliance && (state.chapterFlags ?? []).includes('milestone:frontline_defense')
             ? 'iron_banner'
             : currentId;
 
@@ -880,11 +927,11 @@ function updateCampaignChapter(state: GameState) {
       currentId === 'prologue'
         ? Math.min(100, Math.round((state.turn / 3) * 100))
         : currentId === 'frontier_war'
-          ? Math.min(100, Math.round((ownedNodes.length / 3) * 100))
+          ? Math.min(100, Math.round((ownedNodes.length / 3) * 75) + ((state.chapterFlags ?? []).includes('milestone:first_capture') ? 25 : 0))
           : currentId === 'basin_crisis'
-            ? ownsBasin ? 100 : Math.min(90, Math.round((state.turn / 6) * 100))
+            ? ownsBasin ? ((state.chapterFlags ?? []).includes('milestone:basin_charter') ? 100 : 70) : Math.min(60, Math.round((state.turn / 6) * 60))
             : currentId === 'faction_wars'
-              ? hasAlliance ? 100 : Math.min(90, Math.round((state.turn / 9) * 100))
+              ? hasAlliance ? ((state.chapterFlags ?? []).includes('milestone:frontline_defense') ? 100 : 70) : Math.min(60, Math.round((state.turn / 9) * 60))
               : Math.min(100, Math.round((ownedNodes.length / CAMPAIGN_BALANCE.victoryNodeTarget) * 100));
     state.chapterProgress = progress;
   }
@@ -1220,6 +1267,24 @@ export function advanceXun(state: GameState): GameState {
   ) {
     next.activeEvent = STORY_EVENTS.evt_pilot_khan_vow;
     next.triggeredEventIds.push('evt_pilot_khan_vow');
+  } else if (next.turn === 3 && !next.triggeredEventIds.includes('evt_rail_ambush')) {
+    next.activeEvent = STORY_EVENTS.evt_rail_ambush;
+    next.triggeredEventIds.push('evt_rail_ambush');
+  } else if (next.turn === 6 && !next.triggeredEventIds.includes('evt_refugee_flow')) {
+    next.activeEvent = STORY_EVENTS.evt_refugee_flow;
+    next.triggeredEventIds.push('evt_refugee_flow');
+  } else if (next.turn === 7 && !next.triggeredEventIds.includes('evt_pilot_rivalry')) {
+    next.activeEvent = STORY_EVENTS.evt_pilot_rivalry;
+    next.triggeredEventIds.push('evt_pilot_rivalry');
+  } else if (next.turn === 9 && !next.triggeredEventIds.includes('evt_faction_ultimatum')) {
+    next.activeEvent = STORY_EVENTS.evt_faction_ultimatum;
+    next.triggeredEventIds.push('evt_faction_ultimatum');
+  } else if (next.turn === 11 && !next.triggeredEventIds.includes('evt_relic_signal')) {
+    next.activeEvent = STORY_EVENTS.evt_relic_signal;
+    next.triggeredEventIds.push('evt_relic_signal');
+  } else if (next.turn === 13 && !next.triggeredEventIds.includes('evt_final_broadcast')) {
+    next.activeEvent = STORY_EVENTS.evt_final_broadcast;
+    next.triggeredEventIds.push('evt_final_broadcast');
   }
 
   // Resolve campaign milestones after the turn has fully settled. This keeps
@@ -1371,6 +1436,7 @@ export function resolveEventOption(state: GameState, effectId: string): GameStat
         node.commerceLv = Math.min(5, node.commerceLv + 1);
       });
       next.logs.unshift(`🏛️ 曙光盆地签署贸易章程，${basinCities.length} 座城市商业等级提升，现金流 +8,000。`);
+      next.chapterFlags = [...new Set([...(next.chapterFlags ?? []), 'milestone:basin_charter'])];
       break;
     }
     case 'region_basin_fortify': {
@@ -1380,6 +1446,7 @@ export function resolveEventOption(state: GameState, effectId: string): GameStat
         node.morale = Math.max(10, node.morale - 4);
       });
       next.logs.unshift(`🛡️ 曙光盆地进入战区动员状态，${basinNodes.length} 个据点城防 +520。`);
+      next.chapterFlags = [...new Set([...(next.chapterFlags ?? []), 'milestone:basin_charter'])];
       break;
     }
     case 'pilot_khan_vow': {
@@ -1430,6 +1497,83 @@ export function resolveEventOption(state: GameState, effectId: string): GameStat
     case 'frontier_neutrality':
       next.renown += 4;
       next.logs.unshift('🕊️ 黑铁社暂时保持中立，避免被卷入新一轮边境战争。声望 +4。');
+      break;
+    case 'rail_guard':
+      if (next.credits >= 3500) {
+        next.credits -= 3500;
+        next.fleets.filter((f) => f.factionId === 'player').forEach((f) => { f.supply = Math.min(100, f.supply + 18); });
+        next.renown += 3;
+        next.logs.unshift('🚚 盐原补给线已恢复，玩家舰队补给 +18，声望 +3。');
+      } else next.logs.unshift('💸 护航预算不足，补给车队被迫绕行。');
+      break;
+    case 'rail_abandon':
+      next.alloy = Math.max(0, next.alloy - 25);
+      next.logs.unshift('🛰️ 放弃盐原货车，舰队保全行动能力，但损失 25 合金。');
+      break;
+    case 'refugee_shelter':
+      if (next.credits >= 2500) {
+        next.credits -= 2500;
+        next.nodes.filter((n) => n.ownerId === 'player').forEach((n) => { n.morale = Math.min(100, n.morale + 5); });
+        next.logs.unshift('🏠 临时安置区投入使用，所有己方据点民心 +5。');
+      } else next.logs.unshift('💸 安置预算不足，难民潮暂时滞留在边境。');
+      break;
+    case 'refugee_trade':
+      next.credits += 4000;
+      if (libra) libra.relation = Math.min(100, libra.relation + 8);
+      next.nodes.filter((n) => n.ownerId === 'player').forEach((n) => { n.morale = Math.max(10, n.morale - 4); });
+      next.logs.unshift('🤝 天秤联合会接收难民，现金 +4,000，关系 +8，但己方据点民心 -4。');
+      break;
+    case 'pilot_duel': {
+      if (next.credits >= 1500) {
+        next.credits -= 1500;
+        const pilot = next.pilots.filter((p) => p.factionId === 'player' && !p.isPrisonerOf).sort((a, b) => b.level - a.level)[0];
+        if (pilot) {
+          pilot.xp += 120;
+          pilot.loyalty = Math.min(100, pilot.loyalty + 5);
+          next.logs.unshift(`🥊 训练赛结束，${pilot.name}获得战术经验，忠诚 +5。`);
+        }
+      } else next.logs.unshift('💸 训练赛预算不足，王牌赌约暂时搁置。');
+      break;
+    }
+    case 'pilot_command':
+      next.pilots.filter((p) => p.factionId === 'player').forEach((p) => { p.loyalty = Math.min(100, p.loyalty + 4); });
+      next.renown = Math.max(0, next.renown - 2);
+      next.logs.unshift('🎖️ 直接任命老将领队，玩家机师忠诚 +4，声望 -2。');
+      break;
+    case 'ultimatum_helios':
+      if (helios) helios.relation = Math.min(100, helios.relation + 16);
+      if (libra) libra.relation = Math.max(-100, libra.relation - 8);
+      next.logs.unshift('🏦 黑铁社公开靠向赫利俄斯财团，财团关系 +16，天秤关系 -8。');
+      break;
+    case 'ultimatum_libra':
+      if (libra) libra.relation = Math.min(100, libra.relation + 16);
+      if (helios) helios.relation = Math.max(-100, helios.relation - 8);
+      next.logs.unshift('🥃 黑铁社公开靠向天秤联合会，联合会关系 +16，财团关系 -8。');
+      break;
+    case 'ultimatum_neutral':
+      next.infamy += 5;
+      next.factions.filter((f) => f.id !== 'player' && !f.eliminated && f.relation > -40).forEach((f) => { f.relation = Math.min(100, f.relation + 3); });
+      next.logs.unshift('🕊️ 黑铁社拒绝站队，恶名 +5，部分势力对你的独立立场产生好感。');
+      break;
+    case 'relic_connect':
+      next.inventoryParts.push(rollRandomSalvagePart(3, true));
+      next.fleets.filter((f) => f.factionId === 'player').forEach((f) => { f.supply = Math.max(10, f.supply - 8); });
+      next.logs.unshift('📡 接入地下信标，获得 1 件稀有部件，但所有舰队补给 -8。');
+      break;
+    case 'relic_destroy':
+      next.nodes.filter((n) => n.nodeKind === 'ruins' && n.ownerId !== 'player').forEach((n) => { n.garrisonPower = Math.max(320, n.garrisonPower - 240); });
+      next.renown += 4;
+      next.logs.unshift('💥 地下信标被摧毁，遗迹守军战力下降，声望 +4。');
+      break;
+    case 'final_trade':
+      next.credits += 10000;
+      next.renown += 8;
+      next.logs.unshift('📣 铁旗宣言宣布建立自由商路，现金 +10,000，声望 +8。');
+      break;
+    case 'final_war':
+      next.nodes.filter((n) => n.ownerId === 'player').forEach((n) => { n.garrisonPower += 180; });
+      next.infamy += 6;
+      next.logs.unshift('📣 铁旗宣言宣布进入战时体制，己方据点城防 +180，恶名 +6。');
       break;
     default:
       break;

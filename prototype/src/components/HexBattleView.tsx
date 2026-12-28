@@ -389,7 +389,7 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
           <strong style={{ fontSize: 'var(--fs-base)' }}>{ctx.title}</strong>
           <span className="tag">第 {tState.turn} 回合</span>
           <span className="tag warn">
-            目标 {{ assault: '夺取据点', defense: '守住据点', intercept: '拦截目标', salvage: '夺取残骸' }[ctx.objective ?? 'assault']}
+            目标 {{ assault: '夺取据点', defense: '守住据点', intercept: '拦截目标', salvage: '夺取残骸', capture: '瘫痪要塞指挥舰', escort: '护送商队脱离战区' }[ctx.objective ?? 'assault']}
           </span>
           {ctx.surfaceTerrain && (
             <span className="tag" style={{ color: '#38bdf8' }}>

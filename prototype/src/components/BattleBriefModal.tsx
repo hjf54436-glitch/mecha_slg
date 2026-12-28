@@ -63,7 +63,7 @@ export const BattleBriefModal: React.FC<BattleBriefModalProps> = ({
                 战场环境：{ctx.env === 'mars' ? '火星地表（周期沙暴/高地）' : ctx.env === 'orbit' ? '轨道真空' : '小行星碎石带（陨石掩体）'}
               </div>
               <div style={{ fontSize: 'var(--fs-sm)', color: '#7dd3fc', marginTop: 2 }}>
-                战斗目标：{{ assault: '夺取目标据点', defense: '守住目标据点', intercept: '拦截并摧毁目标编队', salvage: '击退守军并夺取残骸' }[ctx.objective ?? 'assault']}
+                战斗目标：{{ assault: '夺取目标据点', defense: '守住目标据点', intercept: '拦截并摧毁目标编队', salvage: '击退守军并夺取残骸', capture: '瘫痪要塞指挥舰', escort: '护送商队脱离战区' }[ctx.objective ?? 'assault']}
               </div>
             </div>
             <button onClick={onCancel}>撤回行动</button>
