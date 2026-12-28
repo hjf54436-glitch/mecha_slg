@@ -1,5 +1,12 @@
 # Iron Rust Mecha SLG
 
+## 0.5.0 · 3D strategic theater
+
+- Added a switchable 3D Mars theater beside the existing 2D strategic map.
+- Rendered province terrain, city domes, fortresses, ruins, resource crystals, outposts, supply routes, player fleets, and hostile fleets as interactive 3D scene objects.
+- Clicking a 3D node keeps the existing node selection, operations, and battle actions connected to the strategic engine.
+- Added WebGL fallback messaging while preserving the 2D map as the reliable planning view.
+
 ## 0.4.0 · First 3D hangar pass
 
 - Added a real Three.js 3D hangar viewer with orbit rotation, zoom, lighting, floor platform, emissive cores, thrusters, weapons, and overclock halo.

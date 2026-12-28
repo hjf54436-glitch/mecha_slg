@@ -7,6 +7,7 @@ import { sound } from '../engine/sound';
 import { Convoy, GameState, StarNode, WildPoi } from '../types';
 import { getNodeDefenseEP, getPlayerFleetEP, getPlayerMonthlyEconomy, getPlayerTotalEP } from '../engine/strategicEngine';
 import { NodeModelGlyph } from './NodeModelGlyph';
+import { Strategic3DMap } from './Strategic3DMap';
 
 export const ENV_LABEL = { mars: '火星地表', orbit: '高地战区', asteroid: '荒原战区' };
 export const POI_ICON: Record<WildPoi['type'], string> = {
@@ -58,6 +59,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
   const [guideOpen, setGuideOpen] = useState(false);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [mapLayer, setMapLayer] = useState<'political' | 'region' | 'threat' | 'route'>('political');
+  const [mapViewMode, setMapViewMode] = useState<'2d' | '3d'>('2d');
   const provinceShapes = useMemo(() => buildAllProvinceShapes(state.nodes), [state.nodes]);
 
   const dragRef = useRef<{ dragging: boolean; startX: number; startY: number; origX: number; origY: number }>({
@@ -188,6 +190,16 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
               <button onClick={resetView} title="重置">⌖</button>
             )}
           </div>
+          <button
+            className={mapViewMode === '3d' ? 'primary' : ''}
+            style={{ background: mapViewMode === '3d' ? undefined : 'rgba(13, 18, 28, 0.9)', borderColor: '#38bdf8' }}
+            onClick={() => {
+              sound.playClick();
+              setMapViewMode((mode) => (mode === '2d' ? '3d' : '2d'));
+            }}
+          >
+            {mapViewMode === '3d' ? '▣ 3D 战区' : '◇ 2D 星图'}
+          </button>
         </div>
 
         {/* Multi-Fleet Switcher Strip */}
@@ -338,8 +350,12 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
         <span className="tag" style={{ borderColor: '#38bdf8', color: '#7dd3fc' }}>● 可争夺小据点 {state.nodes.filter((n) => n.ownerId === 'neutral').length}</span>
       </div>
 
-      {/* Full-Bleed Zoomable Martian Topographical Satellite Map SVG */}
-      <svg
+      {mapViewMode === '3d' ? (
+        <Strategic3DMap state={state} selectedNodeId={selectedNode.id} onSelectNode={onSelectNode} />
+      ) : (
+        <>
+          {/* Full-Bleed Zoomable Martian Topographical Satellite Map SVG */}
+          <svg
         viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
         style={{ flex: 1, width: '100%', height: '100%', userSelect: 'none', touchAction: 'none', cursor: 'grab' }}
         onWheel={(e) => {
@@ -623,7 +639,9 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
             </g>
           );
         })}
-      </svg>
+          </svg>
+        </>
+      )}
 
       {/* Bottom-Left Single Latest Event Ticker (Ultra-Clean 1-line) */}
       {state.logs[0] && (

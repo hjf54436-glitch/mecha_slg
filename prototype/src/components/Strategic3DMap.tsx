@@ -1,0 +1,298 @@
+import React, { useEffect, useRef, useState } from 'react';
+import type { GameState } from '../types';
+import type { Object3D, Vector3 } from 'three';
+
+interface Strategic3DMapProps {
+  state: GameState;
+  selectedNodeId: string;
+  onSelectNode: (nodeId: string) => void;
+}
+
+type ThreeApi = typeof import('three');
+
+function terrainHeight(x: number, z: number) {
+  return Math.sin(x * 0.62) * 0.16 + Math.cos(z * 0.85) * 0.12 + Math.sin((x + z) * 1.4) * 0.06;
+}
+
+function addNodeModel(THREE: ThreeApi, node: GameState['nodes'][number], color: number) {
+  const group = new THREE.Group();
+  const body = new THREE.MeshStandardMaterial({ color, metalness: 0.66, roughness: 0.38 });
+  const trim = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.5, roughness: 0.28 });
+  const glow = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 1.8 });
+  const kind = node.nodeKind ?? (node.commerceLv >= 4 ? 'city' : 'outpost');
+
+  if (kind === 'city') {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.68, 0.22, 16), body);
+    base.position.y = 0.12;
+    group.add(base);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), trim);
+    dome.position.y = 0.22;
+    group.add(dome);
+    const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.46, 8), glow);
+    beacon.position.y = 0.62;
+    group.add(beacon);
+  } else if (kind === 'fortress') {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.24, 0.7), body);
+    base.position.y = 0.12;
+    group.add(base);
+    for (const side of [-1, 1]) {
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.22, 0.72, 8), trim);
+      tower.position.set(side * 0.28, 0.48, 0);
+      group.add(tower);
+    }
+  } else if (kind === 'ruins') {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.11, 8, 18), trim);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.2;
+    group.add(ring);
+    const core = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.52, 8), glow);
+    core.position.y = 0.42;
+    group.add(core);
+  } else if (kind === 'resource') {
+    const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.9, 6), glow);
+    crystal.position.y = 0.45;
+    crystal.rotation.z = -0.14;
+    group.add(crystal);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.64, 0.18, 10), body);
+    base.position.y = 0.08;
+    group.add(base);
+  } else {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.56, 0.36, 10), body);
+    base.position.y = 0.2;
+    group.add(base);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.68, 8), trim);
+    mast.position.y = 0.7;
+    group.add(mast);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), glow);
+    lamp.position.y = 1.02;
+    group.add(lamp);
+  }
+
+  group.userData.nodeId = node.id;
+  group.traverse((child) => {
+    child.userData.nodeId = node.id;
+    if (child instanceof THREE.Mesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+    }
+  });
+  return group;
+}
+
+export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedNodeId, onSelectNode }) => {
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const [renderError, setRenderError] = useState(false);
+
+  useEffect(() => {
+    const mount = mountRef.current;
+    if (!mount) return undefined;
+    setRenderError(false);
+    let disposed = false;
+    let cleanup = () => {};
+
+    const setup = async () => {
+      const THREE = await import('three');
+      const { OrbitControls } = await import('three/examples/jsm/controls/OrbitControls.js');
+      if (disposed) return;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x08111c);
+      scene.fog = new THREE.Fog(0x08111c, 13, 27);
+      const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+      camera.position.set(0, 11.5, 11.5);
+      camera.lookAt(0, 0, 0);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+      renderer.setSize(mount.clientWidth, mount.clientHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.1;
+      mount.appendChild(renderer.domElement);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.enablePan = true;
+      controls.minDistance = 6;
+      controls.maxDistance = 22;
+      controls.maxPolarAngle = Math.PI * 0.46;
+      controls.target.set(0, 0, 0);
+
+      scene.add(new THREE.HemisphereLight(0x9ecbff, 0x25120d, 2.4));
+      const sun = new THREE.DirectionalLight(0xffd4a3, 3.2);
+      sun.position.set(-5, 12, 6);
+      sun.castShadow = true;
+      scene.add(sun);
+      const blueFill = new THREE.PointLight(0x38bdf8, 18, 18);
+      blueFill.position.set(7, 4, -6);
+      scene.add(blueFill);
+
+      const groundGeometry = new THREE.PlaneGeometry(18, 10, 40, 26);
+      const positions = groundGeometry.attributes.position;
+      for (let i = 0; i < positions.count; i += 1) {
+        const x = positions.getX(i);
+        const z = positions.getY(i);
+        positions.setZ(i, terrainHeight(x, z));
+      }
+      positions.needsUpdate = true;
+      groundGeometry.computeVertexNormals();
+      const ground = new THREE.Mesh(
+        groundGeometry,
+        new THREE.MeshStandardMaterial({ color: 0x573522, metalness: 0.08, roughness: 0.92, side: THREE.DoubleSide })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      const grid = new THREE.GridHelper(18, 36, 0x64748b, 0x1e293b);
+      grid.position.y = 0.015;
+      grid.material.transparent = true;
+      grid.material.opacity = 0.22;
+      scene.add(grid);
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(18.2, 0.18, 10.2),
+        new THREE.MeshStandardMaterial({ color: 0x172131, metalness: 0.82, roughness: 0.3 })
+      );
+      frame.position.y = -0.22;
+      frame.receiveShadow = true;
+      scene.add(frame);
+
+      const nodeGroups: Object3D[] = [];
+      const nodePositions = new Map<string, Vector3>();
+      const toWorld = (node: GameState['nodes'][number]) => {
+        const x = (node.x / 1024 - 0.5) * 16.4;
+        const z = (node.y / 576 - 0.5) * 8.4;
+        return new THREE.Vector3(x, terrainHeight(x, z), z);
+      };
+
+      for (const node of state.nodes) {
+        const pos = toWorld(node);
+        nodePositions.set(node.id, pos);
+        const faction = state.factions.find((f) => f.id === node.ownerId);
+        const color = new THREE.Color(faction?.color ?? (node.ownerId === 'neutral' ? '#f59e0b' : '#64748b')).getHex();
+        const group = addNodeModel(THREE, node, color);
+        group.position.copy(pos);
+        group.position.y += 0.06;
+        if (node.id === selectedNodeId) {
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.72, 0.035, 8, 40),
+            new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.95 })
+          );
+          ring.rotation.x = Math.PI / 2;
+          ring.position.y = 0.04;
+          group.add(ring);
+        }
+        nodeGroups.push(group);
+        scene.add(group);
+      }
+
+      for (const node of state.nodes) {
+        const from = nodePositions.get(node.id);
+        if (!from) continue;
+        for (const neighborId of node.neighbors.filter((id) => id > node.id)) {
+          const to = nodePositions.get(neighborId);
+          if (!to) continue;
+          const points = [from.clone().setY(from.y + 0.04), to.clone().setY(to.y + 0.04)];
+          const geometry = new THREE.BufferGeometry().setFromPoints(points);
+          const material = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.34 });
+          scene.add(new THREE.Line(geometry, material));
+        }
+      }
+
+      for (const fleet of state.fleets) {
+        const pos = nodePositions.get(fleet.nodeId);
+        if (!pos) continue;
+        const ship = new THREE.Mesh(
+          new THREE.ConeGeometry(0.18, 0.62, 5),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x075985, emissiveIntensity: 1.5, metalness: 0.7, roughness: 0.22 })
+        );
+        ship.rotation.x = -Math.PI / 2;
+        ship.position.set(pos.x + 0.58, pos.y + 0.72, pos.z - 0.38);
+        ship.userData.nodeId = fleet.nodeId;
+        scene.add(ship);
+      }
+      for (const enemy of state.enemyFleets ?? []) {
+        const pos = nodePositions.get(enemy.nodeId);
+        if (!pos) continue;
+        const threat = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.25, 0),
+          new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 1.7, metalness: 0.65, roughness: 0.24 })
+        );
+        threat.position.set(pos.x - 0.55, pos.y + 0.65, pos.z + 0.35);
+        scene.add(threat);
+      }
+
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const handlePointer = (event: PointerEvent) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hit = raycaster.intersectObjects(nodeGroups, true).find((entry) => entry.object.userData.nodeId);
+        if (hit?.object.userData.nodeId) onSelectNode(hit.object.userData.nodeId as string);
+      };
+      renderer.domElement.addEventListener('pointerup', handlePointer);
+
+      let raf = 0;
+      const animate = () => {
+        raf = requestAnimationFrame(animate);
+        nodeGroups.forEach((group, index) => {
+          group.position.y += Math.sin(performance.now() * 0.0015 + index) * 0.00016;
+        });
+        controls.update();
+        renderer.render(scene, camera);
+      };
+      animate();
+      const resize = () => {
+        const width = Math.max(1, mount.clientWidth);
+        const canvasHeight = Math.max(1, mount.clientHeight);
+        camera.aspect = width / canvasHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, canvasHeight);
+      };
+      const observer = new ResizeObserver(resize);
+      observer.observe(mount);
+      cleanup = () => {
+        cancelAnimationFrame(raf);
+        observer.disconnect();
+        renderer.domElement.removeEventListener('pointerup', handlePointer);
+        controls.dispose();
+        renderer.dispose();
+        if (renderer.domElement.parentElement === mount) mount.removeChild(renderer.domElement);
+        scene.traverse((obj) => {
+          if (obj instanceof THREE.Mesh || obj instanceof THREE.Line) {
+            obj.geometry.dispose();
+            const material = obj.material;
+            if (Array.isArray(material)) material.forEach((mat) => mat.dispose());
+            else material.dispose();
+          }
+        });
+      };
+    };
+    setup().catch(() => {
+      if (!disposed) setRenderError(true);
+    });
+    return () => {
+      disposed = true;
+      cleanup();
+    };
+  }, [state, selectedNodeId, onSelectNode]);
+
+  return (
+    <div ref={mountRef} style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden', background: 'radial-gradient(circle at 50% 35%, rgba(70,37,25,.72), rgba(5,9,16,.98) 78%)' }}>
+      <div style={{ position: 'absolute', left: 14, top: 14, zIndex: 2, pointerEvents: 'none' }}>
+        <span className="tag warn">3D THEATER // 火星地表战区</span>
+      </div>
+      <div className="muted" style={{ position: 'absolute', right: 14, bottom: 12, zIndex: 2, fontSize: 'var(--fs-xs)', pointerEvents: 'none' }}>
+        拖动旋转 · 滚轮缩放 · 点击据点选中
+      </div>
+      {renderError && (
+        <div className="card" style={{ position: 'absolute', inset: 16, display: 'grid', placeItems: 'center', background: 'rgba(9,11,16,.88)' }}>
+          <span className="muted">当前设备无法启用 WebGL，请切回 2D 星图。</span>
+        </div>
+      )}
+    </div>
+  );
+};
