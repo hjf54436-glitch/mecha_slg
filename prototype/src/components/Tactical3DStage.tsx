@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { CombatUnit, TacticalState } from '../engine/hexBattle';
 import type { Mesh, Object3D } from 'three';
+import type { MechUnit } from '../types';
+import { buildMecha } from './Mecha3DViewer';
 
 interface Tactical3DStageProps {
   state: TacticalState;
@@ -8,6 +10,7 @@ interface Tactical3DStageProps {
   attackableEnemyUids: Set<string>;
   onHexClick: (col: number, row: number) => void;
   onHoverEnemy: (uid: string | null) => void;
+  mechCatalog: MechUnit[];
   cinematic?: {
     attackerUid: string;
     targetUid: string;
@@ -113,7 +116,7 @@ function makeUnitModel(THREE: ThreeApi, unit: CombatUnit, selected: boolean, tar
   return root;
 }
 
-export const Tactical3DStage: React.FC<Tactical3DStageProps> = ({ state, reachableHexes, attackableEnemyUids, onHexClick, onHoverEnemy, cinematic }) => {
+export const Tactical3DStage: React.FC<Tactical3DStageProps> = ({ state, reachableHexes, attackableEnemyUids, onHexClick, onHoverEnemy, mechCatalog, cinematic }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [renderError, setRenderError] = useState(false);
 
@@ -197,7 +200,31 @@ export const Tactical3DStage: React.FC<Tactical3DStageProps> = ({ state, reachab
         const { x, z } = gridPosition(unit.col, unit.row);
         const selected = unit.uid === state.selectedUid;
         const targetable = attackableEnemyUids.has(unit.uid);
-        const group = makeUnitModel(THREE, unit, selected, targetable);
+        const sourceMech = mechCatalog.find((mech) => mech.id === unit.sourceId);
+        const group = sourceMech ? new THREE.Group() : makeUnitModel(THREE, unit, selected, targetable);
+        if (sourceMech) {
+          const detailedMech = buildMecha(THREE, sourceMech.loadout, unit.overclocked);
+          detailedMech.scale.multiplyScalar(0.25);
+          detailedMech.rotation.y = unit.side === 'enemy' ? -Math.PI * 0.12 : Math.PI * 0.12;
+          group.add(detailedMech);
+          group.userData.uid = unit.uid;
+          group.userData.col = unit.col;
+          group.userData.row = unit.row;
+          group.traverse((child) => {
+            child.userData.uid = unit.uid;
+            child.userData.col = unit.col;
+            child.userData.row = unit.row;
+          });
+          if (selected || targetable) {
+            const ring = new THREE.Mesh(
+              new THREE.TorusGeometry(0.55, 0.035, 8, 32),
+              new THREE.MeshBasicMaterial({ color: selected ? 0xfde047 : 0xef4444, transparent: true, opacity: 0.92 })
+            );
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = 0.04;
+            group.add(ring);
+          }
+        }
         group.position.set(x, unit.isWarship ? 0.12 : 0.18, z);
         unitGroups.push(group);
         scene.add(group);

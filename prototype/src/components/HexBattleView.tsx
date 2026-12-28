@@ -517,6 +517,7 @@ export const HexBattleView: React.FC<HexBattleViewProps> = ({
               attackableEnemyUids={attackableEnemyUids}
               onHexClick={handleHexClick}
               onHoverEnemy={setHoverTargetUid}
+              mechCatalog={[...allMechs, ...ctx.enemyMechs]}
               cinematic={cinematic}
             />
           ) : (

@@ -31,7 +31,7 @@ function makeMaterial(THREE: ThreeApi, color: number, metalness = 0.78, roughnes
   return new THREE.MeshStandardMaterial({ color, metalness, roughness });
 }
 
-function buildMecha(THREE: ThreeApi, loadout: MechLoadout, overclocked: boolean) {
+export function buildMecha(THREE: ThreeApi, loadout: MechLoadout, overclocked: boolean) {
   const palette = framePalette(loadout.frameId);
   const root = new THREE.Group();
   root.rotation.y = Math.PI * 0.12;

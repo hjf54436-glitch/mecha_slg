@@ -1,5 +1,11 @@
 # Iron Rust Mecha SLG
 
+## 0.6.2 · Shared 3D loadout silhouettes
+
+- Tactical 3D units now reuse the same modular loadout data as the hangar viewer.
+- Frame, armor, thruster, and weapon choices remain visually consistent when a mech moves from hangar to battle.
+- Enemy mech contexts are included in the same renderer so hostile units also keep their configured frame silhouettes.
+
 ## 0.6.1 · 3D combat feedback
 
 - Added 3D attack beams, impact rings, and pulse animation synchronized with the existing battle cinematic state.
