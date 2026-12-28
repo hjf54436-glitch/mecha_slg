@@ -16,9 +16,15 @@ if (!css.includes('.reduce-motion')) throw new Error('Reduced motion CSS is miss
 
 const assetPath = fileURLToPath(assetDir);
 const jsStats = await Promise.all(jsFiles.map(async (name) => ({ name, size: (await stat(join(assetPath, name))).size })));
-const largestJs = jsStats.sort((a, b) => b.size - a.size)[0];
+const deferred3d = jsStats.filter(({ name }) => /^(three(?:\.module)?|OrbitControls)-/i.test(name));
+const initialJs = jsStats.filter(({ name }) => !/^(three(?:\.module)?|OrbitControls)-/i.test(name));
+const largestJs = initialJs.sort((a, b) => b.size - a.size)[0];
 const maxBundleBytes = 650 * 1024;
 if (largestJs.size > maxBundleBytes) {
   throw new Error(`Largest JS bundle ${largestJs.name} exceeds ${maxBundleBytes} bytes`);
 }
-console.log(`Performance check passed. Largest JS bundle is ${largestJs.name} ${(largestJs.size / 1024).toFixed(1)} kB.`);
+const largestDeferred = deferred3d.sort((a, b) => b.size - a.size)[0];
+if (largestDeferred && largestDeferred.size > 900 * 1024) {
+  throw new Error(`Deferred 3D bundle ${largestDeferred.name} exceeds 900 kB`);
+}
+console.log(`Performance check passed. Initial JS is ${largestJs.name} ${(largestJs.size / 1024).toFixed(1)} kB${largestDeferred ? `, deferred 3D is ${largestDeferred.name} ${(largestDeferred.size / 1024).toFixed(1)} kB` : ''}.`);

@@ -3,6 +3,7 @@ import { ARMORS, CHIPS, FRAMES, getFrame, THRUSTERS, WEAPONS } from '../data/par
 import { calcMechEffectivePower, calcMechStats, getPilotMechAffinity } from '../engine/mechCalc';
 import { sound } from '../engine/sound';
 import { GameState, MechLoadout } from '../types';
+import { Mecha3DViewer } from './Mecha3DViewer';
 import { RealisticMechaPreview } from './MechaVisuals';
 
 interface HangarViewProps {
@@ -35,6 +36,7 @@ export const HangarView: React.FC<HangarViewProps> = ({
   const myNodes = state.nodes.filter((n) => n.ownerId === 'player');
   const [selectedMechId, setSelectedMechId] = useState<string>(playerMechs[0]?.id ?? '');
   const [leftTab, setLeftTab] = useState<LeftDrawerTab>('roster');
+  const [previewMode, setPreviewMode] = useState<'3d' | '2d'>('3d');
   const [tplName, setTplName] = useState('');
   const [produceDest, setProduceDest] = useState<string>(`fleet:${playerFleets[0]?.id ?? ''}`);
 
@@ -328,8 +330,22 @@ export const HangarView: React.FC<HangarViewProps> = ({
 
         {/* Paper Doll + Clean KPI Stat Matrix */}
         <div className="hangar-preview-row">
-          <div className="card" style={{ padding: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <RealisticMechaPreview loadout={draft} size={330} overclocked={draft.frameId === 'frm_asura'} />
+          <div className="card" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+            <div className="btn-group" style={{ justifyContent: 'flex-end' }}>
+              <button className={previewMode === '3d' ? 'primary' : ''} onClick={() => setPreviewMode('3d')}>
+                3D 展示
+              </button>
+              <button className={previewMode === '2d' ? 'cyan' : ''} onClick={() => setPreviewMode('2d')}>
+                2D 预览
+              </button>
+            </div>
+            {previewMode === '3d' ? (
+              <Mecha3DViewer loadout={draft} height={330} overclocked={draft.frameId === 'frm_asura'} />
+            ) : (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 330 }}>
+                <RealisticMechaPreview loadout={draft} size={330} overclocked={draft.frameId === 'frm_asura'} />
+              </div>
+            )}
           </div>
 
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>

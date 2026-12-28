@@ -1,5 +1,12 @@
 # Iron Rust Mecha SLG
 
+## 0.4.0 · First 3D hangar pass
+
+- Added a real Three.js 3D hangar viewer with orbit rotation, zoom, lighting, floor platform, emissive cores, thrusters, weapons, and overclock halo.
+- The 3D model is assembled from the current frame, armor, thruster, and weapon loadout, so refitting updates the visible silhouette immediately.
+- Kept the existing 2D preview as a fallback toggle and added a WebGL failure message for devices that cannot render the 3D view.
+- Loaded Three.js as a deferred chunk so the strategic map keeps its existing initial bundle budget.
+
 ## 0.3.1 · Onboarding and ending polish
 
 - Shortened and clarified the first-run tutorial, added current-campaign checklist feedback, and exposed the existing advisor mood and action jump more clearly.
