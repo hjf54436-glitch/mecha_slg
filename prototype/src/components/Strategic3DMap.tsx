@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { GameState } from '../types';
 import type { Object3D, Vector3 } from 'three';
+import { buildAllProvinceShapes, ProvinceShape } from '../engine/provinceMap';
+import { MARS_REGIONS } from '../data/world';
 
 interface Strategic3DMapProps {
   state: GameState;
@@ -12,6 +14,55 @@ type ThreeApi = typeof import('three');
 
 function terrainHeight(x: number, z: number) {
   return Math.sin(x * 0.62) * 0.16 + Math.cos(z * 0.85) * 0.12 + Math.sin((x + z) * 1.4) * 0.06;
+}
+
+function addProvinceTerrain(
+  THREE: ThreeApi,
+  province: ProvinceShape,
+  color: number,
+  toWorldPoint: (point: { x: number; y: number }) => { x: number; y: number; z: number }
+) {
+  const points = province.polygon.map(toWorldPoint);
+  const contour = points.map((point) => new THREE.Vector2(point.x, point.z));
+  const triangles = THREE.ShapeUtils.triangulateShape(contour, []);
+  const positions = new Float32Array(points.length * 3);
+  points.forEach((point, index) => {
+    positions[index * 3] = point.x;
+    positions[index * 3 + 1] = point.y + 0.018;
+    positions[index * 3 + 2] = point.z;
+  });
+  const indices: number[] = [];
+  triangles.forEach((triangle) => {
+    const [a, b, c] = triangle;
+    if (a !== undefined && b !== undefined && c !== undefined) indices.push(a, b, c);
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(
+    geometry,
+    new THREE.MeshStandardMaterial({
+      color,
+      transparent: true,
+      opacity: 0.44,
+      metalness: 0.04,
+      roughness: 0.98,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+  );
+  mesh.receiveShadow = true;
+
+  const borderPoints = [...points, points[0]].map((point) => new THREE.Vector3(point.x, point.y + 0.045, point.z));
+  const border = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(borderPoints),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.72 })
+  );
+  const group = new THREE.Group();
+  group.add(mesh, border);
+  group.userData.provinceId = province.nodeId;
+  return group;
 }
 
 function addNodeModel(THREE: ThreeApi, node: GameState['nodes'][number], color: number) {
@@ -165,6 +216,24 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
         const z = (node.y / 576 - 0.5) * 8.4;
         return new THREE.Vector3(x, terrainHeight(x, z), z);
       };
+
+      const toWorldPoint = (point: { x: number; y: number }) => {
+        const x = (point.x / 1024 - 0.5) * 16.4;
+        const z = (point.y / 576 - 0.5) * 8.4;
+        return { x, y: terrainHeight(x, z), z };
+      };
+
+      // Provinces are actual terrain meshes now. Their borders follow the same
+      // height field as the ground so the political map reads as one surface.
+      const provinces = buildAllProvinceShapes(state.nodes);
+      for (const node of state.nodes) {
+        const province = provinces[node.id];
+        if (!province) continue;
+        const faction = state.factions.find((f) => f.id === node.ownerId);
+        const region = node.regionId ? MARS_REGIONS[node.regionId] : undefined;
+        const provinceColor = new THREE.Color(faction?.color ?? region?.color ?? '#64748b').getHex();
+        scene.add(addProvinceTerrain(THREE, province, provinceColor, toWorldPoint));
+      }
 
       for (const node of state.nodes) {
         const pos = toWorld(node);
