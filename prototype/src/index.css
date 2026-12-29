@@ -1376,3 +1376,240 @@ select, input {
   .battle-cinematic__unit--target { order: 3; }
   .battle-cinematic__slash { font-size: 44px; }
 }
+
+/* === Command UI v2 · premium tactical operations deck === */
+:root {
+  --bg-deep: #070b12;
+  --bg-panel: rgba(12, 19, 31, 0.94);
+  --bg-card: rgba(16, 27, 43, 0.9);
+  --bg-hover: rgba(25, 43, 66, 0.96);
+  --border: rgba(112, 148, 184, 0.28);
+  --border-accent: #f6a21a;
+  --text-main: #edf6ff;
+  --text-dim: #8da4bb;
+  --amber: #f6a21a;
+  --rust: #ff6a1a;
+  --cyan: #56d8ff;
+  --green: #53e0a2;
+  --purple: #c7a0ff;
+}
+
+html, body, #root {
+  background:
+    radial-gradient(circle at 16% 12%, rgba(34, 110, 154, 0.16), transparent 30%),
+    radial-gradient(circle at 88% 82%, rgba(160, 66, 15, 0.14), transparent 32%),
+    #070b12;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.34;
+  background-image:
+    linear-gradient(rgba(112, 148, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(112, 148, 184, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.72), transparent 78%);
+  z-index: 0;
+}
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, rgba(4, 9, 16, 0.34), rgba(4, 8, 14, 0.72));
+}
+
+.top-bar {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(430px, 1.55fr) auto;
+  align-items: center;
+  padding: 11px 18px 10px;
+  gap: 16px;
+  background:
+    linear-gradient(180deg, rgba(12, 22, 36, 0.97), rgba(8, 14, 24, 0.94)),
+    linear-gradient(90deg, rgba(86, 216, 255, 0.08), transparent 45%, rgba(246, 162, 26, 0.08));
+  border-bottom: 1px solid rgba(86, 216, 255, 0.32);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 -1px 0 rgba(246, 162, 26, 0.24);
+  z-index: 20;
+}
+
+.top-bar::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--amber), transparent 24%, rgba(86,216,255,.72) 55%, transparent 82%, var(--rust));
+  opacity: .7;
+  pointer-events: none;
+}
+
+.brand { min-width: 0; gap: 12px; }
+.brand::before {
+  content: 'TACTICAL COMMAND / MARS THEATER';
+  position: absolute;
+  top: 3px;
+  left: 18px;
+  color: rgba(141, 164, 187, 0.62);
+  font: 700 9px/1.1 'Segoe UI', sans-serif;
+  letter-spacing: 2.2px;
+  pointer-events: none;
+}
+.brand-badge {
+  margin-top: 7px;
+  background: linear-gradient(135deg, #ffb33b, #ef6116 52%, #9d2e0f);
+  border: 1px solid rgba(255, 226, 150, 0.7);
+  border-radius: 10px 3px 10px 3px;
+  padding: 9px 13px;
+  letter-spacing: 2px;
+  box-shadow: 0 0 22px rgba(246, 162, 26, 0.24), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.brand > div { margin-top: 6px; }
+
+.stats-strip {
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+.stat-pill {
+  min-height: 46px;
+  min-width: 108px;
+  padding: 7px 12px;
+  border: 1px solid rgba(112, 148, 184, 0.24);
+  border-left: 2px solid var(--amber);
+  border-radius: 8px 2px 8px 2px;
+  background: linear-gradient(145deg, rgba(17, 34, 54, 0.94), rgba(7, 14, 25, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 8px 18px rgba(0,0,0,.16);
+}
+.stat-pill:hover { border-color: rgba(86,216,255,.66); transform: translateY(-1px); }
+.stat-pill strong { font-size: 15px; letter-spacing: .4px; }
+
+.top-actions { justify-content: flex-end; gap: 7px; }
+.top-actions > button, .top-actions .scale-control, .top-actions .volume-control {
+  min-height: 38px;
+  border-radius: 7px 2px 7px 2px;
+  background: rgba(9, 18, 31, 0.82);
+  border-color: rgba(112, 148, 184, 0.26);
+}
+.top-actions > button { padding: 8px 10px; }
+
+button {
+  border-radius: 7px 2px 7px 2px;
+  border-color: rgba(112, 148, 184, 0.38);
+  background: linear-gradient(180deg, rgba(30, 52, 77, .9), rgba(11, 21, 35, .94));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 5px 16px rgba(0,0,0,.22);
+}
+button:hover:not(:disabled) {
+  border-color: var(--cyan);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 18px rgba(86,216,255,.18);
+}
+button.primary {
+  background: linear-gradient(135deg, #ffb52f, #e96316 55%, #8f2a13);
+  border-color: #ffd36a;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 0 22px rgba(246,162,26,.28);
+}
+button.cyan {
+  background: linear-gradient(135deg, #2bbde8, #116aa1 65%, #0b3e63);
+  border-color: #9aeaff;
+}
+
+.main-area {
+  position: relative;
+  background: radial-gradient(circle at center, rgba(31, 66, 91, 0.08), transparent 60%);
+}
+.main-area::after {
+  content: 'LIVE THEATER FEED  //  P.C.214';
+  position: absolute;
+  top: 12px;
+  left: 20px;
+  color: rgba(141, 164, 187, .72);
+  font: 700 10px/1 'Segoe UI', sans-serif;
+  letter-spacing: 2px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.command-dock {
+  position: relative;
+  padding: 10px 18px 12px;
+  gap: 14px;
+  background: linear-gradient(180deg, rgba(11, 23, 37, .97), rgba(5, 11, 19, .98));
+  border-top: 1px solid rgba(86, 216, 255, .34);
+  box-shadow: 0 -14px 38px rgba(0,0,0,.38), inset 0 1px 0 rgba(246,162,26,.16);
+}
+.command-dock::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 18px;
+  width: 180px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--amber), transparent);
+}
+.dock-buttons { gap: 8px; }
+.dock-btn {
+  padding: 11px 15px;
+  border-radius: 9px 3px 9px 3px;
+  border-color: rgba(112, 148, 184, .24);
+  background: linear-gradient(155deg, rgba(24, 48, 72, .92), rgba(8, 18, 31, .96));
+  font-size: var(--fs-sm);
+  letter-spacing: .6px;
+}
+.dock-btn.active {
+  background: linear-gradient(135deg, #ffb52f, #e96316 60%, #8f2a13);
+  border-color: #ffd36a;
+  box-shadow: 0 0 24px rgba(246,162,26,.3), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.command-dock > .primary { min-height: 45px; padding-inline: 22px !important; border-radius: 10px 3px 10px 3px; }
+
+.focus-backdrop { background: rgba(2, 7, 14, .78); backdrop-filter: blur(14px) saturate(1.15); }
+.focus-stage {
+  width: min(1380px, 96vw);
+  height: min(91dvh, 920px);
+  background: linear-gradient(145deg, rgba(14, 27, 44, .98), rgba(7, 13, 24, .98));
+  border: 1px solid rgba(86, 216, 255, .55);
+  border-radius: 16px 4px 16px 4px;
+  box-shadow: 0 30px 90px rgba(0,0,0,.84), 0 0 42px rgba(86,216,255,.11), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.focus-stage-header {
+  padding: 13px 18px;
+  background: linear-gradient(90deg, rgba(24, 51, 76, .96), rgba(14, 23, 38, .96));
+  border-bottom: 1px solid rgba(86,216,255,.28);
+}
+.focus-stage-body { padding: 18px; gap: 16px; }
+
+.panel, .card, .map-floating-card, .data-row, .kpi-box {
+  border-radius: 10px 3px 10px 3px;
+  border-color: rgba(112, 148, 184, .24);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 12px 26px rgba(0,0,0,.17);
+}
+.panel { background: linear-gradient(145deg, rgba(17, 33, 51, .94), rgba(8, 17, 29, .94)); }
+.card { background: linear-gradient(145deg, rgba(20, 40, 61, .9), rgba(9, 19, 32, .93)); }
+.data-row { background: rgba(11, 24, 39, .68); }
+.data-row:hover { background: rgba(23, 52, 76, .74); border-color: rgba(86,216,255,.44); }
+.kpi-box { background: linear-gradient(150deg, rgba(24, 51, 75, .9), rgba(8, 17, 29, .9)); }
+.section-title { letter-spacing: 1px; text-transform: uppercase; color: #dff4ff; }
+.tag { border-radius: 999px; background: rgba(8, 18, 31, .7); padding: 4px 10px; }
+.modal-backdrop { background: rgba(2, 7, 14, .82); backdrop-filter: blur(12px); }
+.modal-box { background: linear-gradient(145deg, rgba(18, 38, 58, .98), rgba(8, 15, 27, .98)); border-color: rgba(86,216,255,.58); border-radius: 14px 4px 14px 4px; }
+
+@media (max-width: 1120px) {
+  .top-bar { grid-template-columns: 1fr auto; }
+  .stats-strip { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; overflow-x: auto; }
+  .top-actions { grid-column: 2; grid-row: 1; }
+}
+
+@media (max-width: 760px) {
+  .top-bar { grid-template-columns: 1fr; padding: 12px; gap: 10px; }
+  .top-actions, .stats-strip { grid-column: auto; grid-row: auto; justify-content: flex-start; }
+  .top-actions { overflow-x: auto; padding-bottom: 2px; }
+  .stats-strip { flex-wrap: nowrap; }
+  .stat-pill { min-width: 104px; }
+  .main-area::after { left: 12px; font-size: 8px; }
+  .command-dock { padding: 8px 10px; flex-wrap: wrap; }
+  .dock-buttons { width: 100%; }
+  .command-dock > .primary { margin-left: auto; }
+}
