@@ -130,6 +130,35 @@ function addNodeModel(THREE: ThreeApi, node: GameState['nodes'][number], color: 
   return group;
 }
 
+const LANDMARK_ASSETS: Record<string, string> = {
+  city: '/art/city_dome_realistic_v2.png',
+  fortress: '/art/fortress_surface_realistic_v2.png',
+  ruins: '/art/ruins_ring_realistic_v2.png',
+  outpost: '/art/outpost_watchtower_realistic_v2.png',
+  resource: '/art/resource_mine_realistic_v2.png',
+};
+
+function addLandmarkSprite(THREE: ThreeApi, node: GameState['nodes'][number]) {
+  const kind = node.nodeKind ?? (node.commerceLv >= 4 ? 'city' : 'outpost');
+  const texture = new THREE.TextureLoader().load(LANDMARK_ASSETS[kind]);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      alphaTest: 0.08,
+      depthWrite: false,
+      depthTest: true,
+    })
+  );
+  const scale = kind === 'city' ? 1.85 : kind === 'fortress' ? 1.78 : kind === 'resource' ? 1.72 : kind === 'ruins' ? 1.7 : 1.55;
+  sprite.scale.set(scale, scale, 1);
+  sprite.center.set(0.5, 0.08);
+  sprite.position.y = 0.08;
+  sprite.userData.nodeId = node.id;
+  return sprite;
+}
+
 export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedNodeId, onSelectNode }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [renderError, setRenderError] = useState(false);
@@ -243,6 +272,7 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
         const group = addNodeModel(THREE, node, color);
         group.position.copy(pos);
         group.position.y += 0.06;
+        group.add(addLandmarkSprite(THREE, node));
         if (node.id === selectedNodeId) {
           const ring = new THREE.Mesh(
             new THREE.TorusGeometry(0.72, 0.035, 8, 40),
@@ -334,8 +364,15 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
           if (obj instanceof THREE.Mesh || obj instanceof THREE.Line) {
             obj.geometry.dispose();
             const material = obj.material;
-            if (Array.isArray(material)) material.forEach((mat) => mat.dispose());
-            else material.dispose();
+            if (Array.isArray(material)) {
+              material.forEach((mat) => {
+                if (mat.map) mat.map.dispose();
+                mat.dispose();
+              });
+            } else {
+              if (material.map) material.map.dispose();
+              material.dispose();
+            }
           }
         });
       };

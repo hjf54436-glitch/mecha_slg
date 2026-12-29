@@ -9,11 +9,11 @@ interface NodeModelGlyphProps {
 }
 
 const MODEL_ASSETS: Record<NonNullable<StarNode['nodeKind']>, string> = {
-  city: '/art/city_dome_realistic.png',
-  fortress: '/art/fortress_surface.svg',
-  ruins: '/art/ruins_ring_realistic.png',
-  outpost: '/art/outpost_watchtower.svg',
-  resource: '/art/resource_mine.svg',
+  city: '/art/city_dome_realistic_v2.png',
+  fortress: '/art/fortress_surface_realistic_v2.png',
+  ruins: '/art/ruins_ring_realistic_v2.png',
+  outpost: '/art/outpost_watchtower_realistic_v2.png',
+  resource: '/art/resource_mine_realistic_v2.png',
 };
 
 /** Raster landmark models replace the old geometric placeholder symbols. */
