@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { MARS_REGIONS } from '../data/world';
 import { CAMPAIGN_BALANCE } from '../data/campaignBalance';
 import { CAMPAIGN_CHAPTERS } from '../data/campaignChapters';
-import { buildAllProvinceShapes } from '../engine/provinceMap';
+import { buildAllProvinceShapes, buildRegionOutlines } from '../engine/provinceMap';
 import { sound } from '../engine/sound';
 import { Convoy, GameState, StarNode, WildPoi } from '../types';
 import { getNodeDefenseEP, getPlayerFleetEP, getPlayerMonthlyEconomy, getPlayerTotalEP } from '../engine/strategicEngine';
@@ -61,6 +61,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
   const [mapLayer, setMapLayer] = useState<'political' | 'region' | 'threat' | 'route'>('political');
   const [mapViewMode, setMapViewMode] = useState<'2d' | '3d'>('2d');
   const provinceShapes = useMemo(() => buildAllProvinceShapes(state.nodes), [state.nodes]);
+  const regionOutlines = useMemo(() => buildRegionOutlines(state.nodes), [state.nodes]);
 
   const dragRef = useRef<{ dragging: boolean; startX: number; startY: number; origX: number; origY: number }>({
     dragging: false,
@@ -440,6 +441,24 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
         <path d="M 0 0 H 1024 V 576 H 0 Z" fill="url(#terrainHatch)" opacity="0.38" />
         <rect x="18" y="18" width="988" height="540" rx="18" fill="none" stroke="rgba(245,158,11,0.22)" strokeWidth="2" />
 
+        {Object.entries(regionOutlines).map(([regionId, outline]) => {
+          const region = MARS_REGIONS[regionId as keyof typeof MARS_REGIONS];
+          if (!region || outline.length < 3) return null;
+          return (
+            <polygon
+              key={`region_outline_${regionId}`}
+              points={outline.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' ')}
+              fill="none"
+              stroke={region.color}
+              strokeWidth="2.8"
+              strokeDasharray="9 7"
+              strokeLinejoin="round"
+              opacity="0.68"
+              pointerEvents="none"
+            />
+          );
+        })}
+
         <text x="44" y="38" fill="#f59e0b" fontSize="13" fontWeight="800" letterSpacing="2">火星地表战区 · SURFACE CAMPAIGN</text>
         <text x="662" y="38" fill="#7dd3fc" fontSize="13" fontWeight="800" letterSpacing="2">北部火山脊 · VOLCANIC RIDGE</text>
         <text x="74" y="548" fill="rgba(251,191,36,0.58)" fontSize="11" fontWeight="700" letterSpacing="1.4">南极冰盖荒原 / POLAR WASTELAND</text>
@@ -498,8 +517,8 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
                 fill={color}
                 fillOpacity={fillOpacity}
                 stroke={isSelected ? '#ffffff' : isJustCaptured ? '#34d399' : isReachable ? '#fbbf24' : color}
-                strokeWidth={isSelected ? 2.8 : isJustCaptured ? 3.2 : isHovered ? 2.2 : 1.4}
-                strokeOpacity={isSelected || isHovered || isReachable ? 0.95 : 0.72}
+                strokeWidth={isSelected ? 2.8 : isJustCaptured ? 3.2 : isHovered ? 2.2 : 0.7}
+                strokeOpacity={isSelected || isHovered || isReachable || isJustCaptured ? 0.95 : 0.12}
                 strokeLinejoin="round"
                 style={{ transition: 'fill-opacity 0.18s ease, stroke-width 0.15s ease' }}
               />
@@ -507,7 +526,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
               <polygon
                 points={shape.innerPointsStr}
                 fill="none"
-                stroke={isSelected ? 'rgba(255,255,255,0.45)' : 'rgba(15,23,42,0.55)'}
+                stroke={isSelected ? 'rgba(255,255,255,0.45)' : 'rgba(15,23,42,0.12)'}
                 strokeWidth="1"
                 strokeDasharray={node.env === 'mars' ? undefined : '4 3'}
                 style={{ pointerEvents: 'none' }}

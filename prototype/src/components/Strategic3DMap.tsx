@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { GameState } from '../types';
 import type { Object3D, Vector3 } from 'three';
-import { buildAllProvinceShapes, ProvinceShape } from '../engine/provinceMap';
+import { buildAllProvinceShapes, buildRegionOutlines, ProvinceShape } from '../engine/provinceMap';
 import { MARS_REGIONS } from '../data/world';
 
 interface Strategic3DMapProps {
@@ -54,15 +54,34 @@ function addProvinceTerrain(
   );
   mesh.receiveShadow = true;
 
-  const borderPoints = [...points, points[0]].map((point) => new THREE.Vector3(point.x, point.y + 0.045, point.z));
-  const border = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(borderPoints),
-    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.72 })
-  );
   const group = new THREE.Group();
-  group.add(mesh, border);
+  group.add(mesh);
   group.userData.provinceId = province.nodeId;
   return group;
+}
+
+function addRegionBoundary(
+  THREE: ThreeApi,
+  outline: Array<{ x: number; y: number }>,
+  color: number,
+  toWorldPoint: (point: { x: number; y: number }) => { x: number; y: number; z: number }
+) {
+  if (outline.length < 3) return null;
+  const points = [...outline, outline[0]].map((point) => {
+    const world = toWorldPoint(point);
+    return new THREE.Vector3(world.x, world.y + 0.07, world.z);
+  });
+  const geometry = new THREE.BufferGeometry().setFromPoints(points);
+  const material = new THREE.LineDashedMaterial({
+    color,
+    transparent: true,
+    opacity: 0.58,
+    dashSize: 0.22,
+    gapSize: 0.14,
+  });
+  const line = new THREE.Line(geometry, material);
+  line.computeLineDistances();
+  return line;
 }
 
 function addNodeModel(THREE: ThreeApi, node: GameState['nodes'][number], color: number) {
@@ -151,7 +170,9 @@ function addLandmarkSprite(THREE: ThreeApi, node: GameState['nodes'][number]) {
       depthTest: true,
     })
   );
-  const scale = kind === 'city' ? 1.85 : kind === 'fortress' ? 1.78 : kind === 'resource' ? 1.72 : kind === 'ruins' ? 1.7 : 1.55;
+  // Keep the detailed cutout readable while leaving enough terrain visible
+  // around each settlement for province borders and neighboring nodes.
+  const scale = kind === 'city' ? 1.34 : kind === 'fortress' ? 1.28 : kind === 'resource' ? 1.18 : kind === 'ruins' ? 1.14 : 1.05;
   sprite.scale.set(scale, scale, 1);
   sprite.center.set(0.5, 0.08);
   sprite.position.y = 0.08;
@@ -228,7 +249,7 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
       const grid = new THREE.GridHelper(18, 36, 0x64748b, 0x1e293b);
       grid.position.y = 0.015;
       grid.material.transparent = true;
-      grid.material.opacity = 0.22;
+      grid.material.opacity = 0.1;
       scene.add(grid);
       const frame = new THREE.Mesh(
         new THREE.BoxGeometry(18.2, 0.18, 10.2),
@@ -263,6 +284,12 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
         const provinceColor = new THREE.Color(faction?.color ?? region?.color ?? '#64748b').getHex();
         scene.add(addProvinceTerrain(THREE, province, provinceColor, toWorldPoint));
       }
+      const regionOutlines = buildRegionOutlines(state.nodes);
+      for (const [regionId, outline] of Object.entries(regionOutlines)) {
+        const region = MARS_REGIONS[regionId as keyof typeof MARS_REGIONS];
+        const boundary = region ? addRegionBoundary(THREE, outline, new THREE.Color(region.color).getHex(), toWorldPoint) : null;
+        if (boundary) scene.add(boundary);
+      }
 
       for (const node of state.nodes) {
         const pos = toWorld(node);
@@ -294,8 +321,16 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
           if (!to) continue;
           const points = [from.clone().setY(from.y + 0.04), to.clone().setY(to.y + 0.04)];
           const geometry = new THREE.BufferGeometry().setFromPoints(points);
-          const material = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.34 });
-          scene.add(new THREE.Line(geometry, material));
+          const material = new THREE.LineDashedMaterial({
+            color: 0x94a3b8,
+            transparent: true,
+            opacity: 0.13,
+            dashSize: 0.08,
+            gapSize: 0.18,
+          });
+          const line = new THREE.Line(geometry, material);
+          line.computeLineDistances();
+          scene.add(line);
         }
       }
 
