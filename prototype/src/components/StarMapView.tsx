@@ -90,6 +90,20 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
   const hasCargo =
     fleet.cargo.credits > 0 || fleet.cargo.alloy > 0 || fleet.cargo.parts.length > 0;
   const chapter = CAMPAIGN_CHAPTERS[state.chapterId ?? 'prologue'];
+  const frontlineNodes = state.nodes.filter((node) => {
+    if (node.ownerId !== 'player') return false;
+    return node.neighbors.some((id) => {
+      const neighbor = state.nodes.find((candidate) => candidate.id === id);
+      if (!neighbor || neighbor.ownerId === 'player' || neighbor.ownerId === 'neutral') return false;
+      const faction = state.factions.find((candidate) => candidate.id === neighbor.ownerId);
+      return Boolean(faction && !faction.eliminated && !faction.isAllied && faction.relation <= -15);
+    });
+  });
+  const siegedNodes = frontlineNodes.filter((node) => (node.siegeTurns ?? 0) > 0);
+  const enemyPressureFleets = enemyFleets.filter((enemy) => frontlineNodes.some((node) => node.id === enemy.nodeId));
+  const lowSupplyFleets = playerFleets.filter((currentFleet) => (currentFleet.supply ?? 100) <= 25).length;
+  const frontlinePressure = Math.min(100, frontlineNodes.length * 12 + siegedNodes.length * 20 + enemyPressureFleets.length * 18 + lowSupplyFleets * 10);
+  const frontlineTone = frontlinePressure >= 65 ? '#f87171' : frontlinePressure >= 30 ? '#facc15' : '#34d399';
 
   const primaryObjective =
     chapter
@@ -99,6 +113,17 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
       : state.debtToCorp > 0
       ? `清偿旧债 (剩 ${state.debtToCorp.toLocaleString()})`
       : `称霸火星 (${myNodesCount}/${CAMPAIGN_BALANCE.victoryNodeTarget} 据点)`;
+  const chapterMilestones = chapter
+    ? chapter.id === 'prologue'
+      ? [{ label: '让月度现金流转正', done: econ.netCredits >= 0 }, { label: '守住初始据点', done: myNodesCount >= 1 }]
+      : chapter.id === 'frontier_war'
+        ? [{ label: '完成首次据点占领', done: state.chapterFlags?.includes('milestone:first_capture') ?? false }, { label: '控制至少 3 个据点', done: myNodesCount >= 3 }]
+        : chapter.id === 'basin_crisis'
+          ? [{ label: '控制曙光盆地据点', done: state.nodes.some((n) => n.ownerId === 'player' && n.regionId === 'dawn_basin') }, { label: '处理自治章程事件', done: state.chapterFlags?.includes('milestone:basin_charter') ?? false }]
+          : chapter.id === 'faction_wars'
+            ? [{ label: '与一个势力结盟或附庸', done: state.factions.some((f) => f.id !== 'player' && (f.isAllied || f.isVassal)) }, { label: '抵御一次前线围攻', done: state.chapterFlags?.includes('milestone:frontline_defense') ?? false }]
+            : [{ label: '扩张至胜利据点目标', done: myNodesCount >= CAMPAIGN_BALANCE.victoryNodeTarget }, { label: '完成经济或外交结局条件', done: Boolean(state.campaignOutcome) }]
+    : [];
 
   const adjustZoom = (delta: number) => {
     setZoom((z) => Math.max(0.85, Math.min(2.3, Number((z + delta).toFixed(2)))));
@@ -235,6 +260,23 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
           })}
         </div>
 
+        <div
+          className="data-row"
+          style={{
+            padding: '5px 9px',
+            width: 'fit-content',
+            maxWidth: 'min(520px, 88vw)',
+            background: 'rgba(9, 15, 25, 0.9)',
+            borderColor: frontlineTone,
+          }}
+        >
+          <span style={{ color: frontlineTone, fontWeight: 800 }}>⚠ 前线压力 {frontlinePressure}%</span>
+          <span className="data-row-sub">
+            {frontlineNodes.length ? `边境 ${frontlineNodes.length} · 围攻 ${siegedNodes.length} · 敌军 ${enemyPressureFleets.length}` : '当前没有侦测到直接边境威胁'}
+            {lowSupplyFleets > 0 ? ` · 低补给舰队 ${lowSupplyFleets}` : ''}
+          </span>
+        </div>
+
         {/* Expanded Concise Action Checklist (Only when user opens it) */}
         {guideOpen && (
           <div
@@ -258,6 +300,14 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
                 <div className="data-row" style={{ padding: '5px 0 0', marginTop: 5 }}>
                   <span>章节进度</span>
                   <strong style={{ color: '#38bdf8' }}>{state.chapterProgress ?? 0}%</strong>
+                </div>
+                <div className="data-list" style={{ marginTop: 6 }}>
+                  {chapterMilestones.map((milestone) => (
+                    <div key={milestone.label} className="data-row" style={{ padding: '3px 0', borderBottom: 'none' }}>
+                      <span style={{ color: milestone.done ? '#86efac' : '#cbd5e1' }}>{milestone.done ? '✓' : '○'} {milestone.label}</span>
+                      <span className="muted" style={{ fontSize: 'var(--fs-xs)' }}>{milestone.done ? '已完成' : '待完成'}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
