@@ -50,6 +50,23 @@ function addTerrainFeatureLine(
   return line;
 }
 
+function addTerrainFeatureTube(
+  THREE: ThreeApi,
+  points: Array<{ x: number; z: number }>,
+  color: number,
+  radius: number,
+  opacity: number,
+  yOffset: number
+) {
+  const vectors = points.map((point) => new THREE.Vector3(point.x, terrainHeight(point.x, point.z) + yOffset, point.z));
+  const curve = new THREE.CatmullRomCurve3(vectors);
+  const geometry = new THREE.TubeGeometry(curve, Math.max(24, points.length * 3), radius, 6, false);
+  const material = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.42, transparent: true, opacity, roughness: 0.54, metalness: 0.15 });
+  const tube = new THREE.Mesh(geometry, material);
+  tube.receiveShadow = true;
+  return tube;
+}
+
 function addProvinceTerrain(
   THREE: ThreeApi,
   province: ProvinceShape,
@@ -101,7 +118,25 @@ function addRegionBoundary(
   toWorldPoint: (point: { x: number; y: number }) => { x: number; y: number; z: number }
 ) {
   if (outline.length < 3) return null;
-  const points = [...outline, outline[0]].map((point) => {
+  const path: Array<{ x: number; y: number }> = [];
+  const closed = [...outline, outline[0]];
+  for (let index = 0; index < closed.length - 1; index += 1) {
+    const a = closed[index];
+    const b = closed[index + 1];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const nx = -dy / length;
+    const ny = dx / length;
+    path.push(a);
+    for (let step = 1; step < 4; step += 1) {
+      const t = step / 4;
+      const wave = Math.sin((index + 1) * 1.7 + step * 1.9) * 4.5;
+      path.push({ x: a.x + dx * t + nx * wave, y: a.y + dy * t + ny * wave });
+    }
+  }
+  path.push(outline[0]);
+  const points = path.map((point) => {
     const world = toWorldPoint(point);
     return new THREE.Vector3(world.x, world.y + 0.07, world.z);
   });
@@ -120,56 +155,65 @@ function addRegionBoundary(
 
 function addNodeModel(THREE: ThreeApi, node: GameState['nodes'][number], color: number) {
   const group = new THREE.Group();
-  const body = new THREE.MeshStandardMaterial({ color, metalness: 0.66, roughness: 0.38 });
-  const trim = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.5, roughness: 0.28 });
-  const glow = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 1.8 });
+  const body = new THREE.MeshStandardMaterial({ color, metalness: 0.72, roughness: 0.32 });
+  const trim = new THREE.MeshStandardMaterial({ color: 0xc8d7e8, metalness: 0.62, roughness: 0.24 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x172333, metalness: 0.82, roughness: 0.24 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x76e4ff, emissive: 0x0b6b91, emissiveIntensity: 1.35, metalness: 0.32, roughness: 0.18 });
+  const glow = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 2.2 });
   const kind = node.nodeKind ?? (node.commerceLv >= 4 ? 'city' : 'outpost');
+  const add = (geometry: import('three').BufferGeometry, material: import('three').Material, position: [number, number, number], rotation?: [number, number, number]) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(...position);
+    if (rotation) mesh.rotation.set(...rotation);
+    group.add(mesh);
+    return mesh;
+  };
 
   if (kind === 'city') {
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.68, 0.22, 16), body);
-    base.position.y = 0.12;
-    group.add(base);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), trim);
-    dome.position.y = 0.22;
-    group.add(dome);
-    const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.46, 8), glow);
-    beacon.position.y = 0.62;
-    group.add(beacon);
-  } else if (kind === 'fortress') {
-    const base = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.24, 0.7), body);
-    base.position.y = 0.12;
-    group.add(base);
-    for (const side of [-1, 1]) {
-      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.22, 0.72, 8), trim);
-      tower.position.set(side * 0.28, 0.48, 0);
-      group.add(tower);
+    add(new THREE.CylinderGeometry(0.76, 0.86, 0.14, 24), dark, [0, 0.07, 0]);
+    add(new THREE.TorusGeometry(0.6, 0.025, 8, 32), glow, [0, 0.16, 0], [Math.PI / 2, 0, 0]);
+    add(new THREE.SphereGeometry(0.48, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), trim, [0, 0.2, 0]);
+    add(new THREE.CylinderGeometry(0.07, 0.09, 0.48, 10), glass, [0, 0.59, 0]);
+    add(new THREE.SphereGeometry(0.1, 12, 8), glow, [0, 0.87, 0]);
+    for (const [x, z] of [[0.47, 0.2], [-0.47, 0.2], [0.47, -0.2], [-0.47, -0.2]]) {
+      add(new THREE.BoxGeometry(0.13, 0.28, 0.13), body, [x, 0.21, z]);
+      add(new THREE.BoxGeometry(0.2, 0.03, 0.2), trim, [x, 0.37, z]);
     }
+  } else if (kind === 'fortress') {
+    add(new THREE.BoxGeometry(1.02, 0.12, 0.9), dark, [0, 0.06, 0]);
+    add(new THREE.BoxGeometry(0.88, 0.28, 0.7), body, [0, 0.23, 0]);
+    add(new THREE.BoxGeometry(0.92, 0.1, 0.08), trim, [0, 0.46, -0.33]);
+    add(new THREE.BoxGeometry(0.92, 0.1, 0.08), trim, [0, 0.46, 0.33]);
+    for (const [x, z] of [[-0.39, -0.3], [0.39, -0.3], [-0.39, 0.3], [0.39, 0.3]]) {
+      add(new THREE.CylinderGeometry(0.12, 0.16, 0.66, 10), trim, [x, 0.46, z]);
+      add(new THREE.ConeGeometry(0.14, 0.16, 6), glow, [x, 0.87, z]);
+    }
+    add(new THREE.BoxGeometry(0.2, 0.3, 0.06), glass, [0, 0.25, -0.37]);
+    add(new THREE.CylinderGeometry(0.035, 0.035, 0.6, 8), glass, [0.12, 0.72, 0.02]);
+    add(new THREE.SphereGeometry(0.08, 10, 8), glow, [0.12, 1.04, 0.02]);
   } else if (kind === 'ruins') {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.11, 8, 18), trim);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = 0.2;
-    group.add(ring);
-    const core = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.52, 8), glow);
-    core.position.y = 0.42;
-    group.add(core);
+    add(new THREE.CylinderGeometry(0.7, 0.78, 0.1, 14), dark, [0, 0.05, 0]);
+    add(new THREE.TorusGeometry(0.48, 0.09, 8, 22), trim, [0, 0.2, 0], [Math.PI / 2, 0.22, 0]);
+    add(new THREE.ConeGeometry(0.18, 0.5, 7), glow, [0, 0.43, 0]);
+    add(new THREE.BoxGeometry(0.13, 0.46, 0.13), body, [-0.38, 0.3, 0.08], [0.1, 0.1, -0.28]);
+    add(new THREE.BoxGeometry(0.13, 0.36, 0.13), trim, [0.33, 0.25, -0.1], [-0.12, 0.08, 0.24]);
+    add(new THREE.BoxGeometry(0.16, 0.24, 0.16), body, [0.1, 0.17, 0.38], [0, 0.4, 0]);
   } else if (kind === 'resource') {
-    const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.9, 6), glow);
-    crystal.position.y = 0.45;
-    crystal.rotation.z = -0.14;
-    group.add(crystal);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.64, 0.18, 10), body);
-    base.position.y = 0.08;
-    group.add(base);
+    add(new THREE.CylinderGeometry(0.76, 0.86, 0.12, 18), dark, [0, 0.06, 0]);
+    add(new THREE.TorusGeometry(0.45, 0.08, 8, 22), body, [0, 0.14, 0], [Math.PI / 2, 0, 0]);
+    add(new THREE.CylinderGeometry(0.15, 0.18, 0.52, 12), trim, [-0.32, 0.35, -0.12]);
+    add(new THREE.CylinderGeometry(0.13, 0.16, 0.42, 12), trim, [0.02, 0.3, -0.2]);
+    add(new THREE.ConeGeometry(0.17, 0.72, 7), glow, [0.3, 0.42, 0.18], [0, 0, -0.14]);
+    add(new THREE.BoxGeometry(0.56, 0.07, 0.1), body, [0, 0.25, 0.36], [0, 0.12, 0]);
+    add(new THREE.CylinderGeometry(0.055, 0.055, 0.52, 8), glass, [0.28, 0.72, 0.18]);
   } else {
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.56, 0.36, 10), body);
-    base.position.y = 0.2;
-    group.add(base);
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.68, 8), trim);
-    mast.position.y = 0.7;
-    group.add(mast);
-    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), glow);
-    lamp.position.y = 1.02;
-    group.add(lamp);
+    add(new THREE.CylinderGeometry(0.58, 0.7, 0.12, 16), dark, [0, 0.06, 0]);
+    add(new THREE.BoxGeometry(0.64, 0.18, 0.48), body, [0, 0.2, 0]);
+    add(new THREE.CylinderGeometry(0.035, 0.045, 0.78, 8), trim, [0, 0.68, 0]);
+    add(new THREE.SphereGeometry(0.1, 10, 8), glow, [0, 1.08, 0]);
+    add(new THREE.SphereGeometry(0.25, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), glass, [0.18, 0.58, 0.05], [0.18, 0, -0.35]);
+    add(new THREE.BoxGeometry(0.34, 0.035, 0.18), glass, [-0.3, 0.34, 0.18], [0.05, 0.2, -0.08]);
+    add(new THREE.BoxGeometry(0.34, 0.035, 0.18), glass, [-0.3, 0.34, -0.18], [-0.05, -0.18, 0.08]);
   }
 
   group.userData.nodeId = node.id;
@@ -181,37 +225,6 @@ function addNodeModel(THREE: ThreeApi, node: GameState['nodes'][number], color: 
     }
   });
   return group;
-}
-
-const LANDMARK_ASSETS: Record<string, string> = {
-  city: '/art/city_dome_realistic_v2.png',
-  fortress: '/art/fortress_surface_realistic_v2.png',
-  ruins: '/art/ruins_ring_realistic_v2.png',
-  outpost: '/art/outpost_watchtower_realistic_v2.png',
-  resource: '/art/resource_mine_realistic_v2.png',
-};
-
-function addLandmarkSprite(THREE: ThreeApi, node: GameState['nodes'][number]) {
-  const kind = node.nodeKind ?? (node.commerceLv >= 4 ? 'city' : 'outpost');
-  const texture = new THREE.TextureLoader().load(LANDMARK_ASSETS[kind]);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: texture,
-      transparent: true,
-      alphaTest: 0.08,
-      depthWrite: false,
-      depthTest: true,
-    })
-  );
-  // Keep the detailed cutout readable while leaving enough terrain visible
-  // around each settlement for province borders and neighboring nodes.
-  const scale = kind === 'city' ? 1.34 : kind === 'fortress' ? 1.28 : kind === 'resource' ? 1.18 : kind === 'ruins' ? 1.14 : 1.05;
-  sprite.scale.set(scale, scale, 1);
-  sprite.center.set(0.5, 0.08);
-  sprite.position.y = 0.08;
-  sprite.userData.nodeId = node.id;
-  return sprite;
 }
 
 export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedNodeId, onSelectNode }) => {
@@ -296,6 +309,7 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
       });
       scene.add(addTerrainFeatureLine(THREE, ridgePoints, 0xf0bb83, 0.78, 0.085, true));
       scene.add(addTerrainFeatureLine(THREE, ridgePoints.map((point) => ({ x: point.x, z: point.z + 0.18 })), 0x4a241f, 0.62, 0.06));
+      scene.add(addTerrainFeatureTube(THREE, ridgePoints, 0x7a4232, 0.045, 0.58, 0.04));
 
       const riverPoints = Array.from({ length: 30 }, (_, index) => {
         const x = -8.4 + index * 0.58;
@@ -303,6 +317,7 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
       });
       scene.add(addTerrainFeatureLine(THREE, riverPoints, 0x74e7ff, 0.9, 0.09));
       scene.add(addTerrainFeatureLine(THREE, riverPoints.map((point) => ({ x: point.x, z: point.z + 0.09 })), 0x123d4b, 0.72, 0.075));
+      scene.add(addTerrainFeatureTube(THREE, riverPoints, 0x1a8eae, 0.045, 0.9, 0.06));
 
       const canyonPoints = Array.from({ length: 18 }, (_, index) => {
         const z = -4.25 + index * 0.5;
@@ -363,7 +378,6 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
         const group = addNodeModel(THREE, node, color);
         group.position.copy(pos);
         group.position.y += 0.06;
-        group.add(addLandmarkSprite(THREE, node));
         if (node.id === selectedNodeId) {
           const ring = new THREE.Mesh(
             new THREE.TorusGeometry(0.72, 0.035, 8, 40),
