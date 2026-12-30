@@ -135,7 +135,7 @@ function addRegionBoundary(
     path.push(a);
     for (let step = 1; step < 4; step += 1) {
       const t = step / 4;
-      const wave = Math.sin((index + 1) * 1.7 + step * 1.9) * 1.35;
+      const wave = Math.sin((index + 1) * 1.7 + step * 1.9) * 0.34;
       path.push({ x: a.x + dx * t + nx * wave, y: a.y + dy * t + ny * wave });
     }
   }
@@ -148,7 +148,7 @@ function addRegionBoundary(
   const material = new THREE.LineDashedMaterial({
     color,
     transparent: true,
-    opacity: 0.32,
+    opacity: 0.22,
     dashSize: 0.3,
     gapSize: 0.18,
   });
@@ -174,15 +174,19 @@ function addNodeModel(THREE: ThreeApi, node: GameState['nodes'][number], color: 
   };
 
   if (kind === 'city') {
-    add(new THREE.CylinderGeometry(0.76, 0.86, 0.14, 24), dark, [0, 0.07, 0]);
-    add(new THREE.TorusGeometry(0.6, 0.025, 8, 32), glow, [0, 0.16, 0], [Math.PI / 2, 0, 0]);
-    add(new THREE.TorusGeometry(0.94, 0.028, 8, 40), trim, [0, 0.12, 0], [Math.PI / 2, 0, 0]);
-    add(new THREE.SphereGeometry(0.48, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), trim, [0, 0.2, 0]);
-    add(new THREE.CylinderGeometry(0.07, 0.09, 0.48, 10), glass, [0, 0.59, 0]);
-    add(new THREE.SphereGeometry(0.1, 12, 8), glow, [0, 0.87, 0]);
-    for (const [x, z] of [[0.47, 0.2], [-0.47, 0.2], [0.47, -0.2], [-0.47, -0.2]]) {
-      add(new THREE.BoxGeometry(0.13, 0.28, 0.13), body, [x, 0.21, z]);
-      add(new THREE.BoxGeometry(0.2, 0.03, 0.2), trim, [x, 0.37, z]);
+    add(new THREE.BoxGeometry(1.52, 0.12, 1.28), dark, [0, 0.06, 0]);
+    add(new THREE.BoxGeometry(1.32, 0.06, 1.08), trim, [0, 0.15, 0]);
+    add(new THREE.BoxGeometry(0.34, 0.5, 0.32), body, [-0.42, 0.4, -0.3]);
+    add(new THREE.BoxGeometry(0.26, 0.34, 0.28), body, [0.12, 0.32, -0.34]);
+    add(new THREE.BoxGeometry(0.3, 0.42, 0.28), body, [0.44, 0.36, 0.24]);
+    add(new THREE.BoxGeometry(0.22, 0.28, 0.26), body, [-0.34, 0.28, 0.35]);
+    add(new THREE.BoxGeometry(0.62, 0.68, 0.4), trim, [0.02, 0.5, 0.04]);
+    add(new THREE.BoxGeometry(0.5, 0.08, 0.06), glass, [0.02, 0.53, -0.18]);
+    add(new THREE.BoxGeometry(0.08, 0.56, 0.08), glass, [0.02, 0.92, 0.04]);
+    add(new THREE.SphereGeometry(0.085, 10, 8), glow, [0.02, 1.23, 0.04]);
+    for (const [x, z] of [[-0.6, -0.46], [0.6, -0.46], [-0.6, 0.46], [0.6, 0.46]]) {
+      add(new THREE.BoxGeometry(0.1, 0.28, 0.1), dark, [x, 0.23, z]);
+      add(new THREE.BoxGeometry(0.16, 0.035, 0.16), glow, [x, 0.4, z]);
     }
     for (let index = 0; index < 6; index += 1) {
       const angle = (index / 6) * Math.PI * 2;
@@ -198,13 +202,13 @@ function addNodeModel(THREE: ThreeApi, node: GameState['nodes'][number], color: 
       add(new THREE.BoxGeometry(0.06, 0.035, 0.55), trim, [x, 0.17, z], [0, -angle, 0]);
     }
   } else if (kind === 'fortress') {
-    add(new THREE.BoxGeometry(1.02, 0.12, 0.9), dark, [0, 0.06, 0]);
-    add(new THREE.BoxGeometry(0.88, 0.28, 0.7), body, [0, 0.23, 0]);
-    add(new THREE.BoxGeometry(0.92, 0.1, 0.08), trim, [0, 0.46, -0.33]);
-    add(new THREE.BoxGeometry(0.92, 0.1, 0.08), trim, [0, 0.46, 0.33]);
+    add(new THREE.BoxGeometry(1.22, 0.12, 1.02), dark, [0, 0.06, 0]);
+    add(new THREE.BoxGeometry(1.02, 0.3, 0.78), body, [0, 0.25, 0]);
+    add(new THREE.BoxGeometry(1.04, 0.1, 0.08), trim, [0, 0.46, -0.37]);
+    add(new THREE.BoxGeometry(1.04, 0.1, 0.08), trim, [0, 0.46, 0.37]);
     for (const [x, z] of [[-0.39, -0.3], [0.39, -0.3], [-0.39, 0.3], [0.39, 0.3]]) {
-      add(new THREE.CylinderGeometry(0.12, 0.16, 0.66, 10), trim, [x, 0.46, z]);
-      add(new THREE.ConeGeometry(0.14, 0.16, 6), glow, [x, 0.87, z]);
+      add(new THREE.BoxGeometry(0.18, 0.66, 0.18), trim, [x, 0.46, z]);
+      add(new THREE.BoxGeometry(0.22, 0.08, 0.22), glow, [x, 0.83, z]);
     }
     add(new THREE.BoxGeometry(0.2, 0.3, 0.06), glass, [0, 0.25, -0.37]);
     add(new THREE.CylinderGeometry(0.035, 0.035, 0.6, 8), glass, [0.12, 0.72, 0.02]);
@@ -245,6 +249,139 @@ function addNodeModel(THREE: ThreeApi, node: GameState['nodes'][number], color: 
   return group;
 }
 
+function addNodeSprite(
+  THREE: ThreeApi,
+  node: GameState['nodes'][number],
+  color: number,
+  textures: Map<string, import('three').Texture>
+) {
+  const group = new THREE.Group();
+  const kind = node.nodeKind ?? ((node.strategicValue ?? 0) >= 5 || node.commerceLv >= 4 ? 'city' : 'outpost');
+  const textureKey = kind === 'city' ? 'city' : kind === 'fortress' ? 'fortress' : kind === 'resource' ? 'resource' : kind === 'ruins' ? 'ruins' : 'outpost';
+  const texture = textures.get(textureKey);
+  if (!texture) return addNodeModel(THREE, node, color);
+  const scale = kind === 'city' ? [2.3, 1.68] : kind === 'fortress' ? [2.05, 1.52] : kind === 'resource' ? [1.7, 1.26] : kind === 'ruins' ? [1.78, 1.3] : [1.42, 1.06];
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, opacity: 0.98 }));
+  sprite.scale.set(scale[0], scale[1], 1);
+  sprite.position.set(0, scale[1] * 0.36, 0);
+  sprite.center.set(0.5, 0.18);
+  group.add(sprite);
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(kind === 'city' ? 1.02 : 0.72, 0.02, 8, 48),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.72 })
+  );
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.035;
+  group.add(ring);
+  group.userData.nodeId = node.id;
+  group.traverse((child) => { child.userData.nodeId = node.id; });
+  return group;
+}
+
+function normalizeAssetModel(THREE: ThreeApi, source: import('three').Object3D, targetSize: number) {
+  const model = source.clone(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  const maxDimension = Math.max(size.x, size.y, size.z) || 1;
+  const scale = targetSize / maxDimension;
+  model.scale.setScalar(scale);
+  model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+  model.traverse((child) => {
+    if (child instanceof THREE.Mesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      materials.forEach((material) => {
+        if ('color' in material && material.color instanceof THREE.Color) {
+          material.color.lerp(new THREE.Color(0x574f49), 0.68);
+        }
+        if ('metalness' in material) material.metalness = Math.min(0.62, Number(material.metalness) || 0);
+        if ('roughness' in material) material.roughness = Math.max(0.42, Number(material.roughness) || 0.42);
+      });
+    }
+  });
+  return model;
+}
+
+function addNodeAssetModel(
+  THREE: ThreeApi,
+  node: GameState['nodes'][number],
+  color: number,
+  catalog: Map<string, import('three').Object3D>,
+  textures: Map<string, import('three').Texture>
+) {
+  const group = new THREE.Group();
+  const kind = node.nodeKind ?? ((node.strategicValue ?? 0) >= 5 || node.commerceLv >= 4 ? 'city' : 'outpost');
+  const factionGlow = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.72 });
+  const addAsset = (name: string, targetSize: number, position: [number, number, number], rotationY = 0) => {
+    const source = catalog.get(name);
+    if (!source) return;
+    const model = normalizeAssetModel(THREE, source, targetSize * 0.28);
+    model.position.x += position[0];
+    model.position.y += position[1];
+    model.position.z += position[2];
+    model.rotation.y = rotationY;
+    group.add(model);
+  };
+
+  if (kind === 'city') {
+    addAsset('platform_large', 2.45, [0, 0, 0]);
+    addAsset('hangar_largeA', 2.35, [0, 0.06, 0]);
+    addAsset('hangar_roundGlass', 1.1, [-0.72, 0.12, 0.26], 0.5);
+    addAsset('structure_detailed', 0.9, [0.72, 0.12, -0.28], -0.7);
+    addAsset('satelliteDish_detailed', 0.72, [0.64, 0.18, 0.48], -0.6);
+    addAsset('pipe_ringHigh', 0.66, [-0.56, 0.18, -0.46], 0.3);
+  } else if (kind === 'fortress') {
+    addAsset('platform_high', 2.12, [0, 0, 0]);
+    addAsset('structure_closed', 1.78, [0, 0.08, 0]);
+    addAsset('turret_double', 0.72, [-0.62, 0.18, 0.46], 0.2);
+    addAsset('turret_double', 0.72, [0.58, 0.18, -0.44], Math.PI + 0.2);
+    addAsset('satelliteDish_large', 0.78, [0.52, 0.2, 0.46], -0.55);
+  } else if (kind === 'resource') {
+    addAsset('platform_low', 1.84, [0, 0, 0]);
+    addAsset('machine_generatorLarge', 1.22, [-0.2, 0.08, -0.02]);
+    addAsset('machine_barrelLarge', 0.64, [0.62, 0.1, 0.32], 0.4);
+    addAsset('machine_barrelLarge', 0.64, [0.56, 0.1, -0.34], -0.2);
+    addAsset('pipe_straight', 0.85, [-0.55, 0.15, 0.35], Math.PI / 2);
+  } else if (kind === 'ruins') {
+    addAsset('craterLarge', 1.96, [0, 0, 0]);
+    addAsset('rock_largeA', 0.62, [-0.55, 0.08, 0.34], 0.4);
+    addAsset('rock_largeA', 0.54, [0.52, 0.06, -0.32], -0.8);
+    addAsset('structure', 0.72, [0, 0.12, 0], 0.35);
+  } else {
+    addAsset('platform_low', 1.52, [0, 0, 0]);
+    addAsset('structure', 1.0, [0, 0.08, 0]);
+    addAsset('satelliteDish', 0.72, [0.34, 0.2, 0.24], -0.55);
+    addAsset('rover', 0.52, [-0.38, 0.1, -0.28], 0.55);
+  }
+
+  const textureKey = kind === 'city'
+    ? 'city'
+    : kind === 'fortress' ? 'fortress'
+      : kind === 'resource' ? 'resource'
+        : kind === 'ruins' ? 'ruins' : 'outpost';
+  const landmarkTexture = textures.get(textureKey);
+  if (landmarkTexture) {
+    const hero = new THREE.Mesh(
+      new THREE.PlaneGeometry(kind === 'city' ? 1.7 : 1.38, kind === 'city' ? 1.14 : 0.98),
+      new THREE.MeshBasicMaterial({ map: landmarkTexture, transparent: true, opacity: 0.98, depthWrite: false, side: THREE.DoubleSide })
+    );
+    hero.position.set(0, kind === 'city' ? 0.62 : 0.52, -0.06);
+    hero.rotation.y = Math.PI;
+    group.add(hero);
+  }
+
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(kind === 'city' ? 0.98 : 0.72, 0.018, 8, 48), factionGlow);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.035;
+  group.add(ring);
+  group.scale.setScalar(0.58);
+  group.userData.nodeId = node.id;
+  group.traverse((child) => { child.userData.nodeId = node.id; });
+  return group;
+}
+
 export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedNodeId, onSelectNode }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [renderError, setRenderError] = useState(false);
@@ -263,15 +400,15 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x08111c);
-      scene.fog = new THREE.Fog(0x08111c, 19, 48);
-      const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-      camera.position.set(0, 22, 13.5);
+      scene.fog = new THREE.Fog(0x08111c, 32, 86);
+      const camera = new THREE.OrthographicCamera(-12, 12, 10, -10, 0.1, 120);
+      camera.position.set(0, 32, 0.01);
       camera.lookAt(0, 0, 0);
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
       renderer.setSize(mount.clientWidth, mount.clientHeight);
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.1;
@@ -279,10 +416,10 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
-      controls.enablePan = true;
-      controls.minDistance = 8;
-      controls.maxDistance = 38;
-      controls.maxPolarAngle = Math.PI * 0.46;
+      controls.enablePan = false;
+      controls.enableRotate = false;
+      controls.minZoom = 0.86;
+      controls.maxZoom = 1.32;
       controls.target.set(0, 0, 0);
 
       scene.add(new THREE.HemisphereLight(0x9ecbff, 0x25120d, 2.4));
@@ -294,7 +431,33 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
       blueFill.position.set(7, 4, -6);
       scene.add(blueFill);
 
-      const groundGeometry = new THREE.PlaneGeometry(28, 18, 96, 64);
+      const terrainTexture = await new THREE.TextureLoader().loadAsync('/art/mars_campaign_map_detailed.png');
+      terrainTexture.wrapS = THREE.RepeatWrapping;
+      terrainTexture.wrapT = THREE.RepeatWrapping;
+      terrainTexture.repeat.set(1, 1);
+      terrainTexture.colorSpace = THREE.SRGBColorSpace;
+      const landmarkTextureSources: Record<string, string> = {
+        city: '/art/city_dome_realistic.png',
+        fortress: '/art/fortress_surface_realistic_v2.png',
+        resource: '/art/resource_mine_realistic_v2.png',
+        ruins: '/art/ruins_ring_realistic_v2.png',
+        outpost: '/art/outpost_watchtower_realistic_v2.png',
+      };
+      const landmarkTextures = new Map<string, import('three').Texture>();
+      const landmarkLoader = new THREE.TextureLoader();
+      await Promise.all(Object.entries(landmarkTextureSources).map(async ([key, path]) => {
+        try {
+          const texture = await landmarkLoader.loadAsync(path);
+          texture.colorSpace = THREE.SRGBColorSpace;
+          landmarkTextures.set(key, texture);
+        } catch {
+          // Procedural models remain available if an image asset is unavailable.
+        }
+      }));
+      // The actual strategic theater is intentionally larger than the visible
+      // camera frame. This keeps the map feeling like a continental landmass
+      // and prevents a hard rectangular edge from ever entering the view.
+      const groundGeometry = new THREE.PlaneGeometry(46, 39, 128, 104);
       const positions = groundGeometry.attributes.position;
       const terrainColors = new Float32Array(positions.count * 3);
       for (let i = 0; i < positions.count; i += 1) {
@@ -312,7 +475,7 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
       groundGeometry.computeVertexNormals();
       const ground = new THREE.Mesh(
         groundGeometry,
-        new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.04, roughness: 0.98, side: THREE.DoubleSide })
+        new THREE.MeshStandardMaterial({ map: terrainTexture, color: 0xb56d4f, metalness: 0.02, roughness: 0.96, side: THREE.DoubleSide })
       );
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
@@ -344,32 +507,26 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
       scene.add(addTerrainFeatureLine(THREE, canyonPoints, 0xe3ad7f, 0.48, 0.06, true));
       scene.add(addTerrainFeatureTube(THREE, canyonPoints, 0x402a2b, 0.07, 0.42, 0.03));
 
-      const grid = new THREE.GridHelper(28, 56, 0x64748b, 0x1e293b);
+      const grid = new THREE.GridHelper(46, 92, 0x64748b, 0x1e293b);
       grid.position.y = 0.015;
       grid.material.transparent = true;
-      grid.material.opacity = 0.1;
+      grid.material.opacity = 0.035;
       scene.add(grid);
-      const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(28.2, 0.18, 18.2),
-        new THREE.MeshStandardMaterial({ color: 0x172131, metalness: 0.82, roughness: 0.3 })
-      );
-      frame.position.y = -0.22;
-      frame.receiveShadow = true;
-      scene.add(frame);
 
       const nodeGroups: Object3D[] = [];
       const nodePositions = new Map<string, Vector3>();
       const toWorld = (node: GameState['nodes'][number]) => {
-        const x = (node.x / 1024 - 0.5) * 25.6;
-        const z = (node.y / 576 - 0.5) * 14.8;
+        const x = (node.x / 1024 - 0.5) * 31.5;
+        const z = (node.y / 576 - 0.5) * 25.6;
         return new THREE.Vector3(x, terrainHeight(x, z), z);
       };
 
       const toWorldPoint = (point: { x: number; y: number }) => {
-        const x = (point.x / 1024 - 0.5) * 25.6;
-        const z = (point.y / 576 - 0.5) * 14.8;
+        const x = (point.x / 1024 - 0.5) * 31.5;
+        const z = (point.y / 576 - 0.5) * 25.6;
         return { x, y: terrainHeight(x, z), z };
       };
+
 
       // Provinces are actual terrain meshes now. Their borders follow the same
       // height field as the ground so the political map reads as one surface.
@@ -394,7 +551,7 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
         nodePositions.set(node.id, pos);
         const faction = state.factions.find((f) => f.id === node.ownerId);
         const color = new THREE.Color(faction?.color ?? (node.ownerId === 'neutral' ? '#f59e0b' : '#64748b')).getHex();
-        const group = addNodeModel(THREE, node, color);
+        const group = addNodeSprite(THREE, node, color, landmarkTextures);
         const kind = node.nodeKind ?? ((node.strategicValue ?? 0) >= 5 || node.commerceLv >= 4 ? 'city' : 'outpost');
         const settlementScale = kind === 'city'
           ? 1.42 + Math.min(0.34, node.commerceLv * 0.05)
@@ -486,12 +643,18 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
       const resize = () => {
         const width = Math.max(1, mount.clientWidth);
         const canvasHeight = Math.max(1, mount.clientHeight);
-        camera.aspect = width / canvasHeight;
+        const aspect = width / canvasHeight;
+        const viewHeight = 20;
+        camera.left = -viewHeight * aspect * 0.5;
+        camera.right = viewHeight * aspect * 0.5;
+        camera.top = viewHeight * 0.5;
+        camera.bottom = -viewHeight * 0.5;
         camera.updateProjectionMatrix();
         renderer.setSize(width, canvasHeight);
       };
       const observer = new ResizeObserver(resize);
       observer.observe(mount);
+      resize();
       cleanup = () => {
         cancelAnimationFrame(raf);
         observer.disconnect();
@@ -528,14 +691,14 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
   return (
     <div ref={mountRef} style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden', background: 'radial-gradient(circle at 50% 35%, rgba(70,37,25,.72), rgba(5,9,16,.98) 78%)' }}>
       <div style={{ position: 'absolute', left: 14, top: 14, zIndex: 2, pointerEvents: 'none' }}>
-        <span className="tag warn">3D THEATER // 火星地表战区</span>
+        <span className="tag warn">STRATEGIC MAP // 火星大陆战区</span>
       </div>
       <div className="muted" style={{ position: 'absolute', right: 14, bottom: 12, zIndex: 2, fontSize: 'var(--fs-xs)', pointerEvents: 'none' }}>
-        拖动旋转 · 滚轮缩放 · 点击据点选中
+        俯视地形 · 滚轮缩放 · 点击据点选中
       </div>
       <div style={{ position: 'absolute', left: 14, bottom: 12, zIndex: 2, pointerEvents: 'none', color: 'rgba(226,232,240,.78)', fontSize: '10px', letterSpacing: '.12em', textTransform: 'uppercase' }}>
         <div style={{ color: '#f59e0b', fontWeight: 700 }}>Mars Surface Theater</div>
-        <div>宏观战区 · 约 4,500 km 纵深</div>
+        <div>大陆级战区 · 约 6,800 km 战区跨度</div>
       </div>
       {renderError && (
         <div className="card" style={{ position: 'absolute', inset: 16, display: 'grid', placeItems: 'center', background: 'rgba(9,11,16,.88)' }}>
