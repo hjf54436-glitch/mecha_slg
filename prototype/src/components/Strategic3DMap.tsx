@@ -13,7 +13,41 @@ interface Strategic3DMapProps {
 type ThreeApi = typeof import('three');
 
 function terrainHeight(x: number, z: number) {
-  return Math.sin(x * 0.62) * 0.16 + Math.cos(z * 0.85) * 0.12 + Math.sin((x + z) * 1.4) * 0.06;
+  const rolling = Math.sin(x * 0.42) * 0.14 + Math.cos(z * 0.52) * 0.12 + Math.sin((x + z) * 0.88) * 0.06;
+  const northRidge = Math.exp(-Math.pow(z + 2.45 + Math.sin(x * 0.42) * 0.4, 2) / 0.72) * 0.82;
+  const westCanyon = -Math.exp(-Math.pow(x + 4.2 + Math.sin(z * 0.7) * 0.35, 2) / 0.54) * 0.46;
+  const easternBasin = -Math.exp(-Math.pow(x - 4.8, 2) / 5.5 - Math.pow(z - 0.55, 2) / 4.6) * 0.28;
+  const crater = Math.sin(Math.hypot(x - 1.8, z - 1.1) * 2.4) * 0.035;
+  return rolling + northRidge + westCanyon + easternBasin + crater;
+}
+
+function terrainColor(THREE: ThreeApi, height: number, x: number, z: number) {
+  const color = new THREE.Color();
+  if (height > 0.58) color.set('#9a5d43');
+  else if (height > 0.3) color.set('#784638');
+  else if (height < -0.16) color.set('#263d49');
+  else color.set('#4b4236');
+  const wash = (Math.sin(x * 0.8 + z * 0.4) + Math.cos(z * 1.1)) * 0.025;
+  color.offsetHSL(0, 0, wash);
+  return color;
+}
+
+function addTerrainFeatureLine(
+  THREE: ThreeApi,
+  points: Array<{ x: number; z: number }>,
+  color: number,
+  opacity: number,
+  yOffset: number,
+  dashed = false
+) {
+  const vectors = points.map((point) => new THREE.Vector3(point.x, terrainHeight(point.x, point.z) + yOffset, point.z));
+  const geometry = new THREE.BufferGeometry().setFromPoints(vectors);
+  const material = dashed
+    ? new THREE.LineDashedMaterial({ color, transparent: true, opacity, dashSize: 0.16, gapSize: 0.12 })
+    : new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+  const line = new THREE.Line(geometry, material);
+  if (dashed) line.computeLineDistances();
+  return line;
 }
 
 function addProvinceTerrain(
@@ -45,7 +79,7 @@ function addProvinceTerrain(
     new THREE.MeshStandardMaterial({
       color,
       transparent: true,
-      opacity: 0.44,
+      opacity: 0.11,
       metalness: 0.04,
       roughness: 0.98,
       side: THREE.DoubleSide,
@@ -200,7 +234,7 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
       scene.background = new THREE.Color(0x08111c);
       scene.fog = new THREE.Fog(0x08111c, 13, 27);
       const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-      camera.position.set(0, 11.5, 11.5);
+      camera.position.set(0, 16.5, 9.5);
       camera.lookAt(0, 0, 0);
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
@@ -229,22 +263,52 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
       blueFill.position.set(7, 4, -6);
       scene.add(blueFill);
 
-      const groundGeometry = new THREE.PlaneGeometry(18, 10, 40, 26);
+      const groundGeometry = new THREE.PlaneGeometry(18, 12, 56, 40);
       const positions = groundGeometry.attributes.position;
+      const terrainColors = new Float32Array(positions.count * 3);
       for (let i = 0; i < positions.count; i += 1) {
         const x = positions.getX(i);
         const z = positions.getY(i);
-        positions.setZ(i, terrainHeight(x, z));
+        const height = terrainHeight(x, z);
+        positions.setZ(i, height);
+        const color = terrainColor(THREE, height, x, z);
+        terrainColors[i * 3] = color.r;
+        terrainColors[i * 3 + 1] = color.g;
+        terrainColors[i * 3 + 2] = color.b;
       }
       positions.needsUpdate = true;
+      groundGeometry.setAttribute('color', new THREE.BufferAttribute(terrainColors, 3));
       groundGeometry.computeVertexNormals();
       const ground = new THREE.Mesh(
         groundGeometry,
-        new THREE.MeshStandardMaterial({ color: 0x573522, metalness: 0.08, roughness: 0.92, side: THREE.DoubleSide })
+        new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.04, roughness: 0.98, side: THREE.DoubleSide })
       );
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
       scene.add(ground);
+
+      // Geographic cues are embedded into the surface itself. The raised north
+      // ridge, central river and western canyon make political borders read as
+      // terrain boundaries instead of floating UI lines.
+      const ridgePoints = Array.from({ length: 25 }, (_, index) => {
+        const x = -8.4 + index * 0.7;
+        return { x, z: -2.45 + Math.sin(x * 0.42) * 0.4 };
+      });
+      scene.add(addTerrainFeatureLine(THREE, ridgePoints, 0xf0bb83, 0.78, 0.085, true));
+      scene.add(addTerrainFeatureLine(THREE, ridgePoints.map((point) => ({ x: point.x, z: point.z + 0.18 })), 0x4a241f, 0.62, 0.06));
+
+      const riverPoints = Array.from({ length: 30 }, (_, index) => {
+        const x = -8.4 + index * 0.58;
+        return { x, z: 1.72 + Math.sin(x * 0.55) * 0.38 + Math.sin(x * 1.15) * 0.08 };
+      });
+      scene.add(addTerrainFeatureLine(THREE, riverPoints, 0x74e7ff, 0.9, 0.09));
+      scene.add(addTerrainFeatureLine(THREE, riverPoints.map((point) => ({ x: point.x, z: point.z + 0.09 })), 0x123d4b, 0.72, 0.075));
+
+      const canyonPoints = Array.from({ length: 18 }, (_, index) => {
+        const z = -4.25 + index * 0.5;
+        return { x: -4.15 + Math.sin(z * 0.7) * 0.35, z };
+      });
+      scene.add(addTerrainFeatureLine(THREE, canyonPoints, 0xe3ad7f, 0.48, 0.06, true));
 
       const grid = new THREE.GridHelper(18, 36, 0x64748b, 0x1e293b);
       grid.position.y = 0.015;
@@ -252,7 +316,7 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
       grid.material.opacity = 0.1;
       scene.add(grid);
       const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(18.2, 0.18, 10.2),
+        new THREE.BoxGeometry(18.2, 0.18, 12.2),
         new THREE.MeshStandardMaterial({ color: 0x172131, metalness: 0.82, roughness: 0.3 })
       );
       frame.position.y = -0.22;
@@ -324,7 +388,7 @@ export const Strategic3DMap: React.FC<Strategic3DMapProps> = ({ state, selectedN
           const material = new THREE.LineDashedMaterial({
             color: 0x94a3b8,
             transparent: true,
-            opacity: 0.13,
+            opacity: 0.08,
             dashSize: 0.08,
             gapSize: 0.18,
           });

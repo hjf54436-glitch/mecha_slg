@@ -5,7 +5,7 @@ import { CAMPAIGN_CHAPTERS } from '../data/campaignChapters';
 import { buildAllProvinceShapes, buildRegionOutlines } from '../engine/provinceMap';
 import { sound } from '../engine/sound';
 import { Convoy, GameState, StarNode, WildPoi } from '../types';
-import { getNodeDefenseEP, getPlayerFleetEP, getPlayerMonthlyEconomy, getPlayerTotalEP } from '../engine/strategicEngine';
+import { formatDate, getNodeDefenseEP, getPlayerFleetEP, getPlayerMonthlyEconomy, getPlayerTotalEP } from '../engine/strategicEngine';
 import { NodeModelGlyph } from './NodeModelGlyph';
 import { Strategic3DMap } from './Strategic3DMap';
 
@@ -59,7 +59,7 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
   const [guideOpen, setGuideOpen] = useState(false);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [mapLayer, setMapLayer] = useState<'political' | 'region' | 'threat' | 'route'>('political');
-  const [mapViewMode, setMapViewMode] = useState<'2d' | '3d'>('2d');
+  const [mapViewMode, setMapViewMode] = useState<'2d' | '3d'>('3d');
   const provinceShapes = useMemo(() => buildAllProvinceShapes(state.nodes), [state.nodes]);
   const regionOutlines = useMemo(() => buildRegionOutlines(state.nodes), [state.nodes]);
 
@@ -400,6 +400,35 @@ export const StarMapView: React.FC<StarMapViewProps> = ({
         <span className="tag" style={{ borderColor: '#fb923c', color: '#fdba74' }}>⚔ 中立守备</span>
         <span className="tag" style={{ borderColor: '#38bdf8', color: '#7dd3fc' }}>● 可争夺小据点 {state.nodes.filter((n) => n.ownerId === 'neutral').length}</span>
       </div>
+
+      <aside className="theater-intel-panel" aria-label="战区态势">
+        <div className="intel-panel-head">
+          <div>
+            <span className="intel-eyebrow">THEATER INTELLIGENCE</span>
+            <strong>战区态势</strong>
+          </div>
+          <span className="intel-live-dot">LIVE</span>
+        </div>
+        <div className="intel-focus-row">
+          <span>当前焦点</span>
+          <strong>{selectedRegion?.name ?? '火星地表战区'}</strong>
+        </div>
+        <div className="intel-metric">
+          <div><span>我方控制区</span><strong>{myNodesCount} / {state.nodes.length}</strong></div>
+          <div className="intel-track"><i style={{ width: `${Math.min(100, (myNodesCount / state.nodes.length) * 100)}%`, background: '#53e0a2' }} /></div>
+        </div>
+        <div className="intel-metric">
+          <div><span>前线压力</span><strong style={{ color: frontlineTone }}>{frontlinePressure}%</strong></div>
+          <div className="intel-track"><i style={{ width: `${frontlinePressure}%`, background: frontlineTone }} /></div>
+        </div>
+        <div className="intel-grid">
+          <div><span>舰队</span><strong>{playerFleets.length}</strong></div>
+          <div><span>战力 EP</span><strong>{myEP.toLocaleString()}</strong></div>
+          <div><span>运营点</span><strong>{state.operationPoints ?? 0}/{state.operationPointsMax ?? CAMPAIGN_BALANCE.operationPointsPerXun}</strong></div>
+          <div><span>中立据点</span><strong>{state.nodes.filter((node) => node.ownerId === 'neutral').length}</strong></div>
+        </div>
+        <div className="intel-footer">地表地形数据已同步 · {formatDate(state)}</div>
+      </aside>
 
       {mapViewMode === '3d' ? (
         <Strategic3DMap state={state} selectedNodeId={selectedNode.id} onSelectNode={onSelectNode} />

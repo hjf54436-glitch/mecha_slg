@@ -1596,6 +1596,38 @@ button.cyan {
 .modal-backdrop { background: rgba(2, 7, 14, .82); backdrop-filter: blur(12px); }
 .modal-box { background: linear-gradient(145deg, rgba(18, 38, 58, .98), rgba(8, 15, 27, .98)); border-color: rgba(86,216,255,.58); border-radius: 14px 4px 14px 4px; }
 
+.theater-intel-panel {
+  position: absolute;
+  right: 18px;
+  top: 92px;
+  width: 246px;
+  padding: 14px;
+  z-index: 17;
+  border: 1px solid rgba(86, 216, 255, .28);
+  border-radius: 14px 3px 14px 3px;
+  background: linear-gradient(150deg, rgba(9, 25, 42, .9), rgba(5, 12, 22, .88));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 16px 32px rgba(0,0,0,.28);
+  backdrop-filter: blur(12px) saturate(1.1);
+  pointer-events: none;
+}
+.intel-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(112,148,184,.2); }
+.intel-panel-head strong { display: block; margin-top: 4px; font-size: 16px; letter-spacing: 1px; }
+.intel-eyebrow { color: rgba(141,164,187,.76); font-size: 9px; letter-spacing: 1.6px; font-weight: 800; }
+.intel-live-dot { color: #53e0a2; font: 800 10px/1 'Consolas', monospace; letter-spacing: 1px; }
+.intel-live-dot::before { content: '●'; margin-right: 4px; text-shadow: 0 0 8px #53e0a2; }
+.intel-focus-row { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; color: var(--text-dim); font-size: 11px; }
+.intel-focus-row strong { color: #dff4ff; font-size: 12px; text-align: right; }
+.intel-metric { padding: 7px 0; }
+.intel-metric > div:first-child { display: flex; justify-content: space-between; gap: 8px; color: var(--text-dim); font-size: 11px; }
+.intel-metric strong { color: #edf6ff; font-family: Consolas, monospace; font-size: 12px; }
+.intel-track { height: 5px; margin-top: 6px; border-radius: 99px; background: rgba(4, 10, 18, .9); overflow: hidden; }
+.intel-track i { display: block; height: 100%; border-radius: inherit; box-shadow: 0 0 10px currentColor; }
+.intel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
+.intel-grid > div { padding: 8px; border: 1px solid rgba(112,148,184,.18); border-radius: 8px 2px 8px 2px; background: rgba(11, 26, 43, .64); }
+.intel-grid span { display: block; color: var(--text-dim); font-size: 10px; }
+.intel-grid strong { display: block; margin-top: 3px; color: #edf6ff; font-size: 13px; }
+.intel-footer { margin-top: 11px; color: rgba(141,164,187,.68); font-size: 9px; letter-spacing: .35px; }
+
 @media (max-width: 1120px) {
   .top-bar { grid-template-columns: 1fr auto; }
   .stats-strip { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; overflow-x: auto; }
@@ -1612,4 +1644,5 @@ button.cyan {
   .command-dock { padding: 8px 10px; flex-wrap: wrap; }
   .dock-buttons { width: 100%; }
   .command-dock > .primary { margin-left: auto; }
+  .theater-intel-panel { top: 96px; right: 10px; width: 210px; transform: scale(.86); transform-origin: top right; }
 }
